@@ -17,7 +17,6 @@ import { DEFAULT_SEO } from '@/constants/seo';
 import { SchemaMarkup } from '@/components/seo/schema-markup';
 import {
   AnimatedMountainHero,
-  ActivityCards,
   AboutUsCallout,
   PopularTours,
   PeakClimbing,
@@ -25,6 +24,7 @@ import {
   WhyChooseUs,
   Reviews,
   BlogPreview,
+  ActivityPath,
 } from '@/components/features/home';
 import { trekService } from '@/services/endpoints/trekking';
 import type { Trek } from '@/types/trek';
@@ -160,7 +160,7 @@ export default async function Home() {
 
       <AnimatedMountainHero />
 
-      <ActivityCards />
+      <ActivityPath />
 
       <AboutUsCallout />
 
