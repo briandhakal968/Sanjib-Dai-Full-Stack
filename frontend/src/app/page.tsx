@@ -28,18 +28,10 @@ import {
   SocialFeed,
   ActivityPath,
 } from '@/components/features/home';
-import type { Trek } from '@/types/trek';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://demo.dilscashmere.com';
 
 /** Revalidate the homepage every 60 seconds for fast loads with fresh data. */
 export const revalidate = 60;
 
-/**
- * Generates SEO metadata for the homepage.
- *
- * @returns Next.js Metadata object for the home route
- */
 export function generateMetadata(): Metadata {
   const pageSeo = pageConfigs.home.seo;
 
@@ -76,69 +68,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-async function fetchPopularTours(): Promise<Trek[]> {
-  try {
-    const res = await fetch(`${API_BASE}/api/tours?limit=9`, {
-      next: { revalidate: 60 },
-    });
-    const data = await res.json();
-    if (data.success && data.data?.tours) {
-      return data.data.tours.slice(0, 9);
-    }
-  } catch {
-    // Fall through.
-  }
-
-  try {
-    const res = await fetch(`${API_BASE}/api/tours?limit=9&isPopular=1`, {
-      next: { revalidate: 60 },
-    });
-    const data = await res.json();
-    if (data.success && data.data?.tours) {
-      return data.data.tours.slice(0, 9);
-    }
-  } catch {
-    // Return empty when both endpoints fail.
-  }
-
-  return [];
-}
-
-async function fetchToursByCategory(
-  category: string,
-  limit: number
-): Promise<Trek[]> {
-  try {
-    const res = await fetch(
-      `${API_BASE}/api/tours?category=${category}&limit=${limit}`,
-      { next: { revalidate: 60 } }
-    );
-    const data = await res.json();
-    if (data.success && data.data?.tours) {
-      return data.data.tours.slice(0, limit);
-    }
-  } catch {
-    // Return empty on failure.
-  }
-  return [];
-}
-
-/**
- * Homepage server component for Yakspirit Adventures.
- *
- * Renders the complete marketing homepage including hero, search, featured
- *              tours, destinations, reviews, fleet, FAQ, and blog preview sections.
- * Also injects Organization and WebSite JSON-LD structured data.
- *
- * @returns The homepage element
- */
 export default async function Home() {
-  const [popularTours, peakClimbingTours, mountainBikingTours] = await Promise.all([
-    fetchPopularTours(),
-    fetchToursByCategory('peak-climbing', 3),
-    fetchToursByCategory('mountain-biking', 3),
-  ]);
-
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -189,9 +119,9 @@ export default async function Home() {
 
       <AboutUsCallout />
 
-      <PeakClimbing tours={peakClimbingTours} />
-      <PopularTours tours={popularTours} />
-      <MountainBiking tours={mountainBikingTours} />
+      <PeakClimbing />
+      <PopularTours />
+      <MountainBiking />
       <CoreStrengths />
       <Reviews />
       <SocialFeed />

@@ -1,20 +1,13 @@
-/**
- * Popular Tours — Section showcasing 9 treks in a 3x3 grid.
- * @module Features/Home/PopularTours
- * @description Heading "Popular Trekking" with a responsive grid of 9
- * TourCard components using the trekking page's card design for
- * visual consistency. Includes skeleton loading state and
- * scroll-triggered entrance animation.
- */
-
 'use client'
 
-import { type JSX } from 'react'
+import { useState, useEffect, type JSX } from 'react'
 import { motion } from 'framer-motion'
 import { TourCard } from '@/components/features/trekking/tour-card/tour-card'
 import { Routes } from '@/constants/routes'
 import type { Trek } from '@/types/trek'
 import { HomeTourCardPrice } from './home-tour-card-price'
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://demo.dilscashmere.com';
 
 const containerVariants = {
   hidden: {},
@@ -35,23 +28,33 @@ const itemVariants = {
 }
 
 export interface PopularToursProps {
-  /** Treks to display (will be limited to 9) */
-  tours: Trek[]
-  /** Whether to show skeleton loading state */
+  tours?: Trek[]
   loading?: boolean
 }
 
-/**
- * "Popular Treks" section with 9 cards arranged in a 3x3 grid.
- * Uses the trekking page's TourCard for visual consistency.
- */
-export function PopularTours({ tours, loading = false }: PopularToursProps): JSX.Element {
+export function PopularTours({ tours: initialTours, loading = false }: PopularToursProps): JSX.Element {
+  const [tours, setTours] = useState<Trek[]>(initialTours ?? []);
+  const [isLoading, setIsLoading] = useState(loading || !initialTours);
+
+  useEffect(() => {
+    if (initialTours && initialTours.length > 0) return;
+    setIsLoading(true);
+    fetch(`${API_BASE}/api/tours?limit=9`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data?.tours) {
+          setTours(data.data.tours.slice(0, 9));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, [initialTours]);
+
   const displayTours = tours.slice(0, 9)
 
   return (
-    <section id="tours" className="bg-gray-50 px-4 pt-12 pb-20 sm:pt-16 sm:pb-28">
+    <section id="tours" className="bg-gray-50 px-4 pt-0 pb-20 sm:pb-24">
       <div className="mx-auto max-w-7xl">
-        {/* Section header with horizontal dividers */}
         <motion.div
           className="mb-12 flex items-center justify-center gap-4"
           initial={{ opacity: 0, y: 20 }}
@@ -59,21 +62,20 @@ export function PopularTours({ tours, loading = false }: PopularToursProps): JSX
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="h-px flex-1 bg-gray-300" aria-hidden="true" />
-          <h2 className="text-3xl font-extrabold text-navy-900 capitalize sm:text-4xl">
-            Popular Trekking
+          <div className="h-0.5 flex-1 bg-gradient-to-r from-transparent via-yellow to-yellow" aria-hidden="true" />
+          <h2 className="text-2xl font-extrabold text-navy capitalize sm:text-3xl lg:text-4xl">
+            Walk The Legendary Trails Of Nepal
           </h2>
-          <div className="h-px flex-1 bg-gray-300" aria-hidden="true" />
+          <div className="h-0.5 flex-1 bg-gradient-to-l from-transparent via-yellow to-yellow" aria-hidden="true" />
         </motion.div>
 
-        {/* Tour grid - 3 columns, 3 rows (9 treks total) */}
-        {loading ? (
+        {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <span className="text-sm font-medium text-gray-500">Loading...</span>
           </div>
         ) : (
           <motion.div
-            className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-6 sm:gap-10 sm:grid-cols-2 lg:grid-cols-3"
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"

@@ -1,19 +1,13 @@
-/**
- * Peak Climbing — Section showcasing peak climbing packages in a 3x3 grid.
- * @module Features/Home/PeakClimbing
- * @description Heading "Peak Climbing" with a responsive grid of TourCard
- * components using the peak climbing page's package data for visual
- * consistency. Includes scroll-triggered entrance animation.
- */
-
 'use client'
 
-import { type JSX } from 'react'
+import { useState, useEffect, type JSX } from 'react'
 import { motion } from 'framer-motion'
 import { TourCard } from '@/components/features/trekking/tour-card/tour-card'
 import { Routes } from '@/constants/routes'
 import type { Trek } from '@/types/trek'
-import { peakClimbingPackages, peakClimbingToTrek } from '@/data/peak-climbing-data'
+import { HomeTourCardPrice } from '@/components/features/home/popular-tours/home-tour-card-price'
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://demo.dilscashmere.com';
 
 const containerVariants = {
   hidden: {},
@@ -34,21 +28,39 @@ const itemVariants = {
 }
 
 export interface PeakClimbingProps {
-  /** Maximum number of peak climbing packages to display (default 3) */
   limit?: number
+  tours?: Trek[]
 }
 
-/**
- * "Peak Climbing" section with packages arranged in a 3-column grid.
- * Uses the same TourCard as PopularTours for visual consistency.
- */
-export function PeakClimbing({ limit = 3 }: PeakClimbingProps): JSX.Element {
-  const treks: Trek[] = peakClimbingPackages.slice(0, limit).map(peakClimbingToTrek)
+export function PeakClimbing({ limit = 3, tours: initialTours }: PeakClimbingProps): JSX.Element | null {
+  const [tours, setTours] = useState<Trek[]>(initialTours ?? []);
+  const [loading, setLoading] = useState(!initialTours);
+
+  useEffect(() => {
+    if (initialTours && initialTours.length > 0) return;
+    setLoading(true);
+    fetch(`${API_BASE}/api/tours?category=peak-climbing&limit=${limit}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data?.tours) {
+          setTours(data.data.tours.slice(0, limit));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [limit, initialTours]);
+
+  if (loading) return null;
+
+  const treks: Trek[] = tours.slice(0, limit);
+
+  if (treks.length === 0) {
+    return null;
+  }
 
   return (
-    <section className="bg-white px-4 pt-12 pb-20 sm:pt-16 sm:pb-28">
+    <section className="bg-white px-4 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl">
-        {/* Section header with horizontal dividers */}
         <motion.div
           className="mb-12 flex items-center justify-center gap-4"
           initial={{ opacity: 0, y: 20 }}
@@ -56,16 +68,15 @@ export function PeakClimbing({ limit = 3 }: PeakClimbingProps): JSX.Element {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="h-px flex-1 bg-gray-300" aria-hidden="true" />
-          <h2 className="text-3xl font-extrabold text-navy-900 capitalize sm:text-4xl">
-            Peak Climbing
+          <div className="h-0.5 flex-1 bg-gradient-to-r from-transparent via-yellow to-yellow" aria-hidden="true" />
+          <h2 className="text-2xl font-extrabold text-navy capitalize sm:text-3xl lg:text-4xl">
+            Stands Above The Clouds
           </h2>
-          <div className="h-px flex-1 bg-gray-300" aria-hidden="true" />
+          <div className="h-0.5 flex-1 bg-gradient-to-l from-transparent via-yellow to-yellow" aria-hidden="true" />
         </motion.div>
 
-        {/* Peak climbing grid - 3 columns */}
         <motion.div
-          className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-6 sm:gap-10 sm:grid-cols-2 lg:grid-cols-3"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -76,6 +87,7 @@ export function PeakClimbing({ limit = 3 }: PeakClimbingProps): JSX.Element {
               <TourCard
                 tour={trek}
                 detailHref={Routes.PEAK_CLIMBING_DETAIL(trek.slug)}
+                imageOverlay={<HomeTourCardPrice tour={trek} />}
                 className="h-full"
               />
             </motion.div>
@@ -83,5 +95,5 @@ export function PeakClimbing({ limit = 3 }: PeakClimbingProps): JSX.Element {
         </motion.div>
       </div>
     </section>
-  )
+  );
 }
