@@ -21,16 +21,19 @@ import {
   PopularTours,
   PeakClimbing,
   MountainBiking,
-  WhyChooseUs,
+  CoreStrengths,
+  Stats,
   Reviews,
   BlogPreview,
+  SocialFeed,
   ActivityPath,
 } from '@/components/features/home';
-import { trekService } from '@/services/endpoints/trekking';
 import type { Trek } from '@/types/trek';
 
-/** Render the homepage dynamically so featured tours always come from the API. */
-export const dynamic = 'force-dynamic';
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://demo.dilscashmere.com';
+
+/** Revalidate the homepage every 60 seconds for fast loads with fresh data. */
+export const revalidate = 60;
 
 /**
  * Generates SEO metadata for the homepage.
@@ -73,32 +76,50 @@ export function generateMetadata(): Metadata {
   };
 }
 
-/**
- * Fetches up to 9 treks from the backend API for the popular section.
- * Falls back to popular treks if the full list endpoint fails.
- *
- * @returns Array of Trek objects, limited to 9.
- */
 async function fetchPopularTours(): Promise<Trek[]> {
   try {
-    const response = await trekService.getAll({ limit: 9 });
-    const tours = (response.data as unknown) as Trek[];
-    if (response.success && Array.isArray(tours) && tours.length > 0) {
-      return tours.slice(0, 9);
+    const res = await fetch(`${API_BASE}/api/tours?limit=9`, {
+      next: { revalidate: 60 },
+    });
+    const data = await res.json();
+    if (data.success && data.data?.tours) {
+      return data.data.tours.slice(0, 9);
     }
   } catch {
-    // Fall through to the popular endpoint.
+    // Fall through.
   }
 
   try {
-    const response = await trekService.getPopular();
-    if (response.success && Array.isArray(response.data)) {
-      return (response.data as Trek[]).slice(0, 9);
+    const res = await fetch(`${API_BASE}/api/tours?limit=9&isPopular=1`, {
+      next: { revalidate: 60 },
+    });
+    const data = await res.json();
+    if (data.success && data.data?.tours) {
+      return data.data.tours.slice(0, 9);
     }
   } catch {
     // Return empty when both endpoints fail.
   }
 
+  return [];
+}
+
+async function fetchToursByCategory(
+  category: string,
+  limit: number
+): Promise<Trek[]> {
+  try {
+    const res = await fetch(
+      `${API_BASE}/api/tours?category=${category}&limit=${limit}`,
+      { next: { revalidate: 60 } }
+    );
+    const data = await res.json();
+    if (data.success && data.data?.tours) {
+      return data.data.tours.slice(0, limit);
+    }
+  } catch {
+    // Return empty on failure.
+  }
   return [];
 }
 
@@ -112,7 +133,11 @@ async function fetchPopularTours(): Promise<Trek[]> {
  * @returns The homepage element
  */
 export default async function Home() {
-  const popularTours = await fetchPopularTours();
+  const [popularTours, peakClimbingTours, mountainBikingTours] = await Promise.all([
+    fetchPopularTours(),
+    fetchToursByCategory('peak-climbing', 3),
+    fetchToursByCategory('mountain-biking', 3),
+  ]);
 
   const organizationSchema = {
     '@context': 'https://schema.org',
@@ -164,11 +189,12 @@ export default async function Home() {
 
       <AboutUsCallout />
 
+      <PeakClimbing tours={peakClimbingTours} />
       <PopularTours tours={popularTours} />
-      <WhyChooseUs />
-      <PeakClimbing limit={3} />
-      <MountainBiking limit={3} />
+      <MountainBiking tours={mountainBikingTours} />
+      <CoreStrengths />
       <Reviews />
+      <SocialFeed />
       <BlogPreview />
     </>
   );
