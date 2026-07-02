@@ -117,22 +117,12 @@ export function AnimatedMountainHero({
             </span>
           </motion.h1>
 
-          <motion.p
-            className="mt-3 text-left text-xs font-light italic text-white/80 sm:text-sm"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={2}
-          >
-            Experience Nepal On Your Way
-          </motion.p>
-
           <motion.div
             className="mt-4 flex flex-wrap items-center justify-start gap-2"
             variants={fadeUp}
             initial="hidden"
             animate="visible"
-            custom={3}
+            custom={2}
           >
             <Link
               href={Routes.PEAK_CLIMBING}

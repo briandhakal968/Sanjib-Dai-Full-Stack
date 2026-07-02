@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { Routes } from '@/constants/routes';
+import { heroImages, placeholderImages } from '@/config/demo-images';
 
 interface AboutMegaMenuProps {
   onNavigate?: () => void;
@@ -17,32 +18,30 @@ interface AboutCard {
   image: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
-
 const aboutCards: AboutCard[] = [
   {
     label: 'Our Team',
-    description: 'Meet the guides, planners, and cultural specialists behind every journey.',
+    description: 'Meet the passionate team behind Yak Spirit Adventures.',
     href: Routes.OUR_TEAM,
-    image: '/team/sanjib-1.jpg',
+    image: '/storage/media/images/about-img.webp',
   },
   {
     label: 'Blog',
     description: 'Stories, route guides, and insights from the Himalayas.',
     href: Routes.BLOG,
-    image: `${API_BASE.replace(/\/$/, '')}/storage/media/images/hero-blog.jpg`,
+    image: '/about/about-main.jpeg',
   },
   {
     label: 'FAQ',
     description: 'Quick answers to the most common traveler questions.',
     href: Routes.FAQ,
-    image: `${API_BASE.replace(/\/$/, '')}/storage/media/images/hero-faq.jpg`,
+    image: '/faq/faq-banner.webp',
   },
   {
     label: 'Useful Info',
     description: 'Visas, weather, gear, culture, and travel essentials.',
     href: Routes.USEFUL_INFO,
-    image: '/about/about-image.jpeg',
+    image: '/useful-info/usefull-info-banner.webp',
   },
 ];
 
@@ -65,6 +64,10 @@ export function AboutMegaMenu({ onNavigate }: AboutMegaMenuProps): ReactNode {
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
+
+      <p className="mb-4 text-xs font-medium italic text-gray-600 sm:text-sm">
+        Meet the passionate team behind Yak Spirit Adventures.
+      </p>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {aboutCards.map((card) => (

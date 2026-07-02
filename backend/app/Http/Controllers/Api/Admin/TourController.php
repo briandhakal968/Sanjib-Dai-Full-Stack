@@ -11,7 +11,11 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * Admin CRUD controller for helicopter tours.
+ * Admin CRUD controller for tours.
+ *
+ * Tours are addressed by their `external_id` (e.g. "tour-mustang-bike-001")
+ * in the admin API so the slug-like identifier matches the value returned
+ * in serialized tour payloads.
  */
 class TourController extends Controller
 {
@@ -29,6 +33,10 @@ class TourController extends Controller
                   ->orWhere('overview', 'like', "%{$search}%")
                   ->orWhere('region', 'like', "%{$search}%");
             });
+        }
+
+        if ($request->filled('category') && in_array($request->input('category'), ['trekking', 'peak-climbing', 'mountain-biking', 'wellness-journey', 'fast-packing-trips', 'heli-tours'], true)) {
+            $query->where('category', $request->input('category'));
         }
 
         $paginator = $query->latest()->paginate($request->integer('limit', 12));
@@ -67,10 +75,20 @@ class TourController extends Controller
     }
 
     /**
-     * Display the specified tour.
+     * Display the specified tour (looked up by external_id).
      */
-    public function show(Tour $tour): JsonResponse
+    public function show(string $externalId): JsonResponse
     {
+        $tour = Tour::where('external_id', $externalId)->first();
+
+        if (!$tour) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tour not found.',
+                'data' => null,
+            ], Response::HTTP_NOT_FOUND);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Tour retrieved successfully.',
@@ -79,10 +97,20 @@ class TourController extends Controller
     }
 
     /**
-     * Update the specified tour.
+     * Update the specified tour (looked up by external_id).
      */
-    public function update(Request $request, Tour $tour): JsonResponse
+    public function update(Request $request, string $externalId): JsonResponse
     {
+        $tour = Tour::where('external_id', $externalId)->first();
+
+        if (!$tour) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tour not found.',
+                'data' => null,
+            ], Response::HTTP_NOT_FOUND);
+        }
+
         $data = $request->validate($this->tourRules($tour));
         $tour->update($this->mapToAttributes($data));
 
@@ -94,10 +122,20 @@ class TourController extends Controller
     }
 
     /**
-     * Remove the specified tour.
+     * Remove the specified tour (looked up by external_id).
      */
-    public function destroy(Tour $tour): JsonResponse
+    public function destroy(string $externalId): JsonResponse
     {
+        $tour = Tour::where('external_id', $externalId)->first();
+
+        if (!$tour) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tour not found.',
+                'data' => null,
+            ], Response::HTTP_NOT_FOUND);
+        }
+
         $tour->delete();
 
         return response()->json([
@@ -127,9 +165,9 @@ class TourController extends Controller
             'itinerary' => ['required', 'array'],
             'inclusions' => ['required', 'array'],
             'exclusions' => ['required', 'array'],
-            'gallery' => ['required', 'array'],
+            'gallery' => ['present', 'array'],
             'video' => ['nullable', 'string', 'max:255'],
-            'faqs' => ['required', 'array'],
+            'faqs' => ['present', 'array'],
             'routeInfo' => ['required', 'array'],
             'duration.value' => ['required', 'integer', 'min:1'],
             'duration.unit' => ['required', 'string', 'max:32'],
@@ -141,7 +179,11 @@ class TourController extends Controller
             'maxAltitude' => ['required', 'string', 'max:32'],
             'bestSeason' => ['required', 'string', 'max:64'],
             'groupSize' => ['required', 'string', 'max:64'],
+            'tripGrade' => ['required', 'string', 'max:64'],
+            'country' => ['required', 'string', 'max:64'],
+            'activities' => ['required', 'string', 'max:255'],
             'region' => ['nullable', 'string', 'max:64'],
+            'category' => ['nullable', 'string', 'in:trekking,peak-climbing,mountain-biking,wellness-journey,fast-packing-trips,heli-tours'],
             'isPopular' => ['boolean'],
             'status' => ['required', 'string', 'in:active,inactive,draft'],
         ];
@@ -178,8 +220,12 @@ class TourController extends Controller
             'best_season' => $data['bestSeason'],
             'group_size' => $data['groupSize'],
             'region' => $data['region'] ?? null,
+            'category' => $data['category'] ?? 'trekking',
             'is_popular' => $data['isPopular'] ?? false,
             'status' => $data['status'],
+            'trip_grade' => $data['tripGrade'],
+            'country' => $data['country'],
+            'activities' => $data['activities'],
         ];
     }
 
@@ -220,8 +266,12 @@ class TourController extends Controller
             'bestSeason' => $tour->best_season,
             'groupSize' => $tour->group_size,
             'region' => $tour->region,
+            'category' => $tour->category ?? 'trekking',
             'isPopular' => $tour->is_popular,
             'status' => $tour->status,
+            'tripGrade' => $tour->trip_grade,
+            'country' => $tour->country,
+            'activities' => $tour->activities,
         ];
     }
 }

@@ -44,30 +44,40 @@ class TourController extends Controller
             $query->whereIn('region', $regions);
         }
 
+        if ($request->filled('category')) {
+            $categories = $request->input('category');
+            $categories = is_array($categories) ? $categories : [$categories];
+            $query->whereIn('category', $categories);
+        }
+
         $perPage = $request->integer('limit', 12);
         $paginator = $query->paginate($perPage);
 
         return response()->json([
             'success' => true,
             'message' => 'Tours retrieved successfully',
-            'data' => $paginator->map(fn (Tour $tour) => $this->serializeTour($tour))->values(),
-            'meta' => [
-                'page' => $paginator->currentPage(),
-                'limit' => $paginator->perPage(),
-                'total' => $paginator->total(),
-                'totalPages' => $paginator->lastPage(),
+            'data' => [
+                'tours' => $paginator->map(fn (Tour $tour) => $this->serializeTour($tour))->values(),
+                'meta' => [
+                    'page' => $paginator->currentPage(),
+                    'limit' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'totalPages' => $paginator->lastPage(),
+                ],
             ],
         ]);
     }
 
     /**
-     * Display the specified tour by slug.
+     * Display the specified tour by slug or external_id.
      */
-    public function show(string $slug): JsonResponse
+    public function show(string $id): JsonResponse
     {
         $tour = Tour::query()
             ->where('status', 'active')
-            ->where('slug', $slug)
+            ->where(function ($q) use ($id) {
+                $q->where('slug', $id)->orWhere('external_id', $id);
+            })
             ->first();
 
         if (! $tour) {
@@ -120,8 +130,12 @@ class TourController extends Controller
             'bestSeason' => $tour->best_season,
             'groupSize' => $tour->group_size,
             'region' => $tour->region,
+            'category' => $tour->category ?? 'trekking',
             'isPopular' => $tour->is_popular,
             'status' => $tour->status,
+            'tripGrade' => $tour->trip_grade,
+            'country' => $tour->country,
+            'activities' => $tour->activities,
         ];
     }
 }

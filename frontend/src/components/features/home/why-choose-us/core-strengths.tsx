@@ -12,41 +12,45 @@
 
 import { type JSX } from 'react'
 import { motion } from 'framer-motion'
-import { Handshake, Leaf, MapPlus, ShieldCheck } from 'lucide-react'
+import { Award, Handshake, Leaf, Sparkles } from 'lucide-react'
 
 const easeOut = [0.25, 0.46, 0.45, 0.94] as const
 
 const strengths = [
   {
+    icon: Award,
+    title: '19+ Years of Experience',
+    points: [
+      'Nearly two decades of adventure travel expertise.',
+      'Experienced in trekking, mountain biking, peak climbing, and cultural trips.',
+      'Helping travellers enjoy safe and meaningful experiences.',
+    ],
+  },
+  {
     icon: Handshake,
     title: 'Trusted Local Partner',
     points: [
-      '19+ years of crafting Himalayan journeys.',
-      'Born and rooted in the communities we explore.',
+      'Reliable partner for private travellers, groups, and international agencies.',
+      'Strong network of experienced local guides and support teams.',
+      'Professional planning with personalised service from start to finish.',
     ],
   },
   {
     icon: Leaf,
-    title: 'Eco Conscious Operations',
+    title: 'Eco-Conscious Operations',
     points: [
-      'Leave No Trace principles on every trek.',
-      'Support for local communities and conservation.',
+      'Promote responsible and sustainable tourism.',
+      'Support local communities and businesses.',
+      'Follow Leave No Trace principles to help protect the Himalayas.',
     ],
   },
   {
-    icon: MapPlus,
-    title: 'Tailor Made Adventures',
+    icon: Sparkles,
+    title: 'Tailor-Made Adventures',
     points: [
-      'Custom itineraries built around your goals.',
-      'Flexible pacing for your style and fitness.',
-    ],
-  },
-  {
-    icon: ShieldCheck,
-    title: '24/7 Support & Safety',
-    points: [
-      'Round-the-clock assistance on every journey.',
-      'Real-time monitoring and emergency readiness.',
+      'Customized itineraries to match your interests and pace.',
+      'Suitable for families, beginners, and experienced adventurers.',
+      'Flexible travel experiences designed around your goals and schedule.',
     ],
   },
 ] as const

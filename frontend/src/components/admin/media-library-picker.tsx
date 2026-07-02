@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, X, Upload, ImageIcon, Check, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { resolveMediaUrl } from '@/lib/utils';
 import type { MediaItem } from '@/types/media';
 
 interface MediaLibraryPickerProps {
@@ -136,38 +137,42 @@ export function MediaLibraryPicker({
                 >
                   {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                   {uploading ? 'Uploading...' : 'Upload'}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={async (e) => {
-                      const files = e.target.files;
-                      if (!files || files.length === 0) return;
-                      const toUpload = Array.from(files).slice(0, 20);
-                      setUploading(true);
-                      let lastItem: MediaItem | null = null;
-                      for (const file of toUpload) {
-                        try {
-                          const res = await mediaService.upload(file, folder);
-                          const item = res.data?.data;
-                          if (item) {
-                            lastItem = item;
-                            setItems((prev) => [item, ...prev]);
-                            setTotal((t) => t + 1);
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={async (e) => {
+                        const files = e.target.files;
+                        if (!files || files.length === 0) return;
+                        const toUpload = Array.from(files).slice(0, 20);
+                        setUploading(true);
+                        const uploaded: MediaItem[] = [];
+                        for (const file of toUpload) {
+                          try {
+                            const res = await mediaService.upload(file, folder);
+                            const item = res.data?.data;
+                            if (item) {
+                              uploaded.push(item);
+                              setItems((prev) => [item, ...prev]);
+                              setTotal((t) => t + 1);
+                            }
+                          } catch {
+                            // ignore per-file errors
                           }
-                        } catch {
-                          // ignore per-file errors
                         }
-                      }
-                      if (lastItem) {
-                        setActiveItem(lastItem);
-                        selectAndClose(lastItem);
-                      }
-                      setUploading(false);
-                      e.target.value = '';
-                    }}
-                  />
+                        if (uploaded.length > 0) {
+                          // Keep the picker open so the user can see their newly
+                          // uploaded images in the grid. Auto-select the last
+                          // one so its details show in the right panel, but do
+                          // NOT auto-close — let the user decide.
+                          setActiveItem(uploaded[uploaded.length - 1]);
+                          setPage(1);
+                        }
+                        setUploading(false);
+                        e.target.value = '';
+                      }}
+                    />
                 </label>
               )}
               <button
@@ -254,9 +259,23 @@ export function MediaLibraryPicker({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={item.path}
+                      src={resolveMediaUrl(item.path)}
                       alt={item.originalName ?? item.filename}
                       className="h-full w-full object-cover"
+                      onLoad={() => {
+                        if (process.env.NODE_ENV === 'development') {
+                          console.log('[MediaPicker] image loaded:', resolveMediaUrl(item.path));
+                        }
+                      }}
+                      onError={(e) => {
+                        if (process.env.NODE_ENV === 'development') {
+                          console.error('[MediaPicker] image failed to load:', {
+                            src: resolveMediaUrl(item.path),
+                            rawPath: item.path,
+                            error: e,
+                          });
+                        }
+                      }}
                     />
                     {(activeItem?.id === item.id || (!activeItem && selectedUrl === item.path)) && (
                       <div className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-white">
@@ -319,7 +338,7 @@ export function MediaLibraryPicker({
                 <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={activeItem.path}
+                    src={resolveMediaUrl(activeItem.path)}
                     alt={altText || activeItem.originalName || ''}
                     className="h-48 w-full object-cover"
                   />

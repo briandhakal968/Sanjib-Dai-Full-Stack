@@ -39,49 +39,22 @@ export interface ReviewsProps {
 
 const reviews: Review[] = [
   {
-    name: 'Sarah Johnson',
-    location: 'New York, USA',
+    name: 'Gaia Miglietti',
+    location: 'Italy',
     avatar: '',
-    text: 'The Everest Base Camp trek was absolutely breathtaking! Every step of the journey was magical. Standing at Kala Patthar with Everest towering above us is something I will never forget.',
+    text: 'My trip to Tsum Valley with Sanjib and his team was an unforgettable experience that will stay with me forever. Everything was well organized, and the team\'s professionalism, local knowledge, and genuine care made the journey truly special. The adventure has inspired me to return to Nepal, and I\'m already planning my next trip—with the goal of climbing a 6,000-meter peak. I highly recommend Sanjib and his team to anyone looking for a safe, memorable, and authentic Himalayan adventure.',
     rating: 5,
-    date: '2025-11-15',
-    image: teamImages.rajan,
+    date: '2026-06-15',
+    image: '/testimonials/testimonial-1.webp',
   },
   {
-    name: 'Rajesh Sharma',
-    location: 'Mumbai, India',
+    name: 'Valentina Zocca',
+    location: 'Italy',
     avatar: '',
-    text: 'Professional, safe, and incredibly well-organized. The Annapurna Base Camp trek exceeded all expectations. Our guide was knowledgeable and shared stories of every peak along the way.',
+    text: 'Sanjib with his team from Yak Spirit Adventures bring in you in the very heart of Nepal: he is able to understand what you are looking for, create tailor-made experiences that fit your curiosity, mediate with the locals. Both if you are looking for an unforgettable adventure in the Himalayas or for a cultural dive in the Kathmandu valley, Sanjib is the perfect person to help you organise and to lead your tour. I have been to Nepal I think 8 times now and I was lucky to meet Sanjib on my first stay and have him as an ally ever since.',
     rating: 5,
-    date: '2025-10-28',
-    image: teamImages.sunita,
-  },
-  {
-    name: 'Emma Williams',
-    location: 'London, UK',
-    avatar: '',
-    text: 'Summiting Island Peak was the highlight of my life. The climbing guides were experienced, the team was supportive, and the views from the top were absolutely unreal.',
-    rating: 5,
-    date: '2025-09-12',
-    image: teamImages.prakash,
-  },
-  {
-    name: 'Tashi Dorje',
-    location: 'Kathmandu, Nepal',
-    avatar: '',
-    text: 'The Annapurna Circuit mountain biking adventure was thrilling! From dusty trails to dramatic descents, every day brought a new challenge and a new reward.',
-    rating: 5,
-    date: '2025-11-02',
-    image: teamImages.mingma,
-  },
-  {
-    name: 'Michael Chen',
-    location: 'Singapore',
-    avatar: '',
-    text: 'From booking to summit, everything was seamless. The Langtang Valley trek was beautifully organized, the teahouses were cozy, and the mountain views were world-class.',
-    rating: 5,
-    date: '2025-08-20',
-    image: teamImages.dorje,
+    date: '2025-12-20',
+    image: '/about/ready-to-explore.webp',
   },
 ]
 
@@ -213,7 +186,7 @@ export function Reviews({ reviews: customReviews }: ReviewsProps = {}): JSX.Elem
                   </div>
 
                   {/* Review text */}
-                  <blockquote className="mt-6 text-xl font-medium leading-relaxed text-white sm:text-2xl">
+                  <blockquote className="mt-6 text-lg font-medium leading-relaxed text-white sm:text-xl">
                     &ldquo;{review.text}&rdquo;
                   </blockquote>
 

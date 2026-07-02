@@ -57,7 +57,7 @@ const ALL_GALLERY_IMAGES = [
   P('/storage/media/images/tour-tour-gokyo-003-1.jpg'),
 ]
 
-const TEAM_IMAGE = '/team/sanjib-main.jpeg'
+const TEAM_IMAGE = '/team/sanjib-new.webp'
 const SANJIB_GALLERY = [
   '/team/sanjib-1.jpg',
   '/team/sanjib-2.jpg',
@@ -71,9 +71,9 @@ const SANJIB_GALLERY = [
  * main profile sections. Image, name, and position only.
  */
 export const otherTeamMembers: { name: string; position: string; image: string }[] = [
-  { name: 'Dipendra Basnet',    position: 'Trekking Guide',       image: '/team/dipendra-basnet.webp' },
-  { name: 'Hemanta Raj Sharma', position: 'Office Manager',       image: '/team/hemanta-raj-sharma.webp' },
-  { name: 'Mandeep Silwal',     position: 'Trekking Guide',       image: '/team/mandeep-silwal.webp' },
+  { name: 'Hemanta Raj Sharma', position: 'Office Manager',        image: '/team/hemanta-raj-sharma.webp' },
+  { name: 'Dipendra Basnet',    position: 'Trekking Guide',        image: '/team/dipendra-basnet.webp' },
+  { name: 'Mandeep Silwal',     position: 'Trekking Guide',        image: '/team/mandeep-silwal.webp' },
   { name: 'Swopnil Basnet',     position: 'Social Media Marketer', image: '/team/swopnil-basnet.webp' },
 ]
 
@@ -95,6 +95,9 @@ export const peopleData: PersonData[] = [
     experience: '19+ Years',
     specialties: 'Trekking, Climbing, Biking',
     image: TEAM_IMAGE,
+    rightImage: '/team/sanjib-main.jpeg',
+    facebook: 'https://www.facebook.com/sanjib.basnet',
+    instagram: 'https://www.instagram.com/sanjib.basnet/',
     strengthsLeft: [
       'Led 500+ treks and expeditions across Nepal',
       'Summited Island Peak, Mera Peak, and Lobuche East multiple times',
@@ -129,7 +132,10 @@ export const peopleData: PersonData[] = [
     basedIn: 'Kathmandu, Nepal',
     experience: '8+ Years',
     specialties: 'Biking, Trail Running, Trekking, Wellness',
-    image: '/team/anisha-1.webp',
+    image: '/team/anisha-left.webp',
+    rightImage: '/team/anisha-right.webp',
+    facebook: 'https://www.facebook.com/aani.gurung.5',
+    instagram: 'https://www.instagram.com/anisha.gurung5/',
     strengthsLeft: [
       'Certified mountain biking and trail running guide',
       'Wellness instructor with 8+ years of practice',

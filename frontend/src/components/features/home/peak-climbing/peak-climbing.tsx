@@ -1,29 +1,29 @@
 'use client'
 
-import { type JSX } from 'react'
 import { motion } from 'framer-motion'
 import { TourCard } from '@/components/features/trekking/tour-card/tour-card'
-import { Routes } from '@/constants/routes'
-import type { Trek } from '@/types/trek'
 import { HomeTourCardPrice } from '@/components/features/home/popular-tours/home-tour-card-price'
+import { Routes } from '@/constants/routes'
+import { usePreloadedTours } from '@/components/layout/header/mega-menu-preloader'
+import type { Trek } from '@/types/trek'
 
 const containerVariants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.1 },
+    transition: {
+      staggerChildren: 0.15,
+    },
   },
-}
-
-const easeOut = [0.25, 0.46, 0.45, 0.94] as const
+} as const
 
 const itemVariants = {
   hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: easeOut },
+    transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
   },
-}
+} as const
 
 export interface PeakClimbingProps {
   limit?: number
@@ -31,7 +31,9 @@ export interface PeakClimbingProps {
 }
 
 export function PeakClimbing({ limit = 3, tours: initialTours }: PeakClimbingProps): JSX.Element | null {
-  const treks: Trek[] = (initialTours ?? []).slice(0, limit);
+  const { tours: preloaded } = usePreloadedTours('peak-climbing');
+  const source: Trek[] = initialTours && initialTours.length > 0 ? initialTours : preloaded;
+  const treks: Trek[] = source.slice(0, limit);
 
   if (treks.length === 0) {
     return null;

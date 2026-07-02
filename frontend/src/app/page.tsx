@@ -2,9 +2,10 @@
  * --------------------------------------------------------------------------
  * File Name: page.tsx
  * Description: Homepage for the Yakspirit Adventures Nepal travel platform.
- *              Server Component that renders all homepage sections,
- *              fetches featured tours from the Laravel backend, and
- *              injects Organization and WebSite structured data.
+ *              Lightweight server component: sends the hero + SEO markup
+ *              immediately, then the below-the-fold sections (which are
+ *              client components) take over and fetch their own data
+ *              after hydration. No server-side data fetching = no waiting.
  * Author: AI Generated
  * Project: Yakspirit Adventures - Nepal Travel Platform
  * --------------------------------------------------------------------------
@@ -15,28 +16,22 @@ import { pageConfigs } from '@/config/pages';
 import { siteConfig } from '@/config/site';
 import { DEFAULT_SEO } from '@/constants/seo';
 import { SchemaMarkup } from '@/components/seo/schema-markup';
-import {
-  AnimatedMountainHero,
-  AboutUsCallout,
-  PopularTours,
-  PeakClimbing,
-  MountainBiking,
-  CoreStrengths,
-  Stats,
-  Reviews,
-  BlogPreview,
-  SocialFeed,
-  ActivityPath,
-} from '@/components/features/home';
-import type { Trek } from '@/types/trek';
-import { serverApiGet } from '@/lib/utils';
+import { AnimatedMountainHero } from '@/components/features/home/animated-mountain-hero/animated-mountain-hero';
+import { ActivityPath } from '@/components/features/home/activity-path/activity-path';
+import { AboutUsCallout } from '@/components/features/home/about-us-callout/about-us-callout';
+import { PeakClimbing } from '@/components/features/home/peak-climbing/peak-climbing';
+import { PopularTours } from '@/components/features/home/popular-tours/popular-tours';
+import { MountainBiking } from '@/components/features/home/mountain-biking/mountain-biking';
+import { CoreStrengths } from '@/components/features/home/why-choose-us/core-strengths';
+import { Reviews } from '@/components/features/home/reviews/reviews';
+import { SocialFeed } from '@/components/features/home/social-feed/social-feed';
+import { BlogPreview } from '@/components/features/home/blog-preview/blog-preview';
 
-/** Revalidate the homepage every 60 seconds for fast loads with fresh data. */
+/** Revalidate the homepage every 60 seconds. */
 export const revalidate = 60;
 
 export function generateMetadata(): Metadata {
   const pageSeo = pageConfigs.home.seo;
-
   return {
     title: pageSeo.title ?? DEFAULT_SEO.title,
     description: pageSeo.description ?? DEFAULT_SEO.description,
@@ -70,62 +65,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-async function fetchToursByCategory(
-  category: string,
-  limit: number,
-): Promise<Trek[]> {
-  const json = await serverApiGet<{ success: boolean; data?: { tours: Trek[] } }>(
-    `/api/tours?category=${category}&limit=${limit}`,
-    60,
-    ['tours', `tours:${category}`],
-  );
-  return json?.data?.tours ?? [];
-}
-
-async function fetchAllTours(limit: number): Promise<Trek[]> {
-  const json = await serverApiGet<{ success: boolean; data?: { tours: Trek[] } }>(
-    `/api/tours?limit=${limit}`,
-    60,
-    ['tours', 'tours:all'],
-  );
-  return json?.data?.tours ?? [];
-}
-
-async function fetchCountsByCategory(
-  categories: string[],
-): Promise<Record<string, number>> {
-  const results = await Promise.all(
-    categories.map(async (category) => {
-      const json = await serverApiGet<{ success: boolean; data?: { meta?: { total?: number } } }>(
-        `/api/tours?category=${category}&limit=1`,
-        60,
-        ['tours', `tours:${category}`],
-      );
-      return [category, json?.data?.meta?.total ?? 0] as const;
-    }),
-  );
-  return Object.fromEntries(results);
-}
-
-const ACTIVITY_CATEGORIES = [
-  'wellness-journey',
-  'trekking',
-  'fast-packing-trips',
-  'mountain-biking',
-  'peak-climbing',
-  'heli-tours',
-] as const;
-
-const ACTIVITY_IDS: Record<string, string> = {
-  'wellness-journey': 'wellness',
-  'trekking': 'trekking',
-  'fast-packing-trips': 'fast-packing',
-  'mountain-biking': 'mountain-biking',
-  'peak-climbing': 'peak-climbing',
-  'heli-tours': 'heli-tours',
-};
-
-export default async function Home() {
+export default function Home() {
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -166,34 +106,22 @@ export default async function Home() {
     },
   };
 
-  // Fetch all data in parallel on the server, cached for 60s.
-  const [peakClimbingTours, popularTours, mountainBikingTours, activityCounts] = await Promise.all([
-    fetchToursByCategory('peak-climbing', 3),
-    fetchAllTours(9),
-    fetchToursByCategory('mountain-biking', 3),
-    fetchCountsByCategory([...ACTIVITY_CATEGORIES]),
-  ]);
-
-  // Map category → activity id for the ActivityPath component
-  const activityCountsById: Record<string, number> = {};
-  for (const cat of ACTIVITY_CATEGORIES) {
-    const id = ACTIVITY_IDS[cat];
-    if (id) activityCountsById[id] = activityCounts[cat] ?? 0;
-  }
-
   return (
     <>
       <SchemaMarkup schema={[organizationSchema, websiteSchema]} />
 
+      {/* Hero — server-rendered, no data needed, appears immediately */}
       <AnimatedMountainHero />
 
-      <ActivityPath counts={activityCountsById} />
-
+      {/* Below-the-fold sections — these are client components that
+          fetch their own data after hydration. The server doesn't
+          wait for any of them, so the initial HTML response is
+          fast and the page becomes interactive immediately. */}
+      <ActivityPath />
       <AboutUsCallout />
-
-      <PeakClimbing tours={peakClimbingTours} />
-      <PopularTours tours={popularTours} />
-      <MountainBiking tours={mountainBikingTours} />
+      <PeakClimbing />
+      <PopularTours />
+      <MountainBiking />
       <CoreStrengths />
       <Reviews />
       <SocialFeed />

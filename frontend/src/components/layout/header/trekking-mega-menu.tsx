@@ -1,13 +1,12 @@
 'use client';
 
 import { type ReactNode } from 'react';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
-import { trekService } from '@/services/endpoints/trekking';
 import { Routes } from '@/constants/routes';
 import { placeholderImages } from '@/config/demo-images';
+import { usePreloadedTours } from './mega-menu-preloader';
 import type { Trek } from '@/types/trek';
 
 interface TrekkingMegaMenuProps {
@@ -15,29 +14,7 @@ interface TrekkingMegaMenuProps {
 }
 
 export function TrekkingMegaMenu({ onNavigate }: TrekkingMegaMenuProps): ReactNode {
-  const [tours, setTours] = useState<Trek[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load(): Promise<void> {
-      try {
-        const response = await trekService.getAll({ category: 'trekking', limit: 3 });
-        if (cancelled) return;
-        if (response.success && response.data?.tours) {
-          setTours(response.data.tours.slice(0, 3));
-        }
-      } catch {
-        // Silently fail — show empty state
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { tours, loading } = usePreloadedTours('trekking');
 
   return (
     <div

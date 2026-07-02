@@ -64,6 +64,8 @@ class BookingController extends Controller
             'customerInfo.lastName' => ['required', 'string', 'max:255'],
             'customerInfo.email' => ['required', 'email', 'max:255'],
             'customerInfo.phone' => ['required', 'string', 'max:255'],
+            'customerInfo.country' => ['required', 'string', 'max:255'],
+            'customerInfo.city' => ['required', 'string', 'max:255'],
             'details' => ['required', 'array'],
             'details.tourId' => ['nullable', 'string', 'max:64'],
             'details.date' => ['required', 'date'],

@@ -16,6 +16,7 @@ import { mediaService } from '@/services/endpoints/media';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ErrorState } from '@/components/ui/error-state';
+import { resolveMediaUrl } from '@/lib/utils';
 import type { MediaFolder, MediaItem } from '@/types/media';
 import {
   ImageIcon,
@@ -131,7 +132,31 @@ export default function MediaLibraryPage(): JSX.Element {
       setPage(1);
       await load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to upload files.');
+      if (process.env.NODE_ENV === 'development') {
+        // Dump everything we can about the error so the empty `{}` in the
+        // console becomes a useful diagnostic.
+        const e = err as Record<string, unknown> & { message?: string; name?: string };
+        const ownKeys = err ? Object.getOwnPropertyNames(err) : [];
+        console.error('[MediaLibrary] upload failed', {
+          constructor: (err as { constructor?: { name?: string } })?.constructor?.name,
+          name: e?.name,
+          message: e?.message,
+          code: (err as { code?: string })?.code,
+          status: (err as { response?: { status?: number } })?.response?.status,
+          responseData: (err as { response?: { data?: unknown } })?.response?.data,
+          sentFields: (err as { _sentFields?: string[] })._sentFields,
+          ownKeys,
+          stringified: (() => {
+            try { return JSON.stringify(err); } catch { return '<unserializable>'; }
+          })(),
+        });
+      }
+      const apiErr = err as { message?: string; _sentFields?: string[] };
+      const sentFields = apiErr?._sentFields;
+      const fieldInfo = sentFields?.length
+        ? ` (sent fields: ${sentFields.join(', ')})`
+        : '';
+      setError(`${apiErr?.message ?? 'Failed to upload files.'}${fieldInfo}`);
     } finally {
       setUploading(false);
       setUploadProgress(null);
@@ -421,7 +446,7 @@ export default function MediaLibraryPage(): JSX.Element {
                       <div className="relative aspect-square bg-gray-100">
                         {item.mimeType?.startsWith('image/') ? (
                           <Image
-                            src={item.path}
+                            src={resolveMediaUrl(item.path)}
                             alt={item.originalName ?? item.filename}
                             fill
                             sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 16vw"
@@ -506,7 +531,7 @@ export default function MediaLibraryPage(): JSX.Element {
               {selected?.mimeType?.startsWith('image/') && (
                 <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-gray-100">
                   <Image
-                    src={selected.path}
+                    src={resolveMediaUrl(selected.path)}
                     alt={selected.originalName ?? selected.filename}
                     fill
                     sizes="(max-width: 768px) 100vw, 700px"

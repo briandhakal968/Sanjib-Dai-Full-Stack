@@ -12,6 +12,7 @@ import { TrekkingMegaMenu } from './trekking-mega-menu';
 import { PeakClimbingMegaMenu } from './peak-climbing-mega-menu';
 import { MountainBikingMegaMenu } from './mountain-biking-mega-menu';
 import { OtherTripsMegaMenu } from './other-trips-mega-menu';
+import { MegaMenuPreloader } from './mega-menu-preloader';
 
 interface NavMenuProps {
   /** Optional CSS class name */
@@ -70,7 +71,29 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
   // handled explicitly below.
   const items: NavItem[] = navigationConfig.main as NavItem[];
 
+  // Preload mega menu card images so they appear instantly on hover instead
+  // of making a fresh network request every time. Rendered as 1×1 hidden
+  // images — the browser fetches and caches them, and the mega menu
+  // components reuse the same cached URLs on hover.
+  const preloadImages: string[] = [
+    // About mega menu
+    '/storage/media/images/about-img.webp',
+    '/about/about-main.jpeg',
+    '/faq/faq-banner.webp',
+    '/useful-info/usefull-info-banner.webp',
+  ];
+
   return (
+    <>
+      {/* Hidden preloader for static mega menu card images (About) */}
+      <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden" style={{ position: 'absolute', clip: 'rect(0 0 0 0)' }}>
+        {preloadImages.map((src) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt="" width={1} height={1} loading="eager" decoding="async" />
+        ))}
+      </div>
+      {/* Hidden preloader for dynamic mega menu card images (Trekking, Peak Climbing, etc.) */}
+      <MegaMenuPreloader />
     <ul className="flex items-center gap-0">
       {items.map((item) => {
         const hasDropdown =
@@ -214,11 +237,12 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
                     );
                   })
                 )}
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
+               </div>
+             )}
+           </li>
+         );
+       })}
+     </ul>
+    </>
+   );
 }

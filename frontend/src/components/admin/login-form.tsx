@@ -109,7 +109,19 @@ export function LoginForm({
         // Refresh rate-limit display
         setRateLimit(getRateLimitStatus(RATE_LIMIT_KEY, LOGIN_CONFIG));
         if (process.env.NODE_ENV === 'development') {
-          console.error('[LoginForm]', err);
+          // Suppress the dev log for routine credential failures — those are
+          // a normal user-facing outcome, not a bug. Only log unexpected
+          // errors (network failures, 5xx, etc.) for debugging.
+          const isCredentialError =
+            typeof actualError === 'string' &&
+            /credentials|password|invalid|unauthor/i.test(actualError);
+          if (!isCredentialError) {
+            const message =
+              err instanceof Error
+                ? err.message
+                : actualError ?? 'Unknown login error';
+            console.error('[LoginForm]', message);
+          }
         }
       }
     },

@@ -23,7 +23,6 @@ import {
   Pickaxe,
   Bike,
   Calendar,
-  UserCircle,
   HelpCircle,
   ShieldCheck,
   LogOut,
@@ -133,7 +132,6 @@ const navItems: NavItem[] = [
   { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
   { href: '/admin/plan-your-trip', label: 'Plan Your Trip', icon: Map },
   { href: '/admin/contact', label: 'Contact Form', icon: Mail },
-  { href: '/admin/team', label: 'Team', icon: UserCircle },
   { href: '/admin/faq', label: 'FAQ', icon: HelpCircle },
   { href: '/admin/admins', label: 'Admins', icon: ShieldCheck },
 ];

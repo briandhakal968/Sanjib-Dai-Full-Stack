@@ -111,8 +111,27 @@ class UserController extends Controller
     /**
      * Remove the specified user.
      */
-    public function destroy(User $user): JsonResponse
+    public function destroy(Request $request, User $user): JsonResponse
     {
+        // Don't let an admin delete themselves.
+        if ($request->user() && $request->user()->id === $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot delete your own account.',
+            ], 403);
+        }
+
+        // Don't delete the last remaining admin (would lock everyone out).
+        if ($user->isAdmin()) {
+            $adminCount = User::where('role', 'admin')->count();
+            if ($adminCount <= 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot delete the last remaining admin.',
+                ], 403);
+            }
+        }
+
         $user->delete();
 
         return response()->json([

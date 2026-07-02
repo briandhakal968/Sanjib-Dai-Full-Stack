@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\PasswordResetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -15,6 +16,10 @@ use Illuminate\Validation\ValidationException;
  */
 class AuthController extends Controller
 {
+    public function __construct(private readonly PasswordResetService $passwordResets)
+    {
+    }
+
     /**
      * Authenticate a user and issue a Sanctum token.
      */
@@ -94,6 +99,81 @@ class AuthController extends Controller
             'success' => true,
             'message' => 'Profile updated successfully.',
             'data' => $this->serializeUser($user->fresh()),
+        ]);
+    }
+
+    /**
+     * Start the password-reset flow.
+     * Always returns the same message regardless of whether the email exists.
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+
+        $this->passwordResets->createResetRequest($data['email']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'If an account exists for that email, a verification code has been sent.',
+            'data' => null,
+        ]);
+    }
+
+    /**
+     * Verify the 6-digit code sent to the user.
+     */
+    public function verifyCode(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+            'code' => ['required', 'string', 'size:6'],
+        ]);
+
+        $reset = $this->passwordResets->verifyCode($data['email'], $data['code']);
+
+        if ($reset === null) {
+            throw ValidationException::withMessages([
+                'code' => ['Invalid or expired verification code.'],
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Code verified successfully.',
+            'data' => null,
+        ]);
+    }
+
+    /**
+     * Reset the user's password using a previously verified code.
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+            'code' => ['required', 'string', 'size:6'],
+            'password' => ['required', 'string', 'min:8'],
+            'password_confirmation' => ['required', 'string', 'same:password'],
+        ]);
+
+        $ok = $this->passwordResets->resetPassword(
+            $data['email'],
+            $data['code'],
+            $data['password'],
+        );
+
+        if (! $ok) {
+            throw ValidationException::withMessages([
+                'code' => ['Invalid or expired verification code. Please start over.'],
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password has been reset successfully.',
+            'data' => null,
         ]);
     }
 

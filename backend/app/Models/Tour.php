@@ -35,9 +35,13 @@ class Tour extends Model
         'best_season',
         'group_size',
         'region',
+        'category',
         'is_popular',
         'status',
         'published_at',
+        'trip_grade',
+        'country',
+        'activities',
     ];
 
     protected $casts = [

@@ -60,7 +60,7 @@ export default async function FAQPage() {
     getPageBanner('faq'),
     fetchFAQs(),
   ]);
-  const heroImage = resolveBannerUrl(banner, pageConfigs.faq.hero.backgroundImage ?? placeholderImages.tour);
+  const heroImage = resolveBannerUrl(banner, '/faq/faq-banner.webp');
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-white via-amber-50/30 to-white">

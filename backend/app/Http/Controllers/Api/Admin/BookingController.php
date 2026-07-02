@@ -172,6 +172,7 @@ class BookingController extends Controller
             'referenceCode' => $booking->reference_code,
             'type' => $booking->type,
             'status' => $booking->status,
+            'customer' => $booking->customer_info ?? [],
             'customerInfo' => $booking->customer_info ?? [],
             'details' => $booking->details ?? [],
             'price' => $booking->price ?? [],

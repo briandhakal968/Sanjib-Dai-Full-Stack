@@ -55,7 +55,7 @@ const contactCards = [
   },
   {
     label: 'Live chat',
-    value: '24 / 7 online support',
+    value: 'Online support',
     href: Routes.CONTACT,
     Icon: Headphones,
   },
@@ -81,15 +81,6 @@ const socialPlatforms = [
     ),
   },
   {
-    label: 'X',
-    href: siteConfig.socialLinks.twitter,
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-      </svg>
-    ),
-  },
-  {
     label: 'WhatsApp',
     href: 'https://wa.me/9779851074267',
     icon: (
@@ -100,7 +91,20 @@ const socialPlatforms = [
   },
 ];
 
-const paymentMethods = ['Visa', 'Mastercard', 'Amex', 'eSewa', 'Khalti'];
+interface PaymentMethod {
+  name: string;
+  image: string;
+}
+
+const paymentMethods: PaymentMethod[] = [
+  { name: 'Visa',         image: '/payment/visa.avif' },
+  { name: 'Mastercard',   image: '/payment/master-card.avif' },
+  { name: 'American Express', image: '/payment/american-express.avif' },
+  { name: 'UnionPay',     image: '/payment/union-pay-logo.avif' },
+  { name: 'JCB',          image: '/payment/jcb.avif' },
+  { name: 'Discover',     image: '/payment/discover.avif' },
+  { name: 'Diners Club',  image: '/payment/dinners-club.avif' },
+];
 
 export function ShowcaseFooter(): ReactNode {
   return (
@@ -150,15 +154,21 @@ export function ShowcaseFooter(): ReactNode {
               {/* Payment methods */}
               <div className="mt-6">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">
-                  Secure payments
+                  International Payment System
                 </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap items-center gap-0">
                   {paymentMethods.map((method) => (
                     <span
-                      key={method}
-                      className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm"
+                      key={method.name}
+                      title={method.name}
+                      className="flex h-7 w-12 items-center justify-center overflow-hidden rounded-[5px] p-0.5"
                     >
-                      {method}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={method.image}
+                        alt={method.name}
+                        className="h-full w-full rounded-[5px] object-contain"
+                      />
                     </span>
                   ))}
                 </div>

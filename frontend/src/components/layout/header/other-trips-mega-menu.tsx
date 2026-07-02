@@ -1,15 +1,16 @@
 'use client';
 
 import { type ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
-import { trekService } from '@/services/endpoints/trekking';
 import { categoryPageSettingService } from '@/services/endpoints/category-page-setting';
 import { Routes } from '@/constants/routes';
 import { placeholderImages } from '@/config/demo-images';
+import { usePreloadedTours, usePreloadedCategorySettings } from './mega-menu-preloader';
 import type { TourCategory } from '@/types/category-page-setting';
+import type { Trek } from '@/types/trek';
 
 interface OtherTripsMegaMenuProps {
   onNavigate?: () => void;
@@ -32,51 +33,60 @@ interface CategoryData {
   tripCount: number | null;
 }
 
+function getCount(
+  category: TourCategory,
+  wellness: Trek[],
+  fastPacking: Trek[],
+  heliTours: Trek[],
+): number {
+  switch (category) {
+    case 'wellness-journey': return wellness.length;
+    case 'fast-packing-trips': return fastPacking.length;
+    case 'heli-tours': return heliTours.length;
+    default: return 0;
+  }
+}
+
 export function OtherTripsMegaMenu({ onNavigate }: OtherTripsMegaMenuProps): ReactNode {
+  // Read everything from the shared cache:
+  //  - tour counts for the 3 cards (wellness / fast-packing / heli)
+  //  - category page settings (banner images)
+  // The preloader fires these requests on page load so the data is
+  // already in the module-level cache the first time the user hovers.
+  const wellness = usePreloadedTours('wellness-journey');
+  const fastPacking = usePreloadedTours('fast-packing-trips');
+  const heliTours = usePreloadedTours('heli-tours');
+  const { settings, loading: settingsLoading } = usePreloadedCategorySettings();
+
+  const preloadedReady =
+    !wellness.loading && !fastPacking.loading && !heliTours.loading && !settingsLoading;
+
   const [dataByCategory, setDataByCategory] = useState<Record<string, CategoryData>>({});
   const [loading, setLoading] = useState(true);
+  // Guard so the "preloader ready" path only runs once per data change.
+  const hasBuiltFromPreloadRef = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
-    async function load(): Promise<void> {
-      try {
-        // Fetch all category page settings once (single API call) and the
-        // trip count per category in parallel.
-        const [settingsRes, ...countResults] = await Promise.all([
-          categoryPageSettingService.getSettings().catch(() => null),
-          ...categoryCards.map((card) =>
-            trekService
-              .getAll({ category: card.category, limit: 1 })
-              .then((res) => res.data?.meta?.total ?? 0)
-              .catch(() => 0)
-          ),
-        ]);
+    if (!preloadedReady) return;
 
-        const bannerByCategory: Record<string, string | null> = {};
-        if (settingsRes?.data) {
-          for (const s of settingsRes.data) {
-            bannerByCategory[s.category] = s.bannerImage;
-          }
-        }
-
-        const next: Record<string, CategoryData> = {};
-        categoryCards.forEach((card, i) => {
-          next[card.category] = {
-            bannerImage: bannerByCategory[card.category] ?? null,
-            tripCount: countResults[i] as number,
-          };
-        });
-
-        if (!cancelled) setDataByCategory(next);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+    const bannerByCategory: Record<string, string | null> = {};
+    for (const s of settings) {
+      bannerByCategory[s.category] = s.bannerImage;
     }
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    const next: Record<string, CategoryData> = {};
+    categoryCards.forEach((card) => {
+      next[card.category] = {
+        bannerImage: bannerByCategory[card.category] ?? null,
+        tripCount: getCount(card.category, wellness.tours, fastPacking.tours, heliTours.tours),
+      };
+    });
+
+    if (hasBuiltFromPreloadRef.current) return;
+    hasBuiltFromPreloadRef.current = true;
+    setDataByCategory(next);
+    setLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preloadedReady]);
 
   return (
     <div

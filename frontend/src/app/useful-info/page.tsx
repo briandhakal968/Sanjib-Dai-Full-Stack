@@ -645,7 +645,7 @@ export default function UsefulInfoPage(): JSX.Element {
     <>
       <TrekkingStyleHero
         title="Useful Information"
-        backgroundImage={placeholderImages.tour}
+        backgroundImage="/useful-info/usefull-info-banner.webp"
       />
 
       <section className="bg-gray-50 px-4 py-12 sm:px-6 sm:py-20 lg:px-8">

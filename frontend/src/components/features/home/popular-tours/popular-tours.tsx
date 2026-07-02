@@ -4,6 +4,7 @@ import { type JSX } from 'react'
 import { motion } from 'framer-motion'
 import { TourCard } from '@/components/features/trekking/tour-card/tour-card'
 import { Routes } from '@/constants/routes'
+import { usePreloadedAllTours } from '@/components/layout/header/mega-menu-preloader'
 import type { Trek } from '@/types/trek'
 import { HomeTourCardPrice } from './home-tour-card-price'
 
@@ -30,9 +31,12 @@ export interface PopularToursProps {
   loading?: boolean
 }
 
-export function PopularTours({ tours: initialTours, loading = false }: PopularToursProps): JSX.Element {
-  const displayTours = (initialTours ?? []).slice(0, 9);
-  const isLoading = loading && displayTours.length === 0;
+export function PopularTours({ tours: initialTours }: PopularToursProps): JSX.Element {
+  // Read from the shared preloader cache so the data is already
+  // available when this section mounts — no "Loading..." flash.
+  const { tours: preloaded } = usePreloadedAllTours();
+  const displayTours: Trek[] = (initialTours && initialTours.length > 0 ? initialTours : preloaded).slice(0, 9);
+  const showLoading = displayTours.length === 0;
 
   return (
     <section id="tours" className="bg-gray-50 px-4 pt-0 pb-20 sm:pb-24">
@@ -51,9 +55,17 @@ export function PopularTours({ tours: initialTours, loading = false }: PopularTo
           <div className="hidden h-0.5 flex-1 bg-gradient-to-l from-transparent via-yellow to-yellow sm:block" aria-hidden="true" />
         </motion.div>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <span className="text-sm font-medium text-gray-500">Loading...</span>
+        {showLoading ? (
+          <div className="grid grid-cols-1 gap-6 sm:gap-10 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="overflow-hidden rounded-xl border border-gray-100 bg-white">
+                <div className="aspect-[4/3] w-full animate-pulse bg-gray-100" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-gray-100" />
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
           <motion.div

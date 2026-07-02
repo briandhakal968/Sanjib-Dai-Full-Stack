@@ -79,7 +79,7 @@ export const siteConfig: SiteConfig = {
   },
   socialLinks: {
     facebook: 'https://www.facebook.com/profile.php?id=61555656337573',
-    instagram: 'https://instagram.com/yakspiritadventures',
+    instagram: 'https://www.instagram.com/yakspiritadventures',
     twitter: 'https://twitter.com/yakspiritadventures',
     youtube: 'https://youtube.com/@yakspiritadventures',
     tiktok: 'https://tiktok.com/@yakspiritadventures',

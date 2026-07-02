@@ -1,10 +1,13 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { type JSX } from 'react'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Routes } from '@/constants/routes'
+import { trekService } from '@/services/endpoints/trekking'
+import { usePreloadedTours } from '@/components/layout/header/mega-menu-preloader'
 
 const easeOut = [0.25, 0.46, 0.45, 0.94] as const
 
@@ -31,7 +34,59 @@ export interface ActivityPathProps {
   counts?: Record<string, number>;
 }
 
-export function ActivityPath({ counts = {} }: ActivityPathProps = {}): JSX.Element {
+export function ActivityPath({ counts: initialCounts }: ActivityPathProps = {}): JSX.Element {
+  // Read counts from the shared preloader cache. Each category has its
+  // own preloaded tours list; we use the length as a quick count.
+  const trekking = usePreloadedTours('trekking');
+  const peakClimbing = usePreloadedTours('peak-climbing');
+  const mountainBiking = usePreloadedTours('mountain-biking');
+  const wellness = usePreloadedTours('wellness-journey');
+  const fastPacking = usePreloadedTours('fast-packing-trips');
+  const heliTours = usePreloadedTours('heli-tours');
+
+  const preloadedCounts: Record<string, number> = {
+    wellness: wellness.tours.length,
+    trekking: trekking.tours.length,
+    'fast-packing': fastPacking.tours.length,
+    'mountain-biking': mountainBiking.tours.length,
+    'peak-climbing': peakClimbing.tours.length,
+    'heli-tours': heliTours.tours.length,
+  };
+
+  const [counts, setCounts] = useState<Record<string, number>>(() => {
+    if (initialCounts && Object.keys(initialCounts).length > 0) return initialCounts;
+    const hasAny = Object.values(preloadedCounts).some((v) => v > 0);
+    return hasAny ? preloadedCounts : {};
+  });
+
+  useEffect(() => {
+    if (initialCounts && Object.keys(initialCounts).length > 0) return;
+    // If we already have counts from the preload, skip the extra fetches.
+    const hasAny = Object.values(preloadedCounts).some((v) => v > 0);
+    if (hasAny) {
+      setCounts(preloadedCounts);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const results = await Promise.all(
+        activities.map(async (a) => {
+          try {
+            const res = await trekService.getAll({ category: a.category, limit: 1 });
+            return [a.id, res.data?.meta?.total ?? 0] as const;
+          } catch {
+            return [a.id, 0] as const;
+          }
+        }),
+      );
+      if (!cancelled) setCounts(Object.fromEntries(results));
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <section id="activity-path" className="bg-white px-4 py-6 sm:py-8">
       <div className="mx-auto w-full max-w-7xl">

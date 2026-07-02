@@ -57,10 +57,42 @@ export const mediaService = {
    */
   bulkUpload: async (files: File[], folder: MediaFolder): Promise<ApiResponse<MediaBulkUploadResponse>> => {
     const formData = new FormData();
-    files.forEach((file) => formData.append('files[]', file));
+    // Collect the field names so we can show them to the user in the
+    // error banner if the upload fails — makes debugging field-name
+    // mismatches with the backend trivial.
+    const fieldNames: string[] = [];
+    files.forEach((file) => {
+      formData.append('files[]', file);
+      fieldNames.push('files[]');
+    });
     formData.append('folder', folder);
+    fieldNames.push('folder');
 
-    return apiClient.upload<MediaBulkUploadResponse>(`${BASE}/bulk`, formData);
+    if (process.env.NODE_ENV === 'development') {
+      console.group('[MediaService] bulkUpload');
+      fieldNames.forEach((name, i) => {
+        const value = formData.get(name);
+        if (value instanceof File) {
+          console.log(`  [${i + 1}] key="${name}" → File(name="${value.name}", size=${value.size}, type="${value.type}")`);
+        } else {
+          console.log(`  [${i + 1}] key="${name}" → "${value}"`);
+        }
+      });
+      console.log(`Total entries: ${fieldNames.length}`);
+      console.groupEnd();
+    }
+
+    try {
+      return await apiClient.upload<MediaBulkUploadResponse>(`${BASE}/bulk`, formData, undefined, {
+        skipCSRF: true,
+      });
+    } catch (err) {
+      // Attach the field names we sent so the UI can show them in the
+      // error banner — this makes it obvious whether the FormData is
+      // structured the way the backend expects.
+      (err as { _sentFields?: string[] })._sentFields = fieldNames;
+      throw err;
+    }
   },
 
   /**

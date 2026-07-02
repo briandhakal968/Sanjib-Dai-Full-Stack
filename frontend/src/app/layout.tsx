@@ -15,6 +15,7 @@ import './globals.css';
 import { CombinedProviders } from '@/providers';
 import { BusinessSchema } from '@/components/seo/business-schema';
 import { GlobalNavigation } from '@/components/layout/global-navigation/global-navigation';
+import { FloatingWhatsApp } from '@/components/ui/floating-whatsapp';
 import { siteConfig } from '@/config/site';
 import { DEFAULT_SEO } from '@/constants/seo';
 
@@ -109,6 +110,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-poppins overflow-x-hidden">
         <CombinedProviders>
           <GlobalNavigation>{children}</GlobalNavigation>
+          <FloatingWhatsApp />
         </CombinedProviders>
       </body>
     </html>

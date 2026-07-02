@@ -70,6 +70,22 @@ class MediaController extends Controller
      * Deduplicates by file content hash — if the exact same file was uploaded
      * before, returns the existing media record instead of creating a duplicate.
      */
+    /**
+     * Allowed MIME types per folder — used to block disguised uploads
+     * (e.g. someone renaming a .php to .jpg).
+     */
+    private const ALLOWED_MIME_TYPES = [
+        'images' => [
+            'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml',
+        ],
+        'videos' => [
+            'video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska',
+        ],
+        'audios' => [
+            'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/x-m4a', 'audio/mp4',
+        ],
+    ];
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -79,6 +95,16 @@ class MediaController extends Controller
 
         $file = $request->file('file');
         $folder = $data['folder'];
+
+        // Reject uploads whose MIME type doesn't match the chosen folder.
+        $detectedMime = $file->getMimeType();
+        $allowed = self::ALLOWED_MIME_TYPES[$folder] ?? [];
+        if (!in_array($detectedMime, $allowed, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => "File type '{$detectedMime}' is not allowed in the {$folder} folder.",
+            ], 422);
+        }
 
         // Compute MD5 hash of the uploaded file to check for duplicates
         $fileHash = md5_file($file->getRealPath());
@@ -139,6 +165,94 @@ class MediaController extends Controller
             'message' => 'File uploaded successfully.',
             'data' => $this->serializeMedia($media),
         ], Response::HTTP_CREATED);
+    }
+
+    /**
+     * Bulk upload multiple files (max 20 per request).
+     * Accepts an array of files under the "files" key.
+     */
+    public function bulkStore(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'files' => ['required', 'array', 'min:1', 'max:20'],
+            'files.*' => ['required', 'file', 'max:51200'],
+            'folder' => ['required', 'string', 'in:images,videos,audios'],
+        ]);
+
+        $folder = $data['folder'];
+        $results = [];
+        $errors = [];
+
+        foreach ($request->file('files') as $file) {
+            $detectedMime = $file->getMimeType();
+            $allowed = self::ALLOWED_MIME_TYPES[$folder] ?? [];
+
+            if (!in_array($detectedMime, $allowed, true)) {
+                $errors[] = [
+                    'filename' => $file->getClientOriginalName(),
+                    'error' => "File type '{$detectedMime}' is not allowed in the {$folder} folder.",
+                ];
+                continue;
+            }
+
+            $fileHash = md5_file($file->getRealPath());
+            $existing = Media::where('file_hash', $fileHash)->first();
+            if ($existing) {
+                $results[] = $this->serializeMedia($existing);
+                continue;
+            }
+
+            $originalName = $file->getClientOriginalName();
+            $extension = $file->getClientOriginalExtension();
+            $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+
+            $cleanName = preg_replace('/[^a-zA-Z0-9\-]/', '-', $nameWithoutExt);
+            $cleanName = preg_replace('/-+/', '-', $cleanName);
+            $cleanName = trim($cleanName, '-');
+
+            if (empty($cleanName)) {
+                $cleanName = 'file';
+            }
+
+            $cleanName = strtolower($cleanName);
+            $finalName = $cleanName;
+            $counter = 1;
+            $directory = "media/{$folder}";
+
+            while (Storage::disk('public')->exists("{$directory}/{$finalName}.{$extension}")) {
+                $finalName = "{$cleanName}-{$counter}";
+                $counter++;
+            }
+
+            $path = $file->storeAs($directory, "{$finalName}.{$extension}", 'public');
+            $url = "/storage/{$path}";
+
+            $media = Media::create([
+                'external_id' => Str::random(16),
+                'filename' => "{$finalName}.{$extension}",
+                'original_name' => $originalName,
+                'path' => $url,
+                'mime_type' => $file->getMimeType(),
+                'folder' => $folder,
+                'size' => $file->getSize(),
+                'file_hash' => $fileHash,
+            ]);
+
+            $results[] = $this->serializeMedia($media);
+        }
+
+        $status = empty($errors) ? Response::HTTP_CREATED : (empty($results) ? 422 : Response::HTTP_CREATED);
+
+        return response()->json([
+            'success' => empty($errors),
+            'message' => empty($errors)
+                ? 'All files uploaded successfully.'
+                : count($errors) . ' file(s) failed to upload.',
+            'data' => [
+                'uploaded' => $results,
+                'errors' => $errors,
+            ],
+        ], $status);
     }
 
     /**

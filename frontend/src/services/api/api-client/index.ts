@@ -100,6 +100,10 @@ export class ApiClient {
       method: 'POST',
       url,
       data: formData,
+      // Setting Content-Type to 'multipart/form-data' (without boundary)
+      // tells Axios to auto-generate the boundary and append it to the header.
+      // Without this, the shared instance default 'application/json' is used
+      // and the server cannot parse the multipart body.
       headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress: (progressEvent: { loaded: number; total?: number }) => {
         if (onProgress && progressEvent.total) {
