@@ -10,7 +10,7 @@
  */
 
 import type { Metadata } from 'next';
-import { Inter, Poppins } from 'next/font/google';
+import { Poppins } from 'next/font/google';
 import './globals.css';
 import { CombinedProviders } from '@/providers';
 import { BusinessSchema } from '@/components/seo/business-schema';
@@ -20,17 +20,12 @@ import { DEFAULT_SEO } from '@/constants/seo';
 
 /**
  * Primary sans-serif font for the application.
+ * Poppins is used everywhere across the website.
  * Uses next/font for automatic optimization and loading.
  */
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
 const poppins = Poppins({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
   variable: '--font-poppins',
   display: 'swap',
 });
@@ -101,11 +96,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${poppins.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <BusinessSchema />
+        <link
+          rel="preload"
+          href={`${process.env.NEXT_PUBLIC_API_BASE_URL}/storage/media/images/original-frontend-image.webp`}
+          as="image"
+          fetchPriority="high"
+        />
       </head>
-      <body className="min-h-full flex flex-col font-poppins">
+      <body className="min-h-full flex flex-col font-poppins overflow-x-hidden">
         <CombinedProviders>
           <GlobalNavigation>{children}</GlobalNavigation>
         </CombinedProviders>

@@ -38,13 +38,13 @@ export default function CardsSection({ section }: CardsSectionProps): ReactNode 
               <Card key={i} variant="interactive" padding="lg">
                 <CardContent>
                   <h3 className="text-lg font-semibold text-gray-900">{card.title}</h3>
-                  <p className="mt-2 text-sm text-gray-600">{card.description}</p>
+                  <p className="font-medium mt-2 text-sm text-gray-600">{card.description}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
         ) : (
-          <p className="text-center text-gray-400">No cards configured</p>
+          <p className="font-medium text-center text-gray-400">No cards configured</p>
         )}
       </div>
     </section>

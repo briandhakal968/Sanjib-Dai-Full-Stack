@@ -123,7 +123,7 @@ function SearchButton(): JSX.Element {
     <Button
       variant="primary"
       size="lg"
-      className="mt-2 w-full bg-gold-500 text-navy-900 hover:bg-gold-400 font-semibold"
+      className="mt-2 w-full bg-yellow font-semibold text-white"
       leftIcon={<Search className="h-5 w-5" />}
     >
       Search

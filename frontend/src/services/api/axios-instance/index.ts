@@ -13,7 +13,7 @@ import axios, {
 import { requestInterceptor, responseInterceptor } from '@/services/api/interceptors';
 
 /** Laravel API base URL. */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ;
 
 /** Maximum number of retry attempts for failed 5xx requests */
 const MAX_RETRIES = 0;

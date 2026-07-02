@@ -140,9 +140,9 @@ function SortSelect({
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500',
+              'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text',
               sortField === opt.value
-                ? 'bg-navy-50 text-navy-700'
+                ? 'bg-white text-text'
                 : 'bg-gray-50 text-gray-600 hover:bg-gray-100',
             )}
             aria-pressed={sortField === opt.value}
@@ -235,7 +235,7 @@ function DepartureRow({
               style={{ width: `${100 - fillPercent}%` }}
             />
           </div>
-          <p className="mt-0.5 text-xs text-gray-400 text-right">
+          <p className="font-medium mt-0.5 text-xs text-gray-400 text-right">
             {departure.totalSeats - departure.availableSeats}/{departure.totalSeats} filled
           </p>
         </div>
@@ -245,7 +245,7 @@ function DepartureRow({
           <p className="text-lg font-bold text-gray-900">
             {formatPrice(departure.pricePerSeat.amount, departure.pricePerSeat.currency)}
           </p>
-          <p className="text-xs text-gray-500">per seat</p>
+          <p className="font-medium text-xs text-gray-500">per seat</p>
         </div>
 
         {/* CTA */}
@@ -368,7 +368,7 @@ export function SeatResults({
           <h2 className="text-xl font-bold text-gray-900">
             Available Group Departures
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="font-medium text-sm text-gray-500">
             {departures.length} departure{departures.length !== 1 ? 's' : ''} found
           </p>
         </div>

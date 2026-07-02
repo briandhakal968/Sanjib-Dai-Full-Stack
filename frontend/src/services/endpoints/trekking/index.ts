@@ -1,6 +1,6 @@
 /**
- * Helicopter tour and seat-sharing API service
- * @module Services/Endpoints/Helicopter
+ * Tour and seat-sharing API service
+ * @module Services/Endpoints/Tour
  */
 
 import { apiClient } from '@/services/api/api-client';
@@ -95,8 +95,8 @@ export class TrekService {
    * Retrieves a curated list of popular or featured Trekkings.
    * @returns Promise resolving to an array of popular tours
    */
-  async getPopular(): Promise<ApiResponse<Trek[]>> {
-    return apiClient.get<Trek[]>(Treks.LIST, { params: { isPopular: true } });
+  async getPopular(): Promise<ApiResponse<TrekListResponse>> {
+    return apiClient.get<TrekListResponse>(Treks.LIST, { params: { isPopular: true } });
   }
 
   /**

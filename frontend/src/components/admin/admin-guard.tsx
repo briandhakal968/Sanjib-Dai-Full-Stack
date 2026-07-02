@@ -1,15 +1,18 @@
 /**
  * Admin route guard
  * @module Components/Admin/AdminGuard
- * @description Redirects non-admin users away from the admin dashboard.
+ * @description Client-side guard that redirects unauthenticated admins to the
+ *              login page. Pairs with the backend's auth:sanctum middleware
+ *              which is the actual source of truth — this guard only prevents
+ *              the protected UI from rendering for logged-out users.
  */
 
 'use client';
 
-import { useEffect, type ReactNode, type JSX } from 'react';
+import { useEffect, useState, type ReactNode, type JSX } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth-store';
-import { UserRole } from '@/types/auth';
+import { Routes } from '@/constants/routes';
 
 interface AdminGuardProps {
   children: ReactNode;
@@ -18,25 +21,28 @@ interface AdminGuardProps {
 
 export function AdminGuard({ children, fallback }: AdminGuardProps): JSX.Element {
   const router = useRouter();
-  const user = useAuthStore((state) => state.user);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isLoading = useAuthStore((state) => state.isLoading);
-
-  const isAdmin = user?.role === UserRole.ADMIN;
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const token = useAuthStore((s) => s.token);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (!isLoading && (!isAuthenticated || !isAdmin)) {
-      router.replace('/manage-your-admin');
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (!isAuthenticated || !token) {
+      router.replace(Routes.ADMIN_LOGIN);
     }
-  }, [isLoading, isAuthenticated, isAdmin, router]);
+  }, [mounted, isAuthenticated, token, router]);
 
-  if (isLoading || !isAuthenticated || !isAdmin) {
-    return (
-      <div className="flex h-screen items-center justify-center text-gray-500">
-        {fallback ?? 'Checking admin access...'}
-      </div>
-    );
+  // Render nothing until we've checked the persisted auth state on the client
+  // (avoids a flash of admin UI on first paint when there's no session).
+  if (!mounted) {
+    return <>{fallback ? <>{fallback}</> : null}</>;
   }
-
+  if (!isAuthenticated || !token) {
+    return <>{fallback ? <>{fallback}</> : null}</>;
+  }
   return <>{children}</>;
 }

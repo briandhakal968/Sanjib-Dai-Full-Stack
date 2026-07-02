@@ -5,6 +5,7 @@
 
 import { type ReactNode } from 'react';
 import type { PageSection } from '@/types/cms';
+import { resolveMediaUrl } from '@/lib/utils';
 
 export interface GallerySectionProps {
   section: PageSection;
@@ -24,7 +25,7 @@ export default function GallerySection({ section }: GallerySectionProps): ReactN
             {images.map((image, i) => (
               <figure key={i} className="overflow-hidden rounded-lg">
                 <img
-                  src={image.url}
+                  src={resolveMediaUrl(image.url)}
                   alt={image.alt ?? `Gallery image ${i + 1}`}
                   className="h-48 w-full object-cover transition-transform hover:scale-105"
                   loading="lazy"

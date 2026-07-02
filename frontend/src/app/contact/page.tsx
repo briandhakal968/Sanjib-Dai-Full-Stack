@@ -1,13 +1,4 @@
-/**
- * --------------------------------------------------------------------------
- * File Name: page.tsx
- * Description: Contact page for Yakspirit Adventures.
- *              Server Component that displays contact information and a
- *              contact form with a modern two-column layout.
- * Project: Yakspirit Adventures - Nepal Travel Platform
- * --------------------------------------------------------------------------
- */
-
+import type { JSX } from 'react';
 import type { Metadata } from 'next';
 import { pageConfigs } from '@/config/pages';
 import { siteConfig } from '@/config/site';
@@ -59,21 +50,19 @@ const contactCards = [
     icon: Mail,
     label: 'Email Us',
     value: 'info@yakspiritadventures.com',
-    href: `mailto:${siteConfig.email}`,
+    href: 'mailto:info@yakspiritadventures.com',
   },
   {
     icon: Phone,
     label: 'Call Us',
-    value: '01 4567890',
-    subValue: '9801234567',
-    href: `tel:${siteConfig.phone}`,
-    hrefSecondary: `tel:${siteConfig.mobile ?? ''}`,
+    value: '+977 9851074267',
+    href: 'tel:+9779851074267',
   },
   {
     icon: MessageCircle,
     label: 'WhatsApp',
-    value: '+977 9851234567',
-    href: `https://wa.me/${(siteConfig.whatsapp ?? '').replace(/[^\d]/g, '')}`,
+    value: '+977 9851074267',
+    href: 'https://wa.me/9779851074267',
   },
   {
     icon: Clock,
@@ -83,6 +72,8 @@ const contactCards = [
   },
 ];
 
+const MAP_EMBED_URL = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3532.1365645382116!2d85.30905057564061!3d27.713069476179317!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4e55fced2931f08f%3A0xb1b2172d3b71a8f!2sYak%20Spirit%20Adventures%20Pvt.Ltd.!5e0!3m2!1sen!2sus!4v1782823248502!5m2!1sen!2sus';
+
 export default async function ContactPage() {
   const { banner } = await getPageBanner('contact');
   const heroImage = resolveBannerUrl(banner, pageConfigs.contact.hero.backgroundImage ?? placeholderImages.tour);
@@ -90,25 +81,22 @@ export default async function ContactPage() {
   return (
     <>
       <TrekkingStyleHero
-        title={pageConfigs.contact.hero.title}
+        title="Contact Us"
         backgroundImage={heroImage}
       />
 
       {/* Contact section */}
-      <section className="bg-gray-50 px-4 py-20 sm:px-6 lg:px-8">
+      <section className="bg-gray-50 px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12 lg:grid-cols-5 lg:gap-16">
             {/* Contact info */}
             <div className="lg:col-span-2">
-              <div className="sticky top-24 space-y-8">
+              <div className="lg:sticky lg:top-24 space-y-8">
                 <div>
-                  <span className="mb-3 inline-block text-xs font-semibold uppercase tracking-widest text-gold-500">
-                    Contact Us
-                  </span>
-                  <h2 className="text-3xl font-extrabold text-navy-900 sm:text-4xl">
+                  <h2 className="text-2xl font-extrabold text-navy sm:text-3xl lg:text-4xl">
                     Let&apos;s plan your next adventure
                   </h2>
-                  <p className="mt-4 text-gray-600">
+                  <p className="font-medium mt-4 text-gray-600">
                     Have a question or ready to book? Reach out and our team will respond promptly.
                   </p>
                 </div>
@@ -117,41 +105,20 @@ export default async function ContactPage() {
                   {contactCards.map((card) => {
                     const Icon = card.icon;
                     const content = (
-                      <div className="flex items-start gap-4 transition-colors hover:text-gold-500">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-600">
+                      <div className="flex items-start gap-4 transition-colors hover:text-yellow">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-white">
                           <Icon className="h-5 w-5" aria-hidden="true" />
                         </div>
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                             {card.label}
                           </p>
-                          <p className="mt-1.5 text-base font-semibold text-navy-900">
+                          <p className="mt-1.5 text-base font-semibold text-text">
                             {card.value}
                           </p>
-                          {'subValue' in card && card.subValue && (
-                            <p className="mt-0.5 text-base font-semibold text-navy-900">
-                              {card.subValue}
-                            </p>
-                          )}
                         </div>
                       </div>
                     );
-
-                    if (card.href && 'hrefSecondary' in card && card.hrefSecondary) {
-                      return (
-                        <div key={card.label} className="space-y-1">
-                          <a href={card.href} className="block">
-                            {content}
-                          </a>
-                          <a
-                            href={card.hrefSecondary}
-                            className="ml-[60px] block text-xs text-gray-500 hover:text-navy-700"
-                          >
-                            {card.subValue}
-                          </a>
-                        </div>
-                      );
-                    }
 
                     return card.href ? (
                       <a key={card.label} href={card.href} className="block">
@@ -174,40 +141,28 @@ export default async function ContactPage() {
       </section>
 
       {/* Map section */}
-      <section id="map" className="bg-white px-4 py-16 sm:px-6 lg:px-8">
+      <section id="map" className="bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10 text-center">
-            <h2 className="text-2xl font-extrabold text-navy-900 sm:text-3xl">
+          <div className="mb-8 sm:mb-10 text-center">
+            <h2 className="text-xl font-extrabold text-navy sm:text-2xl lg:text-3xl">
               Find Us on the Map
             </h2>
-            <p className="mt-2 text-gray-600">
+            <p className="font-medium mt-2 text-sm sm:text-base text-gray-600">
               Visit our office in Thamel, Kathmandu to start planning your Himalayan journey.
             </p>
           </div>
           <div className="overflow-hidden rounded-2xl border border-gray-200 shadow-md">
             <iframe
               title="Yakspirit Adventures Office Location - Thamel, Kathmandu"
-              src="https://www.google.com/maps?q=Thamel,+Kathmandu,+Nepal&output=embed"
+              src={MAP_EMBED_URL}
               width="100%"
               height="450"
               style={{ border: 0 }}
               allowFullScreen
               loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="aspect-[21/9] w-full"
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="aspect-[16/9] w-full sm:aspect-[21/9]"
             />
-          </div>
-          <div className="mt-4 flex items-center justify-center gap-2 text-sm text-gray-600">
-            <MapPin className="h-4 w-4 text-gold-500" aria-hidden="true" />
-            <span>Thamel, Kathmandu, Nepal</span>
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=Thamel%2C+Kathmandu%2C+Nepal"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-2 font-semibold text-navy-700 underline-offset-2 hover:underline"
-            >
-              Get directions
-            </a>
           </div>
         </div>
       </section>

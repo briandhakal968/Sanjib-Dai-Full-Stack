@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
 import { X } from 'lucide-react'
 
 export const modalVariants = cva(
-  'fixed left-1/2 top-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-xl focus:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]',
+  'fixed left-1/2 top-1/2 z-50 flex w-full -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl bg-white p-6 shadow-xl focus:outline-none max-h-[90vh] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]',
   {
     variants: {
       size: {
@@ -15,6 +15,8 @@ export const modalVariants = cva(
         md: 'max-w-md',
         lg: 'max-w-lg',
         xl: 'max-w-xl',
+        '2xl': 'max-w-3xl',
+        '3xl': 'max-w-5xl',
         full: 'mx-4 max-w-[calc(100%-2rem)]',
       },
     },
@@ -85,7 +87,7 @@ export function Modal({
           role="dialog"
           aria-modal="true"
         >
-          <div className="flex items-start justify-between mb-4">
+          <div className="flex shrink-0 items-start justify-between mb-4">
             <div>
               <DialogPrimitive.Title className="text-lg font-semibold text-gray-900">
                 {title}
@@ -99,7 +101,7 @@ export function Modal({
             {showClose && (
               <DialogPrimitive.Close
                 className={cn(
-                  'rounded-lg p-1.5 text-white bg-gold-500 hover:bg-gold-400 transition-colors focus:outline-none focus:ring-2 focus:ring-gold-500',
+                  'rounded-lg p-1.5 text-white bg-yellow hover:bg-yellow transition-colors focus:outline-none focus:ring-2 focus:ring-yellow',
                   closeClassName,
                 )}
                 aria-label="Close modal"
@@ -108,7 +110,9 @@ export function Modal({
               </DialogPrimitive.Close>
             )}
           </div>
-          {children}
+          <div className="flex-1 overflow-y-auto pr-1 -mr-1">
+            {children}
+          </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

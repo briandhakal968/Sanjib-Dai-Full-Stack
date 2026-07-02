@@ -8,7 +8,6 @@
 
 import type { JSX } from 'react';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod/v4';
@@ -28,16 +27,22 @@ type UserFormData = z.infer<typeof userSchema>;
 
 interface UserFormProps {
   user?: User;
+  /** Optional callback invoked after a successful create/update. */
+  onSuccess?: () => void;
+  /** Optional callback invoked when the user clicks Cancel. */
+  onCancel?: () => void;
+  /** Label for the submit button (default: "Create User" or "Update User"). */
+  submitLabel?: string;
 }
 
-export function UserForm({ user }: UserFormProps): JSX.Element {
-  const router = useRouter();
+export function UserForm({ user, onSuccess, onCancel, submitLabel }: UserFormProps): JSX.Element {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<UserFormData>({
     resolver: zodResolver(userSchema),
@@ -78,7 +83,8 @@ export function UserForm({ user }: UserFormProps): JSX.Element {
         }
         await adminService.createUser(payload as Required<AdminUserInput>);
       }
-      router.push('/admin/admins');
+      reset();
+      onSuccess?.();
     } catch (err: unknown) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to save user.');
     } finally {
@@ -86,8 +92,10 @@ export function UserForm({ user }: UserFormProps): JSX.Element {
     }
   };
 
+  const defaultSubmitLabel = user ? 'Update User' : 'Create User';
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {submitError && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
           {submitError}
@@ -96,28 +104,35 @@ export function UserForm({ user }: UserFormProps): JSX.Element {
 
       <Input label="Full Name" error={errors.name?.message} {...register('name')} />
       <Input label="Email" type="email" error={errors.email?.message} {...register('email')} />
-      <Input label="Password" type="password" error={errors.password?.message} {...register('password')} />
+      <Input
+        label={user ? 'New Password (leave blank to keep current)' : 'Password'}
+        type="password"
+        error={errors.password?.message}
+        {...register('password')}
+      />
 
       <div>
-        <label htmlFor="role" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="role" className="mb-1 block text-sm font-medium text-gray-900">
           Role
         </label>
         <select
           id="role"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500"
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-gray-300 focus:outline-none focus:ring-1 focus:ring-text"
           {...register('role')}
         >
           <option value="admin">Admin</option>
         </select>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 pt-2">
         <Button type="submit" disabled={submitting}>
-          {submitting ? 'Saving...' : user ? 'Update User' : 'Create User'}
+          {submitting ? 'Saving...' : (submitLabel ?? defaultSubmitLabel)}
         </Button>
-        <Button type="button" variant="secondary" onClick={() => router.push('/admin/admins')}>
-          Cancel
-        </Button>
+        {onCancel && (
+          <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>
+            Cancel
+          </Button>
+        )}
       </div>
     </form>
   );

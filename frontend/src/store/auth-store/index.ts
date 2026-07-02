@@ -13,6 +13,9 @@ import { errorHandler } from '@/services/error-handler';
 /** Key used for localStorage persistence */
 const STORAGE_KEY = 'sc_auth_store';
 
+/** Idle timeout in milliseconds. After this much inactivity the session is auto-cleared. */
+export const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes
+
 /** Interface defining the authentication slice of the global state */
 export interface AuthState {
   /** Currently authenticated user, or null if not logged in */
@@ -21,6 +24,8 @@ export interface AuthState {
   token: string | null;
   /** Whether the user is currently authenticated */
   isAuthenticated: boolean;
+  /** Timestamp (ms since epoch) of the last user activity. Used to enforce an idle timeout. */
+  lastActivityAt: number;
   /** Whether an async auth operation is in progress */
   isLoading: boolean;
   /** Human-readable error message from the last failed operation */
@@ -59,6 +64,12 @@ export interface AuthActions {
   clearError: () => void;
 
   /**
+   * Marks the user as active right now. Resets the idle timer. Should be called
+   * from any client component that observes user activity (mouse, keyboard, etc.).
+   */
+  recordActivity: () => void;
+
+  /**
    * Initializes the store by checking for a stored token.
    * Called on application startup to restore admin sessions.
    */
@@ -76,6 +87,7 @@ const persistConfig: PersistOptions<AuthStore> = {
       token: state.token,
       user: state.user,
       isAuthenticated: state.isAuthenticated,
+      lastActivityAt: state.lastActivityAt,
     }) as AuthStore,
 };
 
@@ -85,11 +97,12 @@ const persistConfig: PersistOptions<AuthStore> = {
  */
 export const useAuthStore = create<AuthStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       // ── Initial State ─────────────────────────────────────────────
       user: null,
       token: null,
       isAuthenticated: false,
+      lastActivityAt: 0,
       isLoading: false,
       error: null,
 
@@ -108,6 +121,7 @@ export const useAuthStore = create<AuthStore>()(
             user: auth.user,
             token: auth.token,
             isAuthenticated: true,
+            lastActivityAt: Date.now(),
             isLoading: false,
             error: null,
           });
@@ -133,6 +147,7 @@ export const useAuthStore = create<AuthStore>()(
             user: null,
             token: null,
             isAuthenticated: false,
+            lastActivityAt: 0,
             isLoading: false,
             error: null,
           });
@@ -174,10 +189,42 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       /**
+       * Records that the user is active right now. Resets the idle timer. Any
+       * client component that observes user activity (mouse, keyboard, scroll,
+       * touch) should call this to keep the session alive.
+       */
+      recordActivity: (): void => {
+        const state = get();
+        if (!state.isAuthenticated) return;
+        // Throttle writes — only update if more than a second has passed since
+        // the last recorded activity. This avoids re-renders on every mouse move.
+        if (Date.now() - state.lastActivityAt < 1000) return;
+        set({ lastActivityAt: Date.now() });
+      },
+
+      /**
        * Called on app initialization to restore an existing session.
+       * If the persisted lastActivityAt is older than the idle timeout, the
+       * session is cleared so the user must log in again.
        */
       initialize: async (): Promise<void> => {
-        // No-op: persisted state restores automatically.
+        const state = get();
+        if (!state.isAuthenticated) return;
+        const idleFor = Date.now() - state.lastActivityAt;
+        if (idleFor > IDLE_TIMEOUT_MS) {
+          // Session expired while the tab was closed / inactive. Clear it.
+          set({
+            user: null,
+            token: null,
+            isAuthenticated: false,
+            lastActivityAt: 0,
+            isLoading: false,
+            error: null,
+          });
+        } else {
+          // Touch the activity timestamp so the timer resets from "now".
+          set({ lastActivityAt: Date.now() });
+        }
       },
     }),
     persistConfig,

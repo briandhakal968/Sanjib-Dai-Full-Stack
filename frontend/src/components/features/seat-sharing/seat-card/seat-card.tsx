@@ -211,7 +211,7 @@ export function SeatCard({
           <p className="text-lg font-bold text-white drop-shadow-sm">
             {formatPrice(departure.pricePerSeat.amount, departure.pricePerSeat.currency)}
           </p>
-          <p className="text-xs text-white/80">per seat</p>
+          <p className="font-medium text-xs text-white/80">per seat</p>
         </div>
 
         {/* Countdown */}
@@ -251,7 +251,7 @@ export function SeatCard({
         </div>
 
         {/* Operator */}
-        <p className="mb-4 text-xs text-gray-400">
+        <p className="font-medium mb-4 text-xs text-gray-400">
           Operated by {departure.operator}
         </p>
 

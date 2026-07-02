@@ -137,7 +137,7 @@ function BookingSuccess({
         <CheckCircle2 className="h-10 w-10 text-green-600" aria-hidden="true" />
       </div>
       <h3 className="mb-1 text-xl font-bold text-gray-900">Booking Confirmed!</h3>
-      <p className="mb-4 text-sm text-gray-500">
+      <p className="font-medium mb-4 text-sm text-gray-500">
         Your seats have been booked successfully.
       </p>
 
@@ -157,11 +157,11 @@ function BookingSuccess({
           </button>
         </div>
         {copied && (
-          <p className="mt-1 text-xs text-green-600" role="status">Copied!</p>
+          <p className="font-medium mt-1 text-xs text-green-600" role="status">Copied!</p>
         )}
       </div>
 
-      <p className="mb-6 text-xs text-gray-400 max-w-sm">
+      <p className="font-medium mb-6 text-xs text-gray-400 max-w-sm">
         A confirmation email with your booking details and payment instructions
         has been sent to your email address.
       </p>
@@ -273,7 +273,7 @@ export function BookingModal({
             <AlertCircle className="h-10 w-10 text-red-600" aria-hidden="true" />
           </div>
           <h3 className="mb-1 text-xl font-bold text-gray-900">Booking Failed</h3>
-          <p className="mb-2 text-sm text-gray-500">
+          <p className="font-medium mb-2 text-sm text-gray-500">
             {submitError ?? 'Something went wrong. Please try again.'}
           </p>
           <div className="flex gap-3">

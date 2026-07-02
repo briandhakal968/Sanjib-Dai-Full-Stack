@@ -1,59 +1,73 @@
 import type { JSX } from 'react';
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { siteConfig } from '@/config/site';
-import { MountainBikingDetail } from '@/components/features/mountain-biking/mountain-biking-detail';
-import { getMountainBikingPackage } from '../page';
+import { DEFAULT_SEO } from '@/constants/seo';
+import { Routes } from '@/constants/routes';
+import { TourDetail } from '@/components/features/trekking/tour-detail/tour-detail';
+import type { Trek } from '@/types/trek';
+import { serverApiGet } from '@/lib/utils';
 
-interface Props {
-  params: Promise<{ slug: string }>;
-}
+/** Cache the page server-side for 60s; admin updates trigger instant revalidation. */
+export const revalidate = 60;
 
-export const dynamic = 'force-dynamic';
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const pkg = getMountainBikingPackage(slug);
-
-  if (!pkg) {
-    return {
-      title: `Mountain Biking - ${siteConfig.name}`,
-      description: `Explore mountain biking adventures in Nepal with ${siteConfig.name}.`,
-    };
+const fetchTour = cache(async (slug: string): Promise<Trek | null> => {
+  const json = await serverApiGet<{ success: boolean; data?: Trek }>(
+    `/api/tours/${slug}`,
+    60,
+    ['tours', `tour:${slug}`],
+  );
+  if (json?.success && json.data) {
+    return json.data;
   }
+  return null;
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const tour = await fetchTour(slug);
+
+  const title = tour ? `${tour.title} | ${siteConfig.name}` : DEFAULT_SEO.title;
+  const description = tour ? tour.overview : DEFAULT_SEO.description;
 
   return {
-    title: `${pkg.title} | ${siteConfig.name}`,
-    description: pkg.shortDescription,
-    keywords: [pkg.title, pkg.region, 'mountain biking', 'Nepal', 'cycling'],
+    title,
+    description,
+    keywords: DEFAULT_SEO.keywords,
     metadataBase: new URL(siteConfig.url),
     openGraph: {
-      title: `${pkg.title} | ${siteConfig.name}`,
-      description: pkg.shortDescription,
+      title,
+      description,
+      url: `${siteConfig.url}${Routes.MOUNTAIN_BIKING_DETAIL(slug)}`,
       siteName: siteConfig.name,
-      type: 'website',
-      images: [{ url: pkg.image }],
+      locale: 'en_US',
+      type: 'article',
+      images: [{ url: tour?.gallery[0]?.url ?? DEFAULT_SEO.ogImage ?? '' }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${pkg.title} | ${siteConfig.name}`,
-      description: pkg.shortDescription,
-      images: [pkg.image],
+      title,
+      description,
+      images: [tour?.gallery[0]?.url ?? DEFAULT_SEO.ogImage ?? ''],
+    },
+    alternates: {
+      canonical: `${siteConfig.url}${Routes.MOUNTAIN_BIKING_DETAIL(slug)}`,
     },
   };
 }
 
-export default async function MountainBikingDetailPage({ params }: Props): Promise<JSX.Element> {
+export default async function MountainBikingDetailPage({ params }: { params: Promise<{ slug: string }> }): Promise<JSX.Element> {
   const { slug } = await params;
-  const pkg = getMountainBikingPackage(slug);
+  const tour = await fetchTour(slug);
 
-  if (!pkg) {
+  if (!tour) {
     notFound();
   }
 
   return (
-    <main className="min-h-screen bg-white">
-      <MountainBikingDetail pkg={pkg} />
+    <main className="min-h-screen">
+      <TourDetail tour={tour} />
     </main>
   );
 }

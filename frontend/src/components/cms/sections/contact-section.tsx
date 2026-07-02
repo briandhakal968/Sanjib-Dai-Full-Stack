@@ -22,17 +22,17 @@ export default function ContactSection({ section }: ContactSectionProps): ReactN
           <div className="rounded-xl border border-gray-200 p-6 text-center">
             <Mail className="mx-auto h-6 w-6 text-blue-600" aria-hidden="true" />
             <h3 className="mt-3 font-semibold text-gray-900">Email</h3>
-            <p className="mt-1 text-sm text-gray-600">info@yakspiritadventures.com</p>
+            <p className="font-medium mt-1 text-sm text-gray-600">info@yakspiritadventures.com</p>
           </div>
           <div className="rounded-xl border border-gray-200 p-6 text-center">
             <Phone className="mx-auto h-6 w-6 text-blue-600" aria-hidden="true" />
             <h3 className="mt-3 font-semibold text-gray-900">Phone</h3>
-            <p className="mt-1 text-sm text-gray-600">+977-1-4XXXXXX</p>
+            <p className="font-medium mt-1 text-sm text-gray-600">+977-1-4XXXXXX</p>
           </div>
           <div className="rounded-xl border border-gray-200 p-6 text-center">
             <MapPin className="mx-auto h-6 w-6 text-blue-600" aria-hidden="true" />
             <h3 className="mt-3 font-semibold text-gray-900">Address</h3>
-            <p className="mt-1 text-sm text-gray-600">Thamel, Kathmandu, Nepal</p>
+            <p className="font-medium mt-1 text-sm text-gray-600">Thamel, Kathmandu, Nepal</p>
           </div>
         </div>
         {section.content && (

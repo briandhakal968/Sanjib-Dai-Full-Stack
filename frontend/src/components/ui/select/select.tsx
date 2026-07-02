@@ -162,7 +162,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
           </SelectPrimitive.Portal>
         </SelectPrimitive.Root>
         {error && (
-          <p className="mt-1.5 text-xs text-red-500" role="alert">{error}</p>
+          <p className="font-medium mt-1.5 text-xs text-red-500" role="alert">{error}</p>
         )}
       </div>
     )

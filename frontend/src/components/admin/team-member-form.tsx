@@ -146,9 +146,9 @@ export function TeamMemberForm({ member }: TeamMemberFormProps): JSX.Element {
             <input
               type="checkbox"
               {...register('isActive')}
-              className="h-4 w-4 rounded border-gray-300 text-navy-600 focus:ring-navy-500"
+              className="h-4 w-4 rounded border-gray-300 text-text focus:ring-text"
             />
-            <span className="text-sm font-medium text-gray-700">Active</span>
+            <span className="text-sm font-medium text-gray-900">Active</span>
           </label>
         </div>
       </div>

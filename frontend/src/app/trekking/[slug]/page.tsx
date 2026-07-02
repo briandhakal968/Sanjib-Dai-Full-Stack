@@ -11,17 +11,18 @@
  */
 
 import type { JSX } from 'react';
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { siteConfig } from '@/config/site';
 import { DEFAULT_SEO } from '@/constants/seo';
 import { Routes } from '@/constants/routes';
 import { TourDetail } from '@/components/features/trekking/tour-detail/tour-detail';
-import { trekService } from '@/services/endpoints/trekking';
 import type { Trek } from '@/types/trek';
+import { serverApiGet } from '@/lib/utils';
 
-/** Force server-side rendering on every request so backend data is always fresh. */
-export const dynamic = 'force-dynamic';
+/** Cache the page server-side for 60s; admin updates trigger instant revalidation. */
+export const revalidate = 60;
 
 /**
  * Generates SEO metadata for a specific Trekking detail page.
@@ -73,15 +74,14 @@ export async function generateMetadata({
  * @returns The resolved Trekking or null.
  */
 async function fetchTour(slug: string): Promise<Trek | null> {
-  try {
-    const response = await trekService.getBySlug(slug);
-    if (response.success && response.data) {
-      return response.data;
-    }
-  } catch {
-    // Return null when the API is unavailable.
+  const json = await serverApiGet<{ success: boolean; data?: Trek }>(
+    `/api/tours/${slug}`,
+    60,
+    ['tours', `tour:${slug}`],
+  );
+  if (json?.success && json.data) {
+    return json.data;
   }
-
   return null;
 }
 

@@ -66,8 +66,12 @@ export interface Address {
 export interface ContactInfo {
   /** Primary phone number with country code */
   phone: string;
+  /** Mobile phone number with country code */
+  mobile?: string;
   /** Primary email address */
   email: string;
+  /** WhatsApp number with country code */
+  whatsapp?: string;
   /** Website URL */
   website?: string;
 }

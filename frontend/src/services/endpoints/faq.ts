@@ -7,11 +7,11 @@
 import { apiClient } from '@/services/api/api-client';
 import { Admin } from '@/constants/api-endpoints';
 import type { ApiResponse } from '@/types/common';
-import type { FAQ, FAQCategory } from '@/types/faq';
+import type { FAQ } from '@/types/faq';
 
 export interface FAQListResponse {
   faqs: FAQ[];
-  categories: FAQCategory[];
+  categories: unknown[];
 }
 
 export class FAQService {

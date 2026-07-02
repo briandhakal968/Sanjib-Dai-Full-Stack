@@ -13,8 +13,11 @@ import type { DynamicPage } from '@/types/cms';
 import type { Booking } from '@/types/booking';
 import type { User } from '@/types/auth';
 import type { TeamMember, TeamMemberInput } from '@/types/team';
-import type { FAQ, FAQInput, FAQCategory, FAQCategoryInput } from '@/types/faq';
+import type { FAQ, FAQInput } from '@/types/faq';
 import type { PlanYourTripInquiry, InquiryStatus } from '@/types/plan-your-trip';
+import type { ContactSubmission } from '@/types/contact';
+import type { Region, RegionInput } from '@/types/region';
+import type { CategoryPageSetting, CategoryPageSettingInput, TourCategory } from '@/types/category-page-setting';
 
 /** Dashboard statistics returned by the admin API. */
 export interface AdminDashboardStats {
@@ -108,7 +111,7 @@ export class AdminService {
 
   // ─── Tours ─────────────────────────────────────────────────────────────────
 
-  async getTours(params?: { page?: number; limit?: number; search?: string }): Promise<ApiResponse<AdminListResponse<Trek>>> {
+  async getTours(params?: { page?: number; limit?: number; search?: string; category?: string }): Promise<ApiResponse<AdminListResponse<Trek>>> {
     return apiClient.get<AdminListResponse<Trek>>(Admin.TOURS, { params });
   }
 
@@ -278,28 +281,6 @@ export class AdminService {
     return apiClient.delete<null>(Admin.FAQ_DETAIL(id));
   }
 
-  // ─── FAQ Categories ────────────────────────────────────────────────────────
-
-  async getFAQCategories(): Promise<ApiResponse<FAQCategory[]>> {
-    return apiClient.get<FAQCategory[]>(Admin.FAQ_CATEGORIES);
-  }
-
-  async getFAQCategory(id: string): Promise<ApiResponse<FAQCategory>> {
-    return apiClient.get<FAQCategory>(Admin.FAQ_CATEGORY_DETAIL(id));
-  }
-
-  async createFAQCategory(data: FAQCategoryInput): Promise<ApiResponse<FAQCategory>> {
-    return apiClient.post<FAQCategory>(Admin.FAQ_CATEGORIES, data);
-  }
-
-  async updateFAQCategory(id: string, data: FAQCategoryInput): Promise<ApiResponse<FAQCategory>> {
-    return apiClient.put<FAQCategory>(Admin.FAQ_CATEGORY_DETAIL(id), data);
-  }
-
-  async deleteFAQCategory(id: string): Promise<ApiResponse<null>> {
-    return apiClient.delete<null>(Admin.FAQ_CATEGORY_DETAIL(id));
-  }
-
   // ─── Plan Your Trip Inquiries ──────────────────────────────────────────────
 
   async getPlanYourTripInquiries(params?: {
@@ -321,6 +302,68 @@ export class AdminService {
 
   async deletePlanYourTripInquiry(id: string): Promise<ApiResponse<null>> {
     return apiClient.delete<null>(Admin.PLAN_YOUR_TRIP_DETAIL(id));
+  }
+
+  // ─── Contact Submissions ───────────────────────────────────────────────────
+
+  async getContactSubmissions(params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: 'read' | 'unread';
+  }): Promise<ApiResponse<AdminListResponse<ContactSubmission>>> {
+    return apiClient.get<AdminListResponse<ContactSubmission>>(Admin.CONTACT_SUBMISSIONS, { params });
+  }
+
+  async getContactSubmission(id: string): Promise<ApiResponse<ContactSubmission>> {
+    return apiClient.get<ContactSubmission>(Admin.CONTACT_SUBMISSION_DETAIL(id));
+  }
+
+  async deleteContactSubmission(id: string): Promise<ApiResponse<null>> {
+    return apiClient.delete<null>(Admin.CONTACT_SUBMISSION_DETAIL(id));
+  }
+
+  // ─── Regions ───────────────────────────────────────────────────────────────
+
+  async getRegions(params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: 'active' | 'inactive';
+  }): Promise<ApiResponse<AdminListResponse<Region>>> {
+    return apiClient.get<AdminListResponse<Region>>(Admin.REGIONS, { params });
+  }
+
+  async getRegion(id: string | number): Promise<ApiResponse<Region>> {
+    return apiClient.get<Region>(Admin.REGION_DETAIL(id));
+  }
+
+  async createRegion(data: RegionInput): Promise<ApiResponse<Region>> {
+    return apiClient.post<Region>(Admin.REGIONS, data);
+  }
+
+  async updateRegion(id: string | number, data: RegionInput): Promise<ApiResponse<Region>> {
+    return apiClient.put<Region>(Admin.REGION_DETAIL(id), data);
+  }
+
+  async deleteRegion(id: string | number): Promise<ApiResponse<null>> {
+    return apiClient.delete<null>(Admin.REGION_DETAIL(id));
+  }
+
+  // ─── Category Page Hero Settings ───────────────────────────────────────────
+
+  async getCategoryPageSettings(): Promise<ApiResponse<CategoryPageSetting[]>> {
+    return apiClient.get<CategoryPageSetting[]>(Admin.CATEGORY_PAGE_SETTINGS);
+  }
+
+  async updateCategoryPageSetting(
+    category: TourCategory,
+    data: CategoryPageSettingInput,
+  ): Promise<ApiResponse<CategoryPageSetting>> {
+    return apiClient.put<CategoryPageSetting>(
+      Admin.CATEGORY_PAGE_SETTING_DETAIL(category),
+      data,
+    );
   }
 }
 

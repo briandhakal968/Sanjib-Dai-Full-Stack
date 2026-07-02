@@ -1,18 +1,34 @@
 'use client';
 
-import { type ReactNode, useState, useRef } from 'react';
+import { type ReactNode, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/cn';
 import { navigationConfig } from '@/config/navigation';
+import { Routes } from '@/constants/routes';
 import { ChevronDown } from 'lucide-react';
+import { AboutMegaMenu } from './about-mega-menu';
+import { TrekkingMegaMenu } from './trekking-mega-menu';
+import { PeakClimbingMegaMenu } from './peak-climbing-mega-menu';
+import { MountainBikingMegaMenu } from './mountain-biking-mega-menu';
+import { OtherTripsMegaMenu } from './other-trips-mega-menu';
 
 interface NavMenuProps {
   /** Optional CSS class name */
   className?: string;
+  /** Whether the page has been scrolled */
+  scrolled?: boolean;
 }
 
-export function NavMenu({}: NavMenuProps): ReactNode {
+interface NavItem {
+  label: string;
+  href: string;
+  children?: { label: string; href: string; isExternal?: boolean }[];
+  groups?: { title?: string; links: { label: string; href: string; isExternal?: boolean }[] }[];
+  hasMegaMenu?: boolean;
+}
+
+export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
   const pathname = usePathname();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -31,18 +47,36 @@ export function NavMenu({}: NavMenuProps): ReactNode {
     }, 150);
   };
 
+  const closeDropdown = (): void => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    setActiveDropdown(null);
+  };
+
+  // Close any open dropdown whenever the route changes (after navigation).
+  useEffect(() => {
+    setActiveDropdown(null);
+  }, [pathname]);
+
   const isActive = (href: string): boolean => {
     if (href === '/') return pathname === '/';
     return pathname.startsWith(href);
   };
 
-  const activeClass = 'text-[#FD4620]';
+  // Render the static navigation config as-is. Items that need a custom
+  // mega menu (Trekking, Peak Climbing, Mountain Biking, Other Trips) are
+  // handled explicitly below.
+  const items: NavItem[] = navigationConfig.main as NavItem[];
 
   return (
-    <ul className="flex items-center gap-1">
-      {navigationConfig.main.map((item) => {
+    <ul className="flex items-center gap-0">
+      {items.map((item) => {
         const hasDropdown =
-          Array.isArray(item.children) && item.children.length > 0;
+          (Array.isArray(item.children) && item.children.length > 0) ||
+          (Array.isArray(item.groups) && item.groups.length > 0) ||
+          item.hasMegaMenu === true;
         const isDropdownOpen = activeDropdown === item.label;
 
         return (
@@ -55,8 +89,8 @@ export function NavMenu({}: NavMenuProps): ReactNode {
             <Link
               href={item.href}
               className={cn(
-                'relative flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider text-black transition-colors after:absolute after:bottom-1 after:left-3 after:h-0.5 after:w-[calc(100%-24px)] after:origin-left after:scale-x-0 after:bg-[#FD4620] after:transition-transform after:duration-300 hover:text-[#FD4620] hover:after:scale-x-100',
-                isActive(item.href) && [activeClass, 'after:scale-x-100'],
+                'relative flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors after:absolute after:bottom-1 after:left-2.5 after:h-0.5 after:w-[calc(100%-20px)] after:origin-left after:scale-x-0 after:bg-[#d9991a] after:transition-transform after:duration-300 hover:text-[#d9991a] hover:after:scale-x-100',
+                scrolled ? 'text-gray-900' : 'text-white',
               )}
               {...(hasDropdown ? { 'aria-expanded': isDropdownOpen, 'aria-haspopup': true } as Record<string, unknown> : {})}
             >
@@ -64,7 +98,7 @@ export function NavMenu({}: NavMenuProps): ReactNode {
               {hasDropdown && (
                 <ChevronDown
                   className={cn(
-                    'h-3 w-3 transition-transform duration-200',
+                    'h-4 w-4 transition-transform duration-200',
                     isDropdownOpen && 'rotate-180',
                   )}
                   aria-hidden="true"
@@ -72,34 +106,114 @@ export function NavMenu({}: NavMenuProps): ReactNode {
               )}
             </Link>
 
-            {hasDropdown && isDropdownOpen && (
+            {hasDropdown && isDropdownOpen && item.label === 'About' && (
               <div
-                className="absolute left-0 top-full z-50 mt-0 min-w-[200px] rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg"
+                onMouseEnter={() => handleMouseEnter(item.label)}
+                onMouseLeave={handleMouseLeave}
+              >
+                <AboutMegaMenu onNavigate={closeDropdown} />
+              </div>
+            )}
+
+            {hasDropdown && isDropdownOpen && item.label === 'Trekking' && (
+              <div
+                onMouseEnter={() => handleMouseEnter(item.label)}
+                onMouseLeave={handleMouseLeave}
+              >
+                <TrekkingMegaMenu onNavigate={closeDropdown} />
+              </div>
+            )}
+
+            {hasDropdown && isDropdownOpen && item.label === 'Peak Climbing' && (
+              <div
+                onMouseEnter={() => handleMouseEnter(item.label)}
+                onMouseLeave={handleMouseLeave}
+              >
+                <PeakClimbingMegaMenu onNavigate={closeDropdown} />
+              </div>
+            )}
+
+            {hasDropdown && isDropdownOpen && item.label === 'Mountain Biking' && (
+              <div
+                onMouseEnter={() => handleMouseEnter(item.label)}
+                onMouseLeave={handleMouseLeave}
+              >
+                <MountainBikingMegaMenu onNavigate={closeDropdown} />
+              </div>
+            )}
+
+            {hasDropdown && isDropdownOpen && item.label === 'Other Trips' && (
+              <div
+                onMouseEnter={() => handleMouseEnter(item.label)}
+                onMouseLeave={handleMouseLeave}
+              >
+                <OtherTripsMegaMenu onNavigate={closeDropdown} />
+              </div>
+            )}
+
+            {hasDropdown && isDropdownOpen && item.label !== 'About' && item.label !== 'Trekking' && item.label !== 'Peak Climbing' && item.label !== 'Mountain Biking' && item.label !== 'Other Trips' && (
+              <div
+                className="absolute left-0 top-full z-50 mt-0 max-h-[70vh] w-56 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg"
                 onMouseEnter={() => handleMouseEnter(item.label)}
                 onMouseLeave={handleMouseLeave}
                 role="menu"
               >
-                {item.children!.map((child) => {
-                  const isChildActive = isActive(child.href);
-                  return (
-                    <Link
-                      key={child.label}
-                      href={child.href}
-                      className={cn(
-                        'block rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                        isChildActive
-                          ? 'text-[#FD4620]'
-                          : 'text-gray-700 hover:bg-gray-50 hover:text-[#FD4620]',
+                {item.groups && item.groups.length > 0 ? (
+                  item.groups.map((group, gi) => (
+                    <div key={group.title ?? `group-${gi}`} className={cn(gi > 0 && 'mt-1 border-t border-gray-100 pt-1')}>
+                      {group.title && (
+                        <div className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                          {group.title}
+                        </div>
                       )}
-                      role="menuitem"
-                      {...(child.isExternal
-                        ? { target: '_blank', rel: 'noopener noreferrer' }
-                        : {})}
-                    >
-                      {child.label}
-                    </Link>
-                  );
-                })}
+                      {group.links.map((child) => {
+                        const isChildActive = isActive(child.href);
+                        return (
+                          <Link
+                            key={child.label}
+                            href={child.href}
+                            onClick={closeDropdown}
+                            className={cn(
+                              'block rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                              isChildActive
+                                ? 'text-[#d9991a]'
+                                : 'text-gray-700 hover:bg-gray-50 hover:text-[#d9991a]',
+                            )}
+                            role="menuitem"
+                            {...(child.isExternal
+                              ? { target: '_blank', rel: 'noopener noreferrer' }
+                              : {})}
+                          >
+                            {child.label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ))
+                ) : (
+                  item.children!.map((child) => {
+                    const isChildActive = isActive(child.href);
+                    return (
+                      <Link
+                        key={child.label}
+                        href={child.href}
+                        onClick={closeDropdown}
+                        className={cn(
+                          'block rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                          isChildActive
+                            ? 'text-[#d9991a]'
+                            : 'text-gray-700 hover:bg-gray-50 hover:text-[#d9991a]',
+                        )}
+                        role="menuitem"
+                        {...(child.isExternal
+                          ? { target: '_blank', rel: 'noopener noreferrer' }
+                          : {})}
+                      >
+                        {child.label}
+                      </Link>
+                    );
+                  })
+                )}
               </div>
             )}
           </li>

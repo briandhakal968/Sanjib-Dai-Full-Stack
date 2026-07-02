@@ -180,3 +180,65 @@ export function parseError(error: unknown): string {
   }
   return 'An unexpected error occurred. Please try again.';
 }
+
+/**
+ * Resolves a media URL returned by the API into an absolute URL.
+ * The backend returns relative paths like "/storage/media/images/foo.jpg".
+ * The frontend and backend live on different domains, so we must prepend
+ * the API base URL when the path is relative.
+ * @param path - Relative or absolute media path from the API
+ * @returns Absolute URL pointing at the backend media storage
+ */
+export function resolveMediaUrl(path: string | null | undefined): string {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+  return `${base.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+/**
+ * Performs a JSON GET request to the backend API from the server.
+ * Uses Next.js's extended fetch so the data is cached in the Next.js
+ * data cache (per-route, revalidated on demand or by revalidate window).
+ * This enables connection reuse, request memoization across
+ * generateMetadata + page render, and ISR-style caching.
+ * @param path - API path beginning with "/" (e.g. "/api/tours/island-peak-climbing")
+ * @param revalidateSeconds - Cache lifetime in seconds. Pass 0 to opt out (no-store).
+ * @param tags - Optional cache tags for on-demand revalidation via revalidateTag().
+ * @returns Parsed JSON response, or null on failure
+ */
+export async function serverApiGet<T = unknown>(
+  path: string,
+  revalidateSeconds: number = 60,
+  tags: string[] = [],
+): Promise<T | null> {
+  if (typeof window !== 'undefined') {
+    throw new Error('serverApiGet must be called on the server');
+  }
+  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!apiBase) {
+    console.error('[serverApiGet] NEXT_PUBLIC_API_BASE_URL is not set');
+    return null;
+  }
+
+  const url = `${apiBase.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+  const nextOptions: { revalidate?: number; cache?: 'no-store'; tags?: string[] } =
+    revalidateSeconds > 0
+      ? { revalidate: revalidateSeconds, ...(tags.length ? { tags } : {}) }
+      : { cache: 'no-store' };
+
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      ...nextOptions,
+    });
+    if (!res.ok) {
+      console.error('[serverApiGet]', res.status, res.statusText, url);
+      return null;
+    }
+    return (await res.json()) as T;
+  } catch (err) {
+    console.error('[serverApiGet] fetch error:', err);
+    return null;
+  }
+}

@@ -192,7 +192,7 @@ export function DynamicFAQ({
       )}
 
       {/* Results count */}
-      <p className="text-sm text-gray-500" role="status" aria-live="polite">
+      <p className="font-medium text-sm text-gray-500" role="status" aria-live="polite">
         {filteredFAQs.length} FAQ{filteredFAQs.length !== 1 ? 's' : ''} found
       </p>
 

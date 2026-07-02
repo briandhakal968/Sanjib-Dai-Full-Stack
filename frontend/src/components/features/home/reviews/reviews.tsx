@@ -1,33 +1,40 @@
 /**
  * Customer Reviews — Two-column section.
  * @module Features/Home/Reviews
- * @description Left column shows the section title and description.
- * Right column shows the review (with avatar, stars, text, name, location).
- * Reviews auto-rotate, pause on hover, with manual navigation (dots).
+ * @description Title centered above. Left column shows customer avatar,
+ * right column shows the review content (stars, text, name, location).
+ * Reviews auto-rotate, pause on hover, with manual navigation.
  */
 
 'use client'
 
 import { useState, useEffect, useCallback, type JSX } from 'react'
+import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Star, Quote, Sparkles } from 'lucide-react'
-import { Avatar } from '@/components/ui/avatar/avatar'
+import { Star, ArrowLeft, ArrowRight, Quote } from 'lucide-react'
+import { teamImages } from '@/config/demo-images'
 
 const easeOut = [0.25, 0.46, 0.45, 0.94] as const
 
 interface Review {
-  /** Reviewer name */
   name: string
-  /** Reviewer location */
   location: string
-  /** Avatar image URL */
   avatar: string
-  /** Review text */
   text: string
-  /** Rating out of 5 */
   rating: number
-  /** Review date (ISO string) */
   date: string
+  image: string
+}
+
+export interface ReviewsProps {
+  reviews?: Array<{
+    name: string;
+    location?: string;
+    text: string;
+    rating?: number;
+    image?: string;
+    date?: string;
+  }>;
 }
 
 const reviews: Review[] = [
@@ -35,52 +42,64 @@ const reviews: Review[] = [
     name: 'Sarah Johnson',
     location: 'New York, USA',
     avatar: '',
-    text: 'The Everest Trekking was absolutely breathtaking! From the moment we took off, every second was magic. Landing at Kala Patthar with Everest towering above us is something I will never forget.',
+    text: 'The Everest Base Camp trek was absolutely breathtaking! Every step of the journey was magical. Standing at Kala Patthar with Everest towering above us is something I will never forget.',
     rating: 5,
     date: '2025-11-15',
+    image: teamImages.rajan,
   },
   {
     name: 'Rajesh Sharma',
     location: 'Mumbai, India',
     avatar: '',
-    text: 'Professional, safe, and incredibly well-organized. The Annapurna flight exceeded all expectations. Our pilot was knowledgeable and pointed out every peak along the way.',
+    text: 'Professional, safe, and incredibly well-organized. The Annapurna Base Camp trek exceeded all expectations. Our guide was knowledgeable and shared stories of every peak along the way.',
     rating: 5,
     date: '2025-10-28',
+    image: teamImages.sunita,
   },
   {
     name: 'Emma Williams',
     location: 'London, UK',
     avatar: '',
-    text: 'Celebrated our anniversary with the Pokhara Valley tour. Champagne at sunset over the Himalayas — pure perfection. The team made it so special.',
+    text: 'Summiting Island Peak was the highlight of my life. The climbing guides were experienced, the team was supportive, and the views from the top were absolutely unreal.',
     rating: 5,
     date: '2025-09-12',
+    image: teamImages.prakash,
   },
   {
     name: 'Tashi Dorje',
     location: 'Kathmandu, Nepal',
     avatar: '',
-    text: 'As a local, I thought I had seen it all. But seeing Langtang from the air showed me a whole new perspective. Proud to recommend Yakspirit Adventures to visitors.',
+    text: 'The Annapurna Circuit mountain biking adventure was thrilling! From dusty trails to dramatic descents, every day brought a new challenge and a new reward.',
     rating: 5,
     date: '2025-11-02',
+    image: teamImages.mingma,
   },
   {
     name: 'Michael Chen',
     location: 'Singapore',
     avatar: '',
-    text: 'Impeccable service from booking to landing. The helicopter was spotless, the pilot was experienced, and the views of Everest were world-class. Worth every penny.',
+    text: 'From booking to summit, everything was seamless. The Langtang Valley trek was beautifully organized, the teahouses were cozy, and the mountain views were world-class.',
     rating: 5,
     date: '2025-08-20',
+    image: teamImages.dorje,
   },
 ]
 
 const AUTO_ROTATE_INTERVAL = 5000
 
-/**
- * Two-column reviews section.
- * Left column: section title + description.
- * Right column: rotating review card with avatar, stars, text, name, location.
- */
-export function Reviews(): JSX.Element {
+export function Reviews({ reviews: customReviews }: ReviewsProps = {}): JSX.Element {
+  const reviewList: Review[] = customReviews && customReviews.length > 0
+    ? customReviews.map((r, i) => ({
+        name: r.name,
+        location: r.location ?? '',
+        avatar: '',
+        text: r.text,
+        rating: r.rating ?? 5,
+        date: r.date ?? '',
+        image: r.image || teamImages.rajan,
+      }))
+    : reviews;
+
   const [current, setCurrent] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [direction, setDirection] = useState(0)
@@ -94,109 +113,83 @@ export function Reviews(): JSX.Element {
     if (isPaused) return
     const timer = setInterval(() => {
       setDirection(1)
-      setCurrent((prev) => (prev + 1) % reviews.length)
+      setCurrent((prev) => (prev + 1) % reviewList.length)
     }, AUTO_ROTATE_INTERVAL)
     return () => clearInterval(timer)
-  }, [isPaused])
+  }, [isPaused, reviewList.length])
 
-  const review = reviews[current]
-  const averageRating = (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+  const review = reviewList[current]
 
   const variants = {
-    enter: (dir: number) => ({
-      y: dir > 0 ? 30 : -30,
-      opacity: 0,
-    }),
-    center: {
-      y: 0,
-      opacity: 1,
-    },
-    exit: (dir: number) => ({
-      y: dir < 0 ? 30 : -30,
-      opacity: 0,
-    }),
+    enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 40 : -40 }),
+    center: { opacity: 1, x: 0 },
+    exit: (dir: number) => ({ opacity: 0, x: dir < 0 ? 40 : -40 }),
   }
 
   return (
-    <section className="bg-navy-900 px-4 py-20 sm:py-28">
+    <section className="overflow-hidden bg-secondary border-y border-white/20 px-4 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          {/* Left column: title and description */}
+        {/* Content: left avatar, right testimonial */}
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_2fr] lg:gap-10">
+          {/* Left column: customer image */}
           <motion.div
+            className="order-1 flex justify-center"
             initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.7, ease: easeOut }}
           >
-            <span className="mb-3 inline-block text-xs font-semibold tracking-widest uppercase text-gold-500">
-              Testimonials
-            </span>
-            <h2 className="text-3xl font-extrabold leading-tight text-white capitalize sm:text-4xl">
-              What Our Guests Say
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-gray-300">
-              Real experiences from travelers who have explored the Himalayas
-              with us. Their words reflect the experiences, the landscapes, and
-              the memories that make every journey unforgettable.
-            </p>
-
-            {/* Rating summary */}
-            <div className="mt-6 flex items-center gap-4">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className="h-5 w-5 fill-gold-500 text-gold-500"
-                    aria-hidden="true"
-                  />
-                ))}
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-white/20 sm:aspect-[3/4]">
+              <Image
+                src={review.image}
+                alt={`${review.name} - customer`}
+                fill
+                sizes="(max-width: 1024px) 90vw, 40vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-secondary/60 to-transparent" />
+              <div className="absolute bottom-4 left-4 flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-yellow text-sm font-bold text-white">
+                  {review.name.split(' ').map((n) => n[0]).join('')}
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-white">{review.name}</p>
+                  <p className="text-xs text-white/70">{review.location}</p>
+                </div>
               </div>
-              <div className="text-white">
-                <span className="text-2xl font-extrabold">{averageRating}</span>
-                <span className="ml-1 text-sm text-gray-400">/ 5 average</span>
-              </div>
-            </div>
-
-            <p className="mt-2 text-sm text-gray-400">
-              Based on {reviews.length}+ verified traveler reviews
-            </p>
-
-            {/* Dots navigation */}
-            <div className="mt-8 flex gap-2">
-              {reviews.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => goTo(i)}
-                  className={`h-2 rounded-full transition-all ${
-                    i === current
-                      ? 'w-8 bg-gold-500'
-                      : 'w-2 bg-white/20 hover:bg-white/40'
-                  }`}
-                  aria-label={`Go to review ${i + 1}`}
-                />
-              ))}
             </div>
           </motion.div>
 
-          {/* Right column: review card */}
+          {/* Right column: review */}
           <motion.div
+            className="order-2"
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-50px' }}
             transition={{ duration: 0.7, ease: easeOut, delay: 0.1 }}
           >
+            {/* Section heading (right column) */}
+            <motion.div
+              className="mb-14 text-left"
+              initial={{ opacity: 0, y: -20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, ease: easeOut }}
+            >
+              <span className="inline-block text-xs font-semibold tracking-widest uppercase text-yellow">
+                Testimonials
+              </span>
+              <h2 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl">
+                Journeys Through Their Eyes
+              </h2>
+              <div className="mt-3 h-0.5 w-40 bg-gradient-to-r from-yellow to-transparent" aria-hidden="true" />
+            </motion.div>
+
             <div
-              className="relative min-h-[420px] overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm sm:p-10"
+              className="relative min-h-[280px]"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
             >
-              {/* Decorative quote icon */}
-              <Quote className="absolute top-6 right-6 h-16 w-16 text-gold-500/10" aria-hidden="true" />
-
-              {/* Sparkle decorations */}
-              <Sparkles className="absolute top-8 left-8 h-5 w-5 text-gold-500/30" aria-hidden="true" />
-
               <AnimatePresence mode="wait" custom={direction}>
                 <motion.div
                   key={current}
@@ -206,47 +199,57 @@ export function Reviews(): JSX.Element {
                   animate="center"
                   exit="exit"
                   transition={{ duration: 0.4, ease: easeOut }}
-                  className="relative flex h-full flex-col"
+                  className="flex h-full flex-col"
                 >
-                  {/* Avatar + Rating row */}
-                  <div className="flex items-center gap-4">
-                    <Avatar
-                      src={review.avatar || undefined}
-                      alt={review.name}
-                      size="lg"
-                      fallback={review.name.split(' ').map(n => n[0]).join('')}
-                    />
-                    <div>
-                      <div className="flex gap-0.5">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 ${i < review.rating ? 'fill-gold-500 text-gold-500' : 'fill-white/10 text-white/10'}`}
-                            aria-hidden="true"
-                          />
-                        ))}
-                      </div>
-                      <p className="mt-1 text-xs text-gray-400">
-                        {new Date(review.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-                      </p>
-                    </div>
+                  {/* Stars */}
+                  <div className="flex gap-1">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-5 w-5 ${i < review.rating ? 'fill-yellow text-yellow' : 'text-white/20'}`}
+                        aria-hidden="true"
+                      />
+                    ))}
                   </div>
 
                   {/* Review text */}
-                  <blockquote className="mt-6 text-lg leading-relaxed text-gray-100 sm:text-xl">
+                  <blockquote className="mt-6 text-xl font-medium leading-relaxed text-white sm:text-2xl">
                     &ldquo;{review.text}&rdquo;
                   </blockquote>
 
                   {/* Name and location */}
-                  <div className="mt-auto pt-6">
-                    <cite className="not-italic text-lg font-bold text-white">
+                  <div className="mt-6">
+                    <cite className="not-italic text-base font-bold text-white">
                       {review.name}
                     </cite>
-                    <span className="mx-2 text-gray-500">·</span>
-                    <span className="text-sm text-gray-400">{review.location}</span>
+                    <span className="mx-2 text-white/50">·</span>
+                    <span className="text-sm text-white/70">{review.location}</span>
                   </div>
                 </motion.div>
               </AnimatePresence>
+
+              {/* Navigation */}
+              <div className="mt-8 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => goTo((current - 1 + reviewList.length) % reviewList.length)}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-all hover:border-yellow hover:text-yellow"
+                    aria-label="Previous review"
+                  >
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goTo((current + 1) % reviewList.length)}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-all hover:border-yellow hover:text-yellow"
+                    aria-label="Next review"
+                  >
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <Quote className="h-10 w-10 text-yellow/30" aria-hidden="true" />
+              </div>
             </div>
           </motion.div>
         </div>

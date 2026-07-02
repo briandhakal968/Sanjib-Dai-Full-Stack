@@ -82,24 +82,24 @@ export function ActivityCards(): JSX.Element {
                     {/* Subtle dark gradient at bottom so icon pops */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                     {/* Icon overlaid on image, bottom-left */}
-                    <div className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gold-500 text-white shadow-lg transition-transform duration-300 group-hover:scale-110">
+                    <div className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-xl bg-yellow text-white shadow-lg transition-transform duration-300 group-hover:scale-110">
                       <Icon className="h-6 w-6" />
                     </div>
                   </div>
 
                   {/* Title & description below image */}
                   <div className="p-6">
-                    <h3 className="text-xl font-extrabold text-navy-900">
+                    <h3 className="text-xl font-extrabold text-navy">
                       {activity.title}
                     </h3>
-                    <p className="mt-1 text-sm text-gray-500 truncate">
+                    <p className="font-medium mt-1 text-sm text-gray-500 truncate">
                       {activity.description}
                     </p>
                     <div className="mt-4 flex items-center justify-between">
-                      <span className="text-xs font-bold text-gold-500 uppercase tracking-wider">
+                      <span className="text-xs font-bold text-yellow uppercase tracking-wider">
                         {activity.count}
                       </span>
-                      <span className="flex items-center gap-1 text-xs font-semibold text-navy-900 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="flex items-center gap-1 text-xs font-semibold text-text opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                         Explore
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>

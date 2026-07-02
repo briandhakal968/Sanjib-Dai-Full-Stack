@@ -42,3 +42,8 @@ export interface MediaUploadResponse {
   message: string;
   data: MediaItem;
 }
+
+export interface MediaBulkUploadResponse {
+  uploaded: MediaItem[];
+  errors: Array<{ filename: string; error: string }>;
+}

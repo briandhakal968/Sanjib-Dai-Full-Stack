@@ -44,7 +44,7 @@ export function ErrorState({
       </div>
       <div className="max-w-sm">
         <h3 className="text-base font-semibold text-gray-900">Error</h3>
-        <p className="mt-1 text-sm text-gray-600">{message}</p>
+        <p className="font-medium mt-1 text-sm text-gray-600">{message}</p>
       </div>
       {retry && (
         <Button

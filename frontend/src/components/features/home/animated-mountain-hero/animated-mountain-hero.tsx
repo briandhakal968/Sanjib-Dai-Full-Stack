@@ -1,60 +1,58 @@
 /**
- * Animated Mountain Hero — Modern hero with 3 transparent mountain
- * silhouettes that animate in one at a time.
+ * Animated Mountain Hero — Modern hero with clean centered typography,
+ * gradient overlay, and a refined scroll-down indicator.
  * @module Features/Home/AnimatedMountainHero
- * @description A modern hero section placed above the existing homepage hero.
- * Features 3 layered transparent mountain SVG silhouettes that fade and slide
- * in sequentially (first, then second, then third) to create depth, plus a
- * subtle parallax background and animated headline.
  */
-
 'use client';
 
 import { type JSX } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button/button';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Routes } from '@/constants/routes';
 
-/**
- * (The layered mountain array has been removed. The hero now uses only the
- * main background image and a small foreground image at the bottom right.)
- */
+const easeOut = [0.25, 0.46, 0.45, 0.94] as const;
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
+  hidden: { opacity: 0, y: 40 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, delay: 0.3 + i * 0.15, ease: [0.25, 0.46, 0.45, 0.94] as const },
+    transition: { duration: 0.9, delay: 0.4 + i * 0.18, ease: easeOut },
   }),
 };
 
-export function AnimatedMountainHero(): JSX.Element {
+const drawLine = {
+  hidden: { pathLength: 0, opacity: 0 },
+  visible: {
+    pathLength: 1,
+    opacity: 1,
+    transition: { duration: 1, delay: 0.4, ease: easeOut },
+  },
+};
+
+export interface AnimatedMountainHeroProps {
+  backgroundImage?: string;
+}
+
+export function AnimatedMountainHero({
+  backgroundImage = `${process.env.NEXT_PUBLIC_API_BASE_URL}/storage/media/images/original-frontend-image.webp`,
+}: AnimatedMountainHeroProps = {}): JSX.Element {
   return (
-    <section className="relative flex h-screen min-h-[640px] w-full items-center justify-center overflow-hidden">
-      {/* Main background image - with slow zoom animation, custom position above center */}
+    <section className="relative flex h-screen min-h-[560px] w-full items-center justify-center overflow-hidden md:h-screen md:min-h-[640px]">
+      {/* Background image with slow zoom */}
       <motion.div
         className="absolute inset-0 bg-cover bg-no-repeat"
-        style={{
-          backgroundImage: "url('/storage/media/images/image.JPG')",
-          backgroundPosition: 'center 35%',
-        }}
+        style={{ backgroundImage: `url('${backgroundImage}')`, backgroundPosition: 'center center' }}
         initial={{ scale: 1.15, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 2.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+        transition={{ duration: 1.4, ease: easeOut }}
+        aria-hidden="true"
       />
 
-      {/* Dark gradient overlay for text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70" />
-
-      {/* Sun / glow */}
-      <motion.div
-        className="absolute left-1/2 top-[20%] h-40 w-40 -translate-x-1/2 rounded-full bg-gradient-to-br from-gold-300/40 via-gold-400/20 to-transparent blur-2xl"
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.6, ease: 'easeOut' }}
+      {/* Gradient overlay for legibility */}
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/40"
         aria-hidden="true"
       />
 
@@ -70,113 +68,105 @@ export function AnimatedMountainHero(): JSX.Element {
             <motion.span
               key={i}
               className="absolute rounded-full bg-white"
-              style={{
-                left,
-                top,
-                width: `${size}px`,
-                height: `${size}px`,
-              }}
+              style={{ left, top, width: `${size}px`, height: `${size}px` }}
               animate={{ opacity: [0.1, 0.9, 0.1] }}
-              transition={{
-                duration,
-                repeat: Infinity,
-                delay,
-                ease: 'easeInOut',
-              }}
+              transition={{ duration, repeat: Infinity, delay, ease: 'easeInOut' }}
             />
           )
         })}
       </div>
 
-      {/* Top content - headline (centered at the top) */}
-      <div className="absolute inset-x-0 top-0 z-10 flex flex-col items-center px-4 pt-20 text-center sm:px-6 sm:pt-24 lg:px-8 lg:pt-32">
-        <motion.h1
-          className="max-w-md text-4xl font-extrabold leading-tight text-white drop-shadow-lg capitalize sm:max-w-lg sm:text-5xl"
+      {/* Bottom-right heading with faded background */}
+      <div className="absolute bottom-8 right-6 z-10 sm:bottom-20 sm:right-12">
+        <motion.div
+          className="max-w-xs rounded-2xl bg-black/15 px-5 py-4 backdrop-blur-sm sm:max-w-sm sm:px-6 sm:py-5"
           variants={fadeUp}
           initial="hidden"
           animate="visible"
           custom={0}
         >
-          Your next{' '}
-          <span className="bg-gradient-to-r from-gold-200 via-gold-400 to-gold-500 bg-clip-text text-transparent">
-            adventure
-          </span>{' '}
-          starts here
-        </motion.h1>
-      </div>
-
-      {/* Bottom content - badge + description + CTAs (aligned to the bottom left) */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-start px-6 pb-24 sm:px-10 sm:pb-28 lg:px-16 lg:pb-32">
-        <motion.div
-          className="mb-5 inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-500/10 px-4 py-1.5 backdrop-blur-sm"
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          custom={1}
-        >
-          <Sparkles className="h-3.5 w-3.5 text-gold-300" aria-hidden="true" />
-          <span className="text-xs font-medium tracking-widest uppercase text-gold-200">
-            Welcome to the Himalayas
-          </span>
-        </motion.div>
-
-        <motion.p
-          className="max-w-sm text-left text-sm leading-relaxed text-gray-200 sm:text-base"
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          custom={2}
-        >
-          Discover hand-picked trekking, peak climbing, and mountain biking
-          journeys across Nepal.
-        </motion.p>
-
-        <motion.div
-          className="mt-6 flex flex-col items-start gap-3 sm:flex-row"
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          custom={3}
-        >
-          <Button
-            asChild
-            size="md"
-            className="bg-gold-500 font-semibold text-white shadow-lg shadow-gold-500/25 hover:bg-gold-400 hover:text-white"
+          {/* Animated yellow accent line */}
+          <motion.svg
+            width="60"
+            height="10"
+            viewBox="0 0 60 10"
+            className="mb-3"
+            aria-hidden="true"
           >
-            <Link href={Routes.TREKKING}>
-              Explore Trekking
-              <ArrowRight className="ml-2 h-4 w-4" />
+            <motion.path
+              d="M 2 5 L 58 5"
+              stroke="#facc15"
+              strokeWidth="2"
+              strokeLinecap="round"
+              variants={drawLine}
+              initial="hidden"
+              animate="visible"
+            />
+          </motion.svg>
+
+          <motion.h1
+            className="text-left text-base font-extralight tracking-tight text-white sm:text-lg md:text-xl lg:text-2xl"
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={1}
+          >
+            <span className="block font-light">From Trails To Summit</span>
+            <span className="mt-1 block whitespace-nowrap font-semibold tracking-tight">
+              Adventures for Every Explorer
+            </span>
+          </motion.h1>
+
+          <motion.p
+            className="mt-3 text-left text-xs font-light italic text-white/80 sm:text-sm"
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={2}
+          >
+            Experience Nepal On Your Way
+          </motion.p>
+
+          <motion.div
+            className="mt-4 flex flex-wrap items-center justify-start gap-2"
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={3}
+          >
+            <Link
+              href={Routes.PEAK_CLIMBING}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-yellow bg-yellow px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-yellow/90 sm:text-sm"
+            >
+              Explore Peak Climbing
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            size="md"
-            className="border-white/30 bg-white font-semibold text-black hover:bg-white/90 hover:text-black"
-          >
-            <Link href={Routes.PLAN_YOUR_TRIP}>Plan Your Trip</Link>
-          </Button>
+          </motion.div>
         </motion.div>
       </div>
 
-      {/* Subtle ground gradient at the very bottom */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy-900/60 to-transparent" />
-
-      {/* Foreground image at bottom right corner - 700px wide, earlier animation */}
-      <motion.div
-        className="pointer-events-none absolute bottom-0 right-0 z-[7] hidden w-[700px] sm:block"
-        style={{ height: '700px' }}
-        initial={{ opacity: 0, x: 80, y: 40 }}
-        animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{ duration: 1.6, delay: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-        aria-hidden="true"
+      {/* Bottom-center scroll indicator */}
+      <motion.button
+        type="button"
+        onClick={() => {
+          const next = document.getElementById('activity-path');
+          next?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        className="absolute inset-x-0 bottom-4 z-10 hidden justify-center sm:bottom-6 sm:flex"
+        variants={fadeUp}
+        initial="hidden"
+        animate="visible"
+        custom={3}
+        aria-label="Scroll to next section"
       >
-        <img
-          src="/storage/media/images/untitled-design.png"
-          alt="Right foreground mountain"
-          className="h-full w-full object-contain object-bottom"
-        />
-      </motion.div>
+        <motion.div
+          className="flex h-16 w-16 items-center justify-center rounded-full border border-white/60 sm:h-20 sm:w-20"
+          animate={{ y: [0, 5, 0] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <ChevronDown className="h-7 w-7 text-white sm:h-8 sm:w-8" strokeWidth={1.5} />
+        </motion.div>
+      </motion.button>
     </section>
   )
 }

@@ -1,230 +1,133 @@
 /**
- * Why Choose Us — Trust-building section redesigned for Yakspirit Adventures.
+ * Why Choose Us — Key strengths section for Yakspirit Adventures.
  * @module Features/Home/WhyChooseUs
- * @description Modern two-part layout with a Himalayan background image,
- * transparent feature cards, and animated stats counters.
+ * @description Two-column layout: left side shows an image collage with
+ * decorative diamond overlays, right side shows a bold heading followed by
+ * three circular icon features (mirroring a "core strengths" service layout).
  */
 
 'use client'
 
-import { useRef, useState, useEffect, type JSX } from 'react'
-import { motion, useInView } from 'framer-motion'
-import {
-  Shield,
-  Award,
-  MapPin,
-  Headphones,
-  Users,
-  Globe,
-  HeartHandshake,
-  Clock,
-} from 'lucide-react'
+import { type JSX } from 'react'
+import Image from 'next/image'
+import { motion } from 'framer-motion'
+import { Mountain, Map, ShieldCheck } from 'lucide-react'
 import { placeholderImages } from '@/config/demo-images'
 
 const easeOut = [0.25, 0.46, 0.45, 0.94] as const
 
-const features = [
+const strengths = [
   {
-    icon: Shield,
-    title: 'Safety First',
+    icon: Mountain,
+    title: 'Expert Local Guides',
     description:
-      'Every trek is led by certified guides with wilderness first-aid training. We monitor weather, altitude, and trail conditions in real time.',
-  },
-  {
-    icon: Award,
-    title: 'Local Expertise',
-    description:
-      'Our team is born and raised in the Himalayas. We know every trail, teahouse, and hidden viewpoint like the back of our hand.',
+      'Certified Sherpas and guides with deep Himalayan knowledge lead every trek with safety, skill, and heart.',
   },
   {
-    icon: MapPin,
-    title: 'Authentic Routes',
+    icon: Map,
+    title: 'Tailored Itineraries',
     description:
-      'We design itineraries that go beyond the tourist paths, connecting you with remote villages, ancient monasteries, and untouched landscapes.',
+      'Custom-crafted routes and flexible pacing that match your adventure goals, fitness, and travel style.',
   },
   {
-    icon: Headphones,
-    title: '24/7 Support',
+    icon: ShieldCheck,
+    title: '24/7 Support & Safety',
     description:
-      'From your first inquiry to the final descent, our operations team is on-call around the clock to handle logistics, changes, or emergencies.',
+      'Round-the-clock assistance, real-time monitoring, and emergency readiness on every Himalayan journey.',
   },
-]
-
-const stats = [
-  { icon: Users, value: 15000, suffix: '+', label: 'Happy Trekkers' },
-  { icon: Globe, value: 50, suffix: '+', label: 'Trekking Routes' },
-  { icon: HeartHandshake, value: 98, suffix: '%', label: 'Satisfaction Rate' },
-  { icon: Clock, value: 15, suffix: '+', label: 'Years Experience' },
-]
-
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.1 },
-  },
-}
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: easeOut },
-  },
-}
-
-interface CounterProps {
-  end: number
-  suffix?: string
-  duration?: number
-}
-
-function AnimatedCounter({ end, suffix = '', duration = 2 }: CounterProps): JSX.Element {
-  const ref = useRef<HTMLSpanElement>(null)
-  const isInView = useInView(ref, { once: true })
-  const [value, setValue] = useState(0)
-
-  useEffect(() => {
-    if (!isInView) return
-    let startTime: number | null = null
-    const step = (timestamp: number) => {
-      if (!startTime) startTime = timestamp
-      const progress = Math.min((timestamp - startTime) / (duration * 1000), 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setValue(Math.round(eased * end))
-      if (progress < 1) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  }, [isInView, end, duration])
-
-  return (
-    <span ref={ref}>
-      {value}{suffix}
-    </span>
-  )
-}
+] as const
 
 /**
- * Redesigned "Why Choose Us" section with a Himalayan background image,
- * transparent feature cards, and animated stats banner.
+ * "The Yakspirit Difference" — key strengths section with
+ * a left-side image collage and three icon features on the right.
  */
 export function WhyChooseUs(): JSX.Element {
   return (
-    <section className="relative overflow-hidden px-4 pt-24 pb-12 sm:px-6 sm:pt-32 sm:pb-16 lg:px-8">
-      {/* Background image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${placeholderImages.tour})` }}
-      />
-      {/* Dark navy overlay */}
-      <div className="absolute inset-0 bg-navy-900/85" />
-      {/* Subtle texture overlay */}
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] opacity-30" />
-
-      <div className="relative mx-auto max-w-7xl">
-        {/* Section Header */}
+    <section className="bg-white px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        {/* Left: Image collage with diamond overlays */}
         <motion.div
-          className="mb-16 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="mb-3 inline-block text-xs font-semibold uppercase tracking-widest text-gold-400">
-            Why Trek With Us
-          </span>
-          <h2 className="text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
-            The Yakspirit{' '}
-            <span className="text-gold-400">Difference</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-gray-300">
-            We do not just sell treks. We craft life-changing Himalayan experiences
-            rooted in safety, local knowledge, and genuine care.
-          </p>
-        </motion.div>
-
-        {/* Feature Cards — Transparent */}
-        <motion.div
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
+          className="relative mx-auto w-full max-w-md lg:max-w-none"
+          initial={{ opacity: 0, x: -40 }}
+          whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, margin: '-50px' }}
+          transition={{ duration: 0.7, ease: easeOut }}
         >
-          {features.map((feature) => {
-            const Icon = feature.icon
-            return (
-              <motion.div
-                key={feature.title}
-                className="group rounded-2xl border border-white/15 bg-navy-900/25 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold-400/40 hover:bg-navy-900/40"
-                variants={cardVariants}
-              >
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-gold-500 text-navy-900 shadow-md transition-transform duration-300 group-hover:scale-110">
-                  <Icon className="h-7 w-7" aria-hidden="true" />
-                </div>
-                <h3 className="mb-2 text-lg font-extrabold text-white">
-                  {feature.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-gray-300">
-                  {feature.description}
-                </p>
-              </motion.div>
-            )
-          })}
+          <div className="relative aspect-[4/5] w-[78%] overflow-hidden rounded-[24px]">
+            <Image
+              src={placeholderImages.tour}
+              alt="Yakspirit Adventures team guiding trekkers through the Himalayas"
+              fill
+              sizes="(max-width: 1024px) 70vw, 35vw"
+              className="object-cover"
+            />
+          </div>
+
+          <div className="absolute -right-[6%] top-1/2 z-10 hidden aspect-square w-[48%] -translate-y-1/2 overflow-hidden rounded-full border-[8px] border-white shadow-xl lg:block">
+            <Image
+              src={placeholderImages.destination}
+              alt="Himalayan landscape with trekkers"
+              fill
+              sizes="(max-width: 1024px) 30vw, 18vw"
+              className="object-cover"
+            />
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="absolute -top-6 -left-6 h-24 w-24 rotate-45 rounded-[14px] border-[6px] border-white bg-emerald-500 shadow-md"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -right-4 -bottom-6 hidden h-20 w-20 rotate-45 rounded-[12px] border-[6px] border-white bg-sky-500 shadow-md lg:block"
+          />
         </motion.div>
 
-        {/* Stats Banner — Transparent */}
+        {/* Right: Heading + 3 circular strength features */}
         <motion.div
-          className="mt-16 rounded-2xl border border-white/10 bg-navy-900/25 px-6 py-12 backdrop-blur-sm sm:px-12"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          initial={{ opacity: 0, x: 40 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: '-50px' }}
+          transition={{ duration: 0.7, ease: easeOut }}
         >
-          <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
-            {stats.map((stat) => {
-              const Icon = stat.icon
+          <h2 className="text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-[2.6rem]">
+            Our <span className="text-yellow">Core Strength</span>
+          </h2>
+
+          <p className="mt-5 text-base font-medium leading-relaxed text-text">
+            Three pillars that power every adventure with Yakspirit — guiding
+            your Himalayan experience with safety, authenticity, and care.
+          </p>
+
+          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
+            {strengths.map((item, i) => {
+              const Icon = item.icon
               return (
-                <div
-                  key={stat.label}
+                <motion.div
+                  key={item.title}
                   className="flex flex-col items-center text-center"
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-50px' }}
+                  transition={{ duration: 0.5, delay: i * 0.12, ease: easeOut }}
                 >
-                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gold-500/20 text-gold-400">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-full border-2 border-emerald-200 bg-emerald-50 transition-transform duration-300 hover:scale-105">
+                    <Icon
+                      className="h-10 w-10 text-emerald-600"
+                      strokeWidth={1.6}
+                      aria-hidden="true"
+                    />
                   </div>
-                  <span className="text-3xl font-extrabold text-white sm:text-4xl">
-                    <AnimatedCounter end={stat.value} suffix={stat.suffix} />
-                  </span>
-                  <span className="mt-1 text-sm font-medium text-gray-300">
-                    {stat.label}
-                  </span>
-                </div>
+                  <h3 className="text-base font-extrabold text-navy">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm font-medium leading-relaxed text-text">
+                    {item.description}
+                  </p>
+                </motion.div>
               )
             })}
           </div>
-        </motion.div>
-
-        {/* Trust Badge */}
-        <motion.div
-          className="mt-12 flex flex-wrap items-center justify-center gap-6"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
-          {[
-            'Nepal Tourism Board Registered',
-            'TAAN Member',
-            'Leave No Trace Partner',
-          ].map((badge) => (
-            <span
-              key={badge}
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-gray-300 backdrop-blur-sm"
-            >
-              <Award className="h-3.5 w-3.5 text-gold-400" />
-              {badge}
-            </span>
-          ))}
         </motion.div>
       </div>
     </section>

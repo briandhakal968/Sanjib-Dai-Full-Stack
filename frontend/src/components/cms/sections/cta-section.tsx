@@ -24,7 +24,7 @@ export default function CTASection({ section }: CTASectionProps): ReactNode {
           <h2 className="text-3xl font-bold text-white sm:text-4xl">{section.title}</h2>
         )}
         {section.content && (
-          <p className="mt-4 text-lg text-blue-100" dangerouslySetInnerHTML={{ __html: section.content }} />
+          <p className="font-medium mt-4 text-lg text-blue-100" dangerouslySetInnerHTML={{ __html: section.content }} />
         )}
         <div className="mt-8">
           <Button variant="secondary" size="lg" asChild>

@@ -1,7 +1,7 @@
 import { type JSX } from 'react';
 import { TourDetail } from '@/components/features/trekking/tour-detail/tour-detail';
 import type { Trek } from '@/types/trek';
-import type { PeakClimbingPackage } from '@/app/peak-climbing/page';
+import type { PeakClimbingPackage } from '@/data/peak-climbing-data';
 
 export interface PeakClimbingDetailProps {
   pkg: PeakClimbingPackage;
@@ -21,11 +21,13 @@ export function PeakClimbingDetail({ pkg }: PeakClimbingDetailProps): JSX.Elemen
     itinerary: pkg.itinerary,
     inclusions: pkg.inclusions,
     exclusions: pkg.exclusions,
-    gallery: [{ type: 'image', url: pkg.image, alt: pkg.title }],
+    gallery: [2, 3, 4, 5, 6, 1].map((n) => ({
+      type: 'image' as const,
+      url: `/storage/media/images/${n}.jpeg`,
+      alt: `${pkg.title} - Image ${n}`,
+    })),
     video: undefined,
     faqs: pkg.faqs,
-    essentialInfo: pkg.essentialInfo,
-    essentialInfoNote: undefined,
     routeInfo: pkg.routeInfo,
     duration: { value: pkg.durationDays, unit: 'days' },
     departureInfo: pkg.departureInfo,
@@ -36,7 +38,11 @@ export function PeakClimbingDetail({ pkg }: PeakClimbingDetailProps): JSX.Elemen
     groupSize: pkg.groupSize,
     region: pkg.region,
     isPopular: false,
+    category: 'peak-climbing',
     status: 'active',
+    tripGrade: 'Moderate',
+    country: 'Nepal',
+    activities: 'Peak Climbing',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

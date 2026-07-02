@@ -121,13 +121,13 @@ export function Destinations(): JSX.Element {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <span className="mb-3 inline-block text-xs font-semibold tracking-widest uppercase text-gold-500">
+          <span className="mb-3 inline-block text-xs font-semibold tracking-widest uppercase text-yellow">
             Explore Nepal
           </span>
-          <h2 className="text-3xl font-bold text-navy-900 sm:text-4xl lg:text-5xl">
+          <h2 className="text-3xl font-bold text-navy sm:text-4xl lg:text-5xl">
             Featured Destinations
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-gray-500">
+          <p className="font-medium mx-auto mt-3 max-w-2xl text-gray-500">
             From the highest peaks to sacred valleys, discover Nepal&apos;s most breathtaking destinations.
           </p>
         </motion.div>
@@ -155,7 +155,7 @@ export function Destinations(): JSX.Element {
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   {/* Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-900/80 via-navy-900/30 to-transparent transition-opacity group-hover:opacity-90" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-text/80 via-text/30 to-transparent transition-opacity group-hover:opacity-90" />
 
                   {/* Content */}
                   <div className="absolute bottom-0 left-0 right-0 p-5">
@@ -164,13 +164,13 @@ export function Destinations(): JSX.Element {
                         <h3 className="text-lg font-bold text-white">
                           {dest.name}
                         </h3>
-                        <p className="mt-1 text-sm text-gray-300 line-clamp-2">
+                        <p className="font-medium mt-1 text-sm text-gray-300 line-clamp-2">
                           {dest.description}
                         </p>
                       </div>
-                      <ArrowRight className="h-5 w-5 shrink-0 text-gold-400 opacity-0 transition-all group-hover:opacity-100 group-hover:translate-x-1" aria-hidden="true" />
+                      <ArrowRight className="h-5 w-5 shrink-0 text-yellow opacity-0 transition-all group-hover:opacity-100 group-hover:translate-x-1" aria-hidden="true" />
                     </div>
-                    <div className="mt-3 flex items-center gap-1 text-xs text-gold-400">
+                    <div className="mt-3 flex items-center gap-1 text-xs text-yellow">
                       <MapPin className="h-3 w-3" aria-hidden="true" />
                       <span>{dest.tourCount} tours available</span>
                     </div>

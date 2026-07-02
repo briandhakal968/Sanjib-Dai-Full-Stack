@@ -59,7 +59,7 @@ function RouteMapSVG({
   const totalPoints = allPoints.length
 
   return (
-    <div className="relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-navy-50 to-navy-100 p-6" role="img" aria-label={`Route map from ${origin} to ${destination}`}>
+    <div className="relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-text to-text p-6" role="img" aria-label={`Route map from ${origin} to ${destination}`}>
       <svg
         viewBox="0 0 400 200"
         className="h-full w-full"
@@ -162,7 +162,7 @@ function AltitudeProfile({ altitude }: { altitude?: string }): JSX.Element | nul
 
   return (
     <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <Mountain className="h-5 w-5 shrink-0 text-navy-600" aria-hidden="true" />
+      <Mountain className="h-5 w-5 shrink-0 text-text" aria-hidden="true" />
       <div className="flex-1">
         <div className="mb-1 flex items-center justify-between text-xs text-gray-500">
           <span>Altitude Profile</span>
@@ -170,7 +170,7 @@ function AltitudeProfile({ altitude }: { altitude?: string }): JSX.Element | nul
         </div>
         <div className="relative h-5 w-full overflow-hidden rounded-full bg-gray-200">
           <div
-            className="absolute bottom-0 rounded-full bg-gradient-to-t from-navy-400 to-navy-500 transition-all duration-500"
+            className="absolute bottom-0 rounded-full bg-gradient-to-t from-text to-text transition-all duration-500"
             style={{
               height: `${barHeight}%`,
               width: '100%',
@@ -201,7 +201,7 @@ function FlightLeg({
 }): JSX.Element {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-100 text-navy-600">
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-text">
         <Plane className="h-4 w-4" aria-hidden="true" />
       </div>
       <div className="flex flex-1 items-center gap-2 text-base">
@@ -223,7 +223,7 @@ function EmptyState(): JSX.Element {
     <div className="flex flex-col items-center justify-center py-12 text-center">
       <Navigation className="mb-3 h-12 w-12 text-gray-300" aria-hidden="true" />
       <h3 className="text-base font-semibold text-gray-900">No route information</h3>
-      <p className="mt-1 text-base text-gray-500">
+      <p className="font-medium mt-1 text-base text-gray-500">
         Route details for this tour have not been published yet.
       </p>
     </div>
@@ -248,7 +248,7 @@ export function RouteInfoDisplay({
   return (
     <Card variant="default" padding="lg" className={className}>
       <div className="mb-1 flex items-center gap-2">
-        <Navigation className="h-5 w-5 text-navy-600" aria-hidden="true" />
+        <Navigation className="h-5 w-5 text-text" aria-hidden="true" />
         <h2 className="text-lg font-semibold text-gray-900">Route Information</h2>
       </div>
 
@@ -263,23 +263,23 @@ export function RouteInfoDisplay({
         {/* Quick Stats */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-lg border border-gray-200 p-3">
-            <MapPin className="mb-1 h-4 w-4 text-navy-500" aria-hidden="true" />
-            <p className="text-xs text-gray-500">Origin</p>
+            <MapPin className="mb-1 h-4 w-4 text-text" aria-hidden="true" />
+            <p className="font-medium text-xs text-gray-500">Origin</p>
             <p className="text-base font-semibold text-gray-900">{route.origin}</p>
           </div>
           <div className="rounded-lg border border-gray-200 p-3">
             <MapPin className="mb-1 h-4 w-4 text-green-500" aria-hidden="true" />
-            <p className="text-xs text-gray-500">Destination</p>
+            <p className="font-medium text-xs text-gray-500">Destination</p>
             <p className="text-base font-semibold text-gray-900">{route.destination}</p>
           </div>
           <div className="rounded-lg border border-gray-200 p-3">
             <Milestone className="mb-1 h-4 w-4 text-purple-500" aria-hidden="true" />
-            <p className="text-xs text-gray-500">Total Distance</p>
+            <p className="font-medium text-xs text-gray-500">Total Distance</p>
             <p className="text-base font-semibold text-gray-900">{route.totalDistance}</p>
           </div>
           <div className="rounded-lg border border-gray-200 p-3">
-            <Clock className="mb-1 h-4 w-4 text-gold-500" aria-hidden="true" />
-            <p className="text-xs text-gray-500">Flight Time</p>
+            <Clock className="mb-1 h-4 w-4 text-yellow" aria-hidden="true" />
+            <p className="font-medium text-xs text-gray-500">Flight Time</p>
             <p className="text-base font-semibold text-gray-900">
               {route.totalFlightTime}
             </p>

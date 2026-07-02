@@ -45,7 +45,6 @@ export function TourCard({ tour, index = 0 }: TourCardProps): JSX.Element {
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-navy-900/60 via-navy-900/10 to-transparent" />
 
             {tour.isPopular && (
               <div className="absolute top-3 left-3">
@@ -54,7 +53,7 @@ export function TourCard({ tour, index = 0 }: TourCardProps): JSX.Element {
             )}
 
             <div className="absolute bottom-3 left-3">
-              <span className="text-2xl font-bold text-white drop-shadow-lg">
+              <span className="text-xl font-bold text-white drop-shadow-lg sm:text-2xl">
                 {tour.price}
               </span>
             </div>
@@ -72,11 +71,11 @@ export function TourCard({ tour, index = 0 }: TourCardProps): JSX.Element {
               </span>
             </div>
 
-            <h3 className="mb-1 font-poppins text-lg font-bold leading-tight text-gray-900 transition-colors group-hover:text-navy-600">
+            <h3 className="mb-1 font-poppins text-lg font-bold leading-tight text-gray-900 transition-colors group-hover:text-navy">
               {tour.title}
             </h3>
 
-            <p className="mb-3 text-sm leading-relaxed text-gray-500 line-clamp-2">
+            <p className="font-medium mb-3 text-sm leading-relaxed text-gray-500 line-clamp-2">
               {tour.description}
             </p>
 
@@ -85,7 +84,7 @@ export function TourCard({ tour, index = 0 }: TourCardProps): JSX.Element {
                 {stars.map((filled, i) => (
                   <Star
                     key={i}
-                    className={`h-4 w-4 ${filled ? 'fill-gold-500 text-gold-500' : 'fill-gray-200 text-gray-200'}`}
+                    className={`h-4 w-4 ${filled ? 'fill-yellow text-yellow' : 'fill-gray-200 text-gray-200'}`}
                     aria-hidden="true"
                   />
                 ))}

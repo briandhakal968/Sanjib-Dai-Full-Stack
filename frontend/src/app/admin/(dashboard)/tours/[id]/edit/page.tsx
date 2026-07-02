@@ -1,19 +1,10 @@
-/**
- * --------------------------------------------------------------------------
- * File Name: page.tsx
- * Description: Admin edit Trekking page.
- * Author: AI Generated
- * Project: Yakspirit Adventures
- * --------------------------------------------------------------------------
- */
-
 'use client';
 
 import { useEffect, useState, type JSX } from 'react';
 import { useParams } from 'next/navigation';
 import { adminService } from '@/services/endpoints/admin';
-import { TourForm } from '@/components/admin/tour-form';
 import { ErrorState } from '@/components/ui/error-state';
+import { TourForm } from '@/components/admin/tour-form';
 import type { Trek } from '@/types/trek';
 
 export default function AdminEditTourPage(): JSX.Element {
@@ -33,7 +24,13 @@ export default function AdminEditTourPage(): JSX.Element {
         }
       } catch (err: unknown) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load tour.');
+          let message = 'Failed to load tour.';
+          if (err instanceof Error) {
+            message = err.message;
+          } else if (typeof err === 'object' && err !== null && 'message' in err) {
+            message = String((err as { message: unknown }).message);
+          }
+          setError(message);
         }
       } finally {
         if (!cancelled) {
@@ -51,12 +48,11 @@ export default function AdminEditTourPage(): JSX.Element {
 
   if (loading) {
     return (
-      <div className="max-w-4xl space-y-6">
-        <h1 className="text-2xl font-bold text-navy-900">Edit Tour</h1>
+      <div className="space-y-6">
         <div className="flex h-96 items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-navy-900" />
-            <span className="text-sm font-medium text-gray-500">Loading...</span>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-text" />
+            <span className="text-sm font-medium text-gray-900">Loading tour...</span>
           </div>
         </div>
       </div>
@@ -68,9 +64,8 @@ export default function AdminEditTourPage(): JSX.Element {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <h1 className="text-2xl font-bold text-navy-900">Edit Tour</h1>
-      <TourForm tour={tour} />
+    <div className="space-y-4">
+      <TourForm key={tour.id} tour={tour} />
     </div>
   );
 }

@@ -28,14 +28,14 @@ export default function NotFound() {
     <div className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center bg-gray-50 px-4 py-20 text-center">
       <div className="mx-auto max-w-lg">
         {/* Illustration */}
-        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-navy-100 text-navy-600">
+        <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white text-text">
           <Compass className="h-12 w-12" aria-hidden="true" />
         </div>
 
-        <h1 className="mt-8 text-4xl font-bold tracking-tight text-navy-900 sm:text-5xl">
+        <h1 className="mt-8 text-4xl font-bold tracking-tight text-navy sm:text-5xl">
           Page not found
         </h1>
-        <p className="mt-4 text-gray-600">
+        <p className="font-medium mt-4 text-gray-600">
           Sorry, we could not find the page you are looking for. It might have
           been moved, renamed, or does not exist.
         </p>
@@ -80,7 +80,7 @@ export default function NotFound() {
           </Link>
         </div>
 
-        <p className="mt-8 text-sm text-gray-500">
+        <p className="font-medium mt-8 text-sm text-gray-500">
           Error code: <span className="font-mono">404</span>
         </p>
       </div>

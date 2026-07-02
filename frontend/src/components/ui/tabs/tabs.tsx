@@ -22,12 +22,12 @@ export const tabsListVariants = cva(
 )
 
 export const tabsTriggerVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
         underline:
-          'px-4 py-2.5 text-gray-500 border-b-2 border-transparent data-[state=active]:text-navy-700 data-[state=active]:border-navy-600 -mb-px',
+          'px-4 py-2.5 text-gray-500 border-b-2 border-transparent data-[state=active]:text-text data-[state=active]:border-gray-300 -mb-px',
         pills:
           'rounded-md px-3 py-1.5 text-gray-500 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-sm',
         segmented:
@@ -161,7 +161,7 @@ export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
           value={item.value}
           ref={ref}
           className={cn(
-            'mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500',
+            'mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text',
             'data-[state=inactive]:hidden',
             className
           )}

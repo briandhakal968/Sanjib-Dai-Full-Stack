@@ -117,7 +117,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
             'flex flex-1 items-center justify-between py-4 px-5 text-sm font-medium text-gray-900 transition-colors',
             'hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500',
             'disabled:cursor-not-allowed disabled:opacity-50',
-            'data-[state=open]:text-navy-600'
+            'data-[state=open]:text-text'
           )}
           aria-expanded="false"
         >

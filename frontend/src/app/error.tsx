@@ -50,13 +50,13 @@ export default function Error({ error, unstable_retry }: ErrorProps) {
         <h1 className="mt-8 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
           Something went wrong
         </h1>
-        <p className="mt-4 text-gray-600">
+        <p className="font-medium mt-4 text-gray-600">
           We apologize for the inconvenience. An unexpected error occurred while
           loading this page.
         </p>
 
         {error.digest && (
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="font-medium mt-2 text-xs text-gray-500">
             Error ID: <span className="font-mono">{error.digest}</span>
           </p>
         )}

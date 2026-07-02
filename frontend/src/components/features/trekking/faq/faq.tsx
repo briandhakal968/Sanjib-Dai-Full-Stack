@@ -42,7 +42,7 @@ function EmptyState(): JSX.Element {
   return (
     <div className="flex flex-col items-center justify-center py-10 text-center">
       <HelpCircle className="mb-2 h-8 w-8 text-gray-300" aria-hidden="true" />
-      <p className="text-base text-gray-500">
+      <p className="font-medium text-base text-gray-500">
         No FAQs available for this tour.
       </p>
     </div>
@@ -65,31 +65,28 @@ export function FAQAccordion({
 
   return (
     <div className={className}>
-      <h2 className="mb-6 border-b border-gray-300 pb-2 text-2xl font-bold text-navy-900">
-        Frequently Asked Questions
+      <h2 className="mb-6 text-xl font-bold text-navy md:text-2xl">
+        Top 5 Frequently Asked Questions
       </h2>
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-6 overflow-hidden rounded-lg bg-white">
         {faqs.length === 0 ? (
           <EmptyState />
         ) : (
-          faqs.map((faq, idx) => {
+          faqs.slice(0, 5).map((faq, idx) => {
             const isOpen = openIndex === idx
             return (
-              <div key={idx}>
+              <div key={idx} className="border-b border-gray-400 last:border-b-0">
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className={cn(
-                    'flex w-full items-center justify-between rounded-lg border border-gray-200 bg-navy-50 p-4 text-left transition-colors hover:bg-navy-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500',
-                    isOpen && 'rounded-b-none border-b-0',
-                  )}
+                  className="flex w-full items-center justify-between bg-white p-4 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                 >
-                  <span className="text-base font-semibold text-gray-900">
+                  <span className="text-sm font-semibold text-gray-900 sm:text-base">
                     {faq.question}
                   </span>
-                  <div className="flex items-center gap-2 text-sm font-medium text-navy-700">
-                    <span>{isOpen ? 'Collapse' : 'Expand'}</span>
+                  <div className="flex items-center gap-2 text-sm font-medium text-navy">
+                    <span className="hidden sm:inline">{isOpen ? 'Collapse' : 'Expand'}</span>
                     <ChevronDown
                       className={cn(
                         'h-4 w-4 transition-transform',
@@ -99,10 +96,11 @@ export function FAQAccordion({
                   </div>
                 </button>
                 {isOpen && (
-                  <div className="rounded-b-lg border border-gray-200 border-t-0 bg-white p-4">
-                    <p className="leading-relaxed text-gray-600">
-                      {faq.answer}
-                    </p>
+                  <div className="border-t border-gray-400 bg-white p-4">
+                    <div
+                      className="[&_p]:font-medium [&_p]:leading-relaxed [&_p]:text-gray-600 [&_p]:mb-2 last:[&_p]:mb-0"
+                      dangerouslySetInnerHTML={{ __html: faq.answer }}
+                    />
                   </div>
                 )}
               </div>

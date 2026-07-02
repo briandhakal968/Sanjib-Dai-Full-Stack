@@ -24,6 +24,8 @@ export interface CheckboxProps {
   name?: string
   /** @description Additional class names */
   className?: string
+  /** @description Additional class names for the label */
+  labelClassName?: string
 }
 
 /**
@@ -32,7 +34,7 @@ export interface CheckboxProps {
  * Follows WAI-ARIA checkbox pattern (role="checkbox", aria-checked).
  */
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
-  ({ id, checked, onCheckedChange, label, error, disabled, required, name, className }, ref) => (
+  ({ id, checked, onCheckedChange, label, labelClassName, error, disabled, required, name, className }, ref) => (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
         <CheckboxPrimitive.Root
@@ -71,6 +73,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
             htmlFor={id}
             className={cn(
               'text-sm text-gray-700 select-none',
+              labelClassName,
               disabled && 'opacity-50 cursor-not-allowed'
             )}
           >
@@ -80,7 +83,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
         )}
       </div>
       {error && (
-        <p className="text-xs text-red-500" role="alert">{error}</p>
+        <p className="font-medium text-xs text-red-500" role="alert">{error}</p>
       )}
     </div>
   )

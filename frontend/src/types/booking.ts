@@ -16,7 +16,9 @@ export { BookingStatus } from './common';
 
 /** Classification of bookable service types */
 export enum BookingType {
-  HELICOPTER_TOUR = 'helicopter_tour',
+  TREKKING = 'trekking',
+  PEAK_CLIMBING = 'peak-climbing',
+  MOUNTAIN_BIKING = 'mountain-biking',
   SEAT_SHARING = 'seat_sharing',
   CUSTOM = 'custom',
 }
@@ -33,14 +35,22 @@ export interface CustomerInfo {
   phone: string;
   /** Customer nationality */
   nationality?: string;
+  /** Customer country (top-level) */
+  country?: string;
+  /** Customer city (top-level) */
+  city?: string;
   /** Customer physical address */
   address?: Address;
 }
 
 /** Service-specific booking details */
 export interface BookingDetails {
-  /** Helicopter tour ID (for Trekking bookings) */
+  /** Tour ID this booking is for (Trekking/Peak Climbing/Mountain Biking tours) */
   tourId?: string;
+  /** Tour title — captured at booking time so the admin can always show the actual name */
+  tourTitle?: string;
+  /** Tour slug — captured at booking time for linking */
+  tourSlug?: string;
   /** Number of passengers/guests */
   passengers?: number;
   /** Any special requests or accommodations */

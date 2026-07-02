@@ -21,6 +21,18 @@ export const Routes = {
   MOUNTAIN_BIKING: '/mountain-biking',
   /** Single mountain biking detail page */
   MOUNTAIN_BIKING_DETAIL: (slug: string): string => `/mountain-biking/${slug}`,
+  /** Wellness Journey listing page */
+  WELLNESS_JOURNEY: '/wellness-journey',
+  /** Single wellness journey detail page */
+  WELLNESS_JOURNEY_DETAIL: (slug: string): string => `/wellness-journey/${slug}`,
+  /** Fast Packing Trips listing page */
+  FAST_PACKING_TRIPS: '/fast-packing-trips',
+  /** Single fast packing trip detail page */
+  FAST_PACKING_TRIPS_DETAIL: (slug: string): string => `/fast-packing-trips/${slug}`,
+  /** Heli Tours listing page */
+  HELI_TOURS: '/heli-tours',
+  /** Single heli tour detail page */
+  HELI_TOURS_DETAIL: (slug: string): string => `/heli-tours/${slug}`,
   /** Seat sharing / group joining page */
   SEAT_SHARING: '/seat-sharing',
   /** Plan your trip request page */
@@ -64,6 +76,7 @@ export const Routes = {
   ABOUT: '/about',
   CONTACT: '/contact',
   FAQ: '/faq',
+  USEFUL_INFO: '/useful-info',
   PRIVACY_POLICY: '/privacy-policy',
   TERMS_OF_SERVICE: '/terms-of-service',
 } as const;

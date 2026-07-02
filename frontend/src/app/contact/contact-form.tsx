@@ -16,7 +16,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/providers/toast-provider';
-import { Send, User, Mail, Phone, Globe, Building, FileText } from 'lucide-react';
+import { apiClient } from '@/services/api/api-client';
+import { Endpoints } from '@/constants/api-endpoints';
+import { CheckCircle2, Send } from 'lucide-react';
 
 /** Contact form field values */
 interface ContactFormValues {
@@ -74,14 +76,16 @@ export function ContactForm() {
   });
   const [errors, setErrors] = useState<ContactFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const handleChange = useCallback(
     (field: keyof ContactFormValues) =>
       (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setValues((prev) => ({ ...prev, [field]: e.target.value }));
         setErrors((prev) => ({ ...prev, [field]: undefined }));
+        if (successMessage) setSuccessMessage(null);
       },
-    []
+    [successMessage]
   );
 
   const handleSubmit = useCallback(
@@ -106,13 +110,8 @@ export function ContactForm() {
       setIsSubmitting(true);
 
       try {
-        // Stub: replace with actual API call when backend endpoint is ready
-        await new Promise((resolve) => setTimeout(resolve, 1200));
-        toast({
-          title: 'Message sent',
-          description: 'Thank you for contacting us. We will get back to you soon.',
-          variant: 'success',
-        });
+        await apiClient.post(Endpoints.CONTACT, result.data);
+        setSuccessMessage('Thank you for contacting us. We will get back to you soon.');
         setValues({
           name: '',
           email: '',
@@ -123,10 +122,14 @@ export function ContactForm() {
           message: '',
         });
         setErrors({});
-      } catch {
+      } catch (err: unknown) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Something went wrong. Please try again later.';
         toast({
           title: 'Failed to send message',
-          description: 'Something went wrong. Please try again later.',
+          description: message,
           variant: 'error',
         });
       } finally {
@@ -139,43 +142,41 @@ export function ContactForm() {
   return (
     <div className="overflow-hidden rounded-3xl bg-white shadow-xl">
       {/* Header */}
-      <div className="bg-gradient-to-r from-navy-900 to-navy-800 px-6 py-8 sm:px-10">
-        <h3 className="text-2xl font-extrabold text-white sm:text-3xl">
+      <div className="bg-secondary px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+        <h3 className="text-xl font-extrabold text-white sm:text-2xl lg:text-3xl">
           Send us a Message
         </h3>
-        <p className="mt-2 text-gray-300">
+        <p className="font-medium mt-1 sm:mt-2 text-sm sm:text-base text-white/80">
           Fill out the form below and we will respond as soon as possible.
         </p>
       </div>
 
       {/* Form */}
-      <div className="p-6 sm:p-10">
+      <div className="p-4 sm:p-6 lg:p-10">
         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           <div className="grid gap-6 sm:grid-cols-2">
             <Input
               id="contact-name"
               label="Full Name"
-              placeholder="      John Doe"
+              placeholder="Enter your name"
               value={values.name}
               onChange={handleChange('name')}
               error={errors.name}
-              leftIcon={<User className="h-4 w-4" />}
               required
               autoComplete="name"
-              className="h-12 pl-12 pr-5"
+              className="h-12 px-5"
             />
             <Input
               id="contact-email"
               type="email"
               label="Email Address"
-              placeholder="      john@example.com"
+              placeholder="Enter your email"
               value={values.email}
               onChange={handleChange('email')}
               error={errors.email}
-              leftIcon={<Mail className="h-4 w-4" />}
               required
               autoComplete="email"
-              className="h-12 pl-12 pr-5"
+              className="h-12 px-5"
             />
           </div>
 
@@ -184,25 +185,23 @@ export function ContactForm() {
               id="contact-phone"
               type="tel"
               label="Phone Number"
-              placeholder="      +977-98XXXXXXXX"
+              placeholder="Enter your phone"
               value={values.phone}
               onChange={handleChange('phone')}
               error={errors.phone}
-              leftIcon={<Phone className="h-4 w-4" />}
               required
               autoComplete="tel"
-              className="h-12 pl-12 pr-5"
+              className="h-12 px-5"
             />
             <Input
               id="contact-country"
               label="Country"
-              placeholder="      Your country"
+              placeholder="Enter your country"
               value={values.country}
               onChange={handleChange('country')}
               error={errors.country}
-              leftIcon={<Globe className="h-4 w-4" />}
               required
-              className="h-12 pl-12 pr-5"
+              className="h-12 px-5"
             />
           </div>
 
@@ -210,24 +209,22 @@ export function ContactForm() {
             <Input
               id="contact-city"
               label="City"
-              placeholder="      Your city"
+              placeholder="Enter your city"
               value={values.city}
               onChange={handleChange('city')}
               error={errors.city}
-              leftIcon={<Building className="h-4 w-4" />}
               required
-              className="h-12 pl-12 pr-5"
+              className="h-12 px-5"
             />
             <Input
               id="contact-subject"
               label="Subject"
-              placeholder="      Enter subject"
+              placeholder="Enter subject"
               value={values.subject}
               onChange={handleChange('subject')}
               error={errors.subject}
-              leftIcon={<FileText className="h-4 w-4" />}
               required
-              className="h-12 pl-12 pr-5"
+              className="h-12 px-5"
             />
           </div>
 
@@ -244,13 +241,24 @@ export function ContactForm() {
             maxLength={1000}
           />
 
+          {successMessage && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+            >
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-hidden="true" />
+              <span className="font-medium">{successMessage}</span>
+            </div>
+          )}
+
           <Button
             type="submit"
             variant="primary"
             size="lg"
             loading={isSubmitting}
             rightIcon={<Send className="h-4 w-4" />}
-            className="w-full bg-[#FD4620] text-white hover:bg-[#ca3719] sm:w-auto"
+            className="w-full bg-yellow text-white hover:bg-yellow/90 sm:w-auto"
           >
             Send Message
           </Button>

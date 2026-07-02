@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useCallback, useRef, type FormEvent, type ChangeEvent } from 'react';
+import { useState, useCallback, useRef, useEffect, type FormEvent, type ChangeEvent, type JSX } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Check, ChevronRight, ChevronLeft, Send, User, Calendar, MapPin, BedSingle, Wallet } from 'lucide-react';
-
-// ─── Types ───────────────────────────────────────────────────────────────────
+import { Check, ChevronRight, ChevronLeft, Send, User, Calendar, MapPin, BedSingle, Wallet, Loader2 } from 'lucide-react';
+import { trekService } from '@/services/endpoints/trekking';
+import type { Trek } from '@/types/trek';
 
 export interface PlanYourTripValues {
   travelGroup: 'single' | 'group' | 'not-sure';
@@ -36,8 +36,6 @@ export interface PlanYourTripFormProps {
   isSubmitting?: boolean;
 }
 
-// ─── Constants ───────────────────────────────────────────────────────────────
-
 const STEPS = [
   { id: 0, label: 'Travellers', icon: User, question: 'How are you travelling?' },
   { id: 1, label: 'Dates', icon: Calendar, question: 'When are you travelling?' },
@@ -55,52 +53,6 @@ const DESTINATIONS = [
   { value: 'mustang', label: 'Upper Mustang' },
   { value: 'kanchenjunga', label: 'Kanchenjunga Region' },
 ];
-
-const ACTIVITIES: Record<string, { value: string; label: string }[]> = {
-  everest: [
-    { value: 'trekking', label: 'Trekking' },
-    { value: 'peak-climbing', label: 'Peak Climbing' },
-    { value: 'expedition', label: 'Expedition' },
-  ],
-  annapurna: [
-    { value: 'trekking', label: 'Trekking' },
-    { value: 'peak-climbing', label: 'Peak Climbing' },
-    { value: 'mountain-biking', label: 'Mountain Biking' },
-  ],
-  langtang: [
-    { value: 'trekking', label: 'Trekking' },
-    { value: 'peak-climbing', label: 'Peak Climbing' },
-  ],
-  manaslu: [
-    { value: 'trekking', label: 'Trekking' },
-    { value: 'peak-climbing', label: 'Peak Climbing' },
-  ],
-  mustang: [
-    { value: 'trekking', label: 'Trekking' },
-    { value: 'mountain-biking', label: 'Mountain Biking' },
-  ],
-  kanchenjunga: [
-    { value: 'trekking', label: 'Trekking' },
-    { value: 'peak-climbing', label: 'Peak Climbing' },
-  ],
-};
-
-const PACKAGES: Record<string, string[]> = {
-  'everest-trekking': ['Everest Base Camp Trek', 'Gokyo Lakes Trek', 'Three Passes Trek'],
-  'everest-peak-climbing': ['Island Peak Climbing', 'Mera Peak Climbing', 'Lobuche Peak Climbing'],
-  'everest-expedition': ['Everest Expedition', 'Lhotse Expedition'],
-  'annapurna-trekking': ['Annapurna Base Camp Trek', 'Annapurna Circuit Trek', 'Mardi Himal Trek'],
-  'annapurna-peak-climbing': ['Mardi Himal Peak', 'Tent Peak Climbing'],
-  'annapurna-mountain-biking': ['Annapurna Circuit Biking', 'Pokhara Valley Biking'],
-  'langtang-trekking': ['Langtang Valley Trek', 'Tamang Heritage Trek'],
-  'langtang-peak-climbing': ['Yala Peak Climbing'],
-  'manaslu-trekking': ['Manaslu Circuit Trek', 'Tsum Valley Trek'],
-  'manaslu-peak-climbing': ['Larkya Peak Climbing'],
-  'mustang-trekking': ['Upper Mustang Trek', 'Lower Mustang Trek'],
-  'mustang-mountain-biking': ['Mustang Mountain Biking'],
-  'kanchenjunga-trekking': ['Kanchenjunga Base Camp Trek'],
-  'kanchenjunga-peak-climbing': ['Kanchenjunga Climbing'],
-};
 
 const ACCOMMODATION_OPTIONS = [
   { value: 'basic', label: 'Basic Tea Houses' },
@@ -130,24 +82,14 @@ const DEFAULT_VALUES: PlanYourTripValues = {
   message: '',
 };
 
-// ─── Date Input ───────────────────────────────────────────────────────────────
-
-interface DateInputProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: string;
-  required?: boolean;
-}
-
-function DateInput({ id, label, value, onChange, error, required }: DateInputProps) {
+function DateInput({ id, label, value, onChange, error, required }: {
+  id: string; label: string; value: string; onChange: (value: string) => void; error?: string; required?: boolean;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleClick = () => {
     inputRef.current?.focus();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (inputRef.current as any)?.showPicker?.();
+    (inputRef.current as HTMLInputElement & { showPicker?: () => void })?.showPicker?.();
   };
 
   return (
@@ -161,14 +103,14 @@ function DateInput({ id, label, value, onChange, error, required }: DateInputPro
       <div
         onClick={handleClick}
         className={cn(
-          'relative flex h-12 w-full cursor-pointer items-center justify-between rounded-lg border bg-white px-4 transition-colors hover:border-gold-400 focus-within:border-gold-500 focus-within:ring-2 focus-within:ring-gold-500/20',
+          'relative flex h-12 w-full cursor-pointer items-center justify-between rounded-lg border bg-white px-4 transition-colors hover:border-yellow focus-within:border-yellow focus-within:ring-2 focus-within:ring-yellow/20',
           error ? 'border-red-500' : 'border-gray-400'
         )}
       >
-        <span className={cn('text-sm', value ? 'text-gray-900' : 'text-gray-400')}>
-          {value || 'Select date'}
+        <span className={cn('text-sm', value ? 'text-gray-900' : 'text-gray-500')}>
+          {value || 'Select date...'}
         </span>
-        <Calendar className="h-5 w-5 text-gold-500" aria-hidden="true" />
+        <Calendar className="h-5 w-5 text-yellow" aria-hidden="true" />
         <input
           ref={inputRef}
           id={id}
@@ -181,15 +123,13 @@ function DateInput({ id, label, value, onChange, error, required }: DateInputPro
         />
       </div>
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-500" role="alert">
+        <p id={`${id}-error`} className="font-medium mt-1.5 text-xs text-red-500" role="alert">
           {error}
         </p>
       )}
     </div>
   );
 }
-
-// ─── Validation ──────────────────────────────────────────────────────────────
 
 function validateStep(step: number, values: PlanYourTripValues): Record<string, string> {
   const errors: Record<string, string> = {};
@@ -214,8 +154,8 @@ function validateStep(step: number, values: PlanYourTripValues): Record<string, 
       break;
     }
     case 2: {
-      if (!values.destination) errors.destination = 'Please select a destination';
       if (!values.activity) errors.activity = 'Please select an activity';
+      if (values.activity === 'trekking' && !values.destination) errors.destination = 'Please select a destination';
       break;
     }
     case 3: {
@@ -255,13 +195,128 @@ function peopleOptions(group: PlanYourTripValues['travelGroup']) {
   }));
 }
 
-// ─── Component ───────────────────────────────────────────────────────────────
+/** Tailwind classes for the dual-handle range slider thumbs. */
+const SLIDER_THUMB_CLASSES =
+  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:relative [&::-webkit-slider-thumb]:z-20 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-yellow [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:focus-visible:scale-110 [&::-webkit-slider-thumb]:focus-visible:outline-none [&::-webkit-slider-thumb]:focus-visible:ring-2 [&::-webkit-slider-thumb]:focus-visible:ring-yellow/40 [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-yellow [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow [&::-moz-range-thumb]:transition-transform [&::-moz-range-thumb]:hover:scale-110';
+
+interface BudgetRangeSliderProps {
+  min: number;
+  max: number;
+  step: number;
+  minValue: number;
+  maxValue: number;
+  onMinChange: (value: number) => void;
+  onMaxChange: (value: number) => void;
+}
+
+function BudgetRangeSlider({
+  min,
+  max,
+  step,
+  minValue,
+  maxValue,
+  onMinChange,
+  onMaxChange,
+}: BudgetRangeSliderProps): JSX.Element {
+  const range = max - min;
+  const minPct = range > 0 ? ((minValue - min) / range) * 100 : 0;
+  const maxPct = range > 0 ? ((maxValue - min) / range) * 100 : 0;
+  const gap = step;
+
+  return (
+    <div className="relative h-5 w-full">
+      {/* Track background */}
+      <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-gray-200" />
+      {/* Selected range */}
+      <div
+        className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-yellow"
+        style={{ left: `${minPct}%`, right: `${100 - maxPct}%` }}
+      />
+      {/* Min handle */}
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={minValue}
+        onChange={(e) => {
+          const v = Number(e.target.value);
+          onMinChange(Math.max(min, Math.min(v, maxValue - gap)));
+        }}
+        aria-label="Minimum budget per person"
+        className={`pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent ${SLIDER_THUMB_CLASSES}`}
+        style={{ zIndex: minValue > max - (max - min) * 0.05 ? 10 : 30 }}
+      />
+      {/* Max handle */}
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={maxValue}
+        onChange={(e) => {
+          const v = Number(e.target.value);
+          onMaxChange(Math.min(max, Math.max(v, minValue + gap)));
+        }}
+        aria-label="Maximum budget per person"
+        className={`pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent ${SLIDER_THUMB_CLASSES}`}
+        style={{ zIndex: 20 }}
+      />
+    </div>
+  );
+}
+
+const DEST_ACTIVITY_MAP: Record<string, string[]> = {
+  everest: ['trekking', 'peak-climbing', 'mountain-biking'],
+  annapurna: ['trekking', 'peak-climbing', 'mountain-biking'],
+  langtang: ['trekking', 'peak-climbing', 'mountain-biking'],
+  manaslu: ['trekking', 'peak-climbing', 'mountain-biking'],
+  mustang: ['trekking', 'mountain-biking'],
+  kanchenjunga: ['trekking', 'peak-climbing', 'mountain-biking'],
+};
+
+function buildPackageMap(tours: Trek[]): Record<string, string[]> {
+  const map: Record<string, string[]> = {};
+  for (const dest of DESTINATIONS) {
+    const trekKey = `${dest.value}-trekking`;
+    const trekTours = tours.filter((t) => {
+      if (t.category !== 'trekking') return false;
+      const region = (t.region ?? '').toLowerCase();
+      const title = t.title.toLowerCase();
+      return region.includes(dest.value) || title.includes(dest.value);
+    });
+    if (trekTours.length > 0) {
+      map[trekKey] = trekTours.map((t) => t.title);
+    }
+  }
+  return map;
+}
 
 export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTripFormProps) {
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<PlanYourTripValues>(DEFAULT_VALUES);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Set<number>>(new Set());
+  const [allTours, setAllTours] = useState<Trek[]>([]);
+  const [toursLoading, setToursLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadTours() {
+      try {
+        const response = await trekService.getAll({ limit: 100 });
+        if (response.success && response.data?.tours) {
+          setAllTours(response.data.tours);
+        }
+      } catch {
+        // Fall back to empty list
+      } finally {
+        setToursLoading(false);
+      }
+    }
+    loadTours();
+  }, []);
+
+  const dynamicPackages = buildPackageMap(allTours);
 
   const updateValue = useCallback(<K extends keyof PlanYourTripValues>(
     field: K,
@@ -269,15 +324,14 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
   ) => {
     setValues((prev) => {
       const next = { ...prev, [field]: value };
-      // Reset dependent fields
       if (field === 'travelGroup') {
         next.numberOfPeople = value === 'single' ? '1' : value === 'not-sure' ? 'decide-later' : '2';
       }
-      if (field === 'destination') {
-        next.activity = '';
-        next.packages = [];
-      }
       if (field === 'activity') {
+        next.packages = [];
+        if (value !== 'trekking') next.destination = '';
+      }
+      if (field === 'destination') {
         next.packages = [];
       }
       return next;
@@ -328,11 +382,17 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
     });
   }, []);
 
-  const packageKey = `${values.destination}-${values.activity}`;
-  const availablePackages = PACKAGES[packageKey] ?? [];
-  const availableActivities = values.destination ? ACTIVITIES[values.destination] ?? [] : [];
-
-  // ── Render steps ───────────────────────────────────────────────────────────
+  function getPackagesForActivity(activity: string, destination: string): string[] {
+    if (activity === 'trekking' && destination) {
+      return dynamicPackages[`${destination}-trekking`] ?? [];
+    }
+    if (activity === 'peak-climbing' || activity === 'mountain-biking') {
+      return allTours
+        .filter((t) => t.category === activity)
+        .map((t) => t.title);
+    }
+    return [];
+  }
 
   const renderStep0 = () => (
     <div className="space-y-6">
@@ -353,7 +413,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                 className={cn(
                   'flex flex-col items-start rounded-xl border-2 p-4 text-left transition-all',
                   selected
-                    ? 'border-gold-500 bg-gold-50'
+                    ? 'border-yellow bg-yellow/20'
                     : 'border-gray-200 bg-white hover:border-gray-300'
                 )}
               >
@@ -363,7 +423,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
             );
           })}
         </div>
-        {errors.travelGroup && <p className="mt-2 text-xs text-red-500">{errors.travelGroup}</p>}
+        {errors.travelGroup && <p className="font-medium mt-2 text-xs text-red-500">{errors.travelGroup}</p>}
       </div>
 
       <div>
@@ -374,13 +434,13 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
           id="numberOfPeople"
           value={values.numberOfPeople}
           onChange={(e) => updateValue('numberOfPeople', e.target.value)}
-          className="w-full rounded-lg border border-gray-400 px-4 py-2.5 text-sm focus:border-gold-500 focus:outline-none focus:ring-1 focus:ring-gold-500"
+          className="w-full rounded-lg border border-gray-400 px-4 py-2.5 text-sm focus:border-yellow focus:outline-none focus:ring-1 focus:ring-yellow"
         >
           {peopleOptions(values.travelGroup).map((opt) => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
         </select>
-        {errors.numberOfPeople && <p className="mt-2 text-xs text-red-500">{errors.numberOfPeople}</p>}
+        {errors.numberOfPeople && <p className="font-medium mt-2 text-xs text-red-500">{errors.numberOfPeople}</p>}
       </div>
     </div>
   );
@@ -404,7 +464,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                 className={cn(
                   'flex flex-col items-start rounded-xl border-2 p-4 text-left transition-all',
                   selected
-                    ? 'border-gold-500 bg-gold-50'
+                    ? 'border-yellow bg-yellow/20'
                     : 'border-gray-200 bg-white hover:border-gray-300'
                 )}
               >
@@ -446,54 +506,36 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
           onChange={(e: ChangeEvent<HTMLInputElement>) => updateValue('travelMonth', e.target.value)}
           error={errors.travelMonth}
           required
-          className="border-gray-400"
+          placeholder="Select a month"
+          className="h-12 border-gray-400"
         />
       )}
     </div>
   );
 
-  const renderStep2 = () => (
-    <div className="space-y-6">
-      <div>
-        <p className="mb-3 text-sm font-semibold text-gray-700">Destination</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {DESTINATIONS.map((dest) => {
-            const selected = values.destination === dest.value;
-            return (
-              <button
-                key={dest.value}
-                type="button"
-                onClick={() => updateValue('destination', dest.value)}
-                className={cn(
-                  'rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold transition-all',
-                  selected
-                    ? 'border-gold-500 bg-gold-50 text-navy-900'
-                    : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
-                )}
-              >
-                {dest.label}
-              </button>
-            );
-          })}
-        </div>
-        {errors.destination && <p className="mt-2 text-xs text-red-500">{errors.destination}</p>}
-      </div>
+  const renderStep2 = () => {
+    const packages = getPackagesForActivity(values.activity, values.destination);
 
-      {availableActivities.length > 0 && (
+    return (
+      <div className="space-y-6">
         <div>
           <p className="mb-3 text-sm font-semibold text-gray-700">Activity</p>
           <div className="flex flex-wrap gap-3">
-            {availableActivities.map((activity) => {
+            {[
+              { value: 'trekking', label: 'Trekking' },
+              { value: 'peak-climbing', label: 'Peak Climbing' },
+              { value: 'mountain-biking', label: 'Mountain Biking' },
+            ].map((activity) => {
               const selected = values.activity === activity.value;
               return (
                 <button
                   key={activity.value}
                   type="button"
-                  onClick={() => updateValue('activity', activity.value)}
+                  onClick={() => updateValue('activity', activity.value as PlanYourTripValues['activity'])}
                   className={cn(
-                    'rounded-full border-2 px-4 py-2 text-sm font-semibold transition-all',
+                    'rounded-full border-2 px-5 py-2.5 text-sm font-semibold transition-all',
                     selected
-                      ? 'border-gold-500 bg-gold-50 text-navy-900'
+                      ? 'border-yellow bg-yellow/20 text-text shadow-sm'
                       : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
                   )}
                 >
@@ -502,43 +544,83 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
               );
             })}
           </div>
-          {errors.activity && <p className="mt-2 text-xs text-red-500">{errors.activity}</p>}
+          {errors.activity && <p className="font-medium mt-2 text-xs text-red-500">{errors.activity}</p>}
         </div>
-      )}
 
-      {values.activity && availablePackages.length > 0 && (
-        <div>
-          <p className="mb-3 text-sm font-semibold text-gray-700">Packages (select all that interest you)</p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {availablePackages.map((pkg) => {
-              const selected = values.packages.includes(pkg);
-              return (
-                <button
-                  key={pkg}
-                  type="button"
-                  onClick={() => togglePackage(pkg)}
-                  className={cn(
-                    'flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm font-medium transition-all',
-                    selected
-                      ? 'border-gold-500 bg-gold-50 text-navy-900'
-                      : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
-                  )}
-                >
-                  <span className={cn(
-                    'flex h-5 w-5 shrink-0 items-center justify-center rounded border',
-                    selected ? 'border-gold-500 bg-gold-500 text-white' : 'border-gray-300'
-                  )}>
-                    {selected && <Check className="h-3.5 w-3.5" />}
-                  </span>
-                  {pkg}
-                </button>
-              );
-            })}
+        {values.activity === 'trekking' && (
+          <div>
+            <p className="mb-3 text-sm font-semibold text-gray-700">Destination Region</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {DESTINATIONS.map((dest) => {
+                const selected = values.destination === dest.value;
+                return (
+                  <button
+                    key={dest.value}
+                    type="button"
+                    onClick={() => updateValue('destination', dest.value)}
+                    className={cn(
+                      'rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold transition-all',
+                      selected
+                        ? 'border-yellow bg-yellow/20 text-text'
+                        : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                    )}
+                  >
+                    {dest.label}
+                  </button>
+                );
+              })}
+            </div>
+            {errors.destination && <p className="font-medium mt-2 text-xs text-red-500">{errors.destination}</p>}
           </div>
-        </div>
-      )}
-    </div>
-  );
+        )}
+
+        {values.activity && (
+          <div>
+            <p className="mb-3 text-sm font-semibold text-gray-700">
+              {values.activity === 'trekking' ? 'Available Treks' : 'Available Tours'}
+            </p>
+            {toursLoading ? (
+              <div className="flex items-center gap-2 text-sm text-gray-500">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Loading packages...
+              </div>
+            ) : packages.length > 0 ? (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {packages.map((pkg) => {
+                  const selected = values.packages.includes(pkg);
+                  return (
+                    <button
+                      key={pkg}
+                      type="button"
+                      onClick={() => togglePackage(pkg)}
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-left text-sm font-medium transition-all',
+                        selected
+                          ? 'border-yellow bg-yellow/20 text-text'
+                          : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                      )}
+                    >
+                      <span className={cn(
+                        'flex h-5 w-5 shrink-0 items-center justify-center rounded border',
+                        selected ? 'border-yellow bg-yellow/20 text-white' : 'border-gray-300'
+                      )}>
+                        {selected && <Check className="h-3.5 w-3.5" />}
+                      </span>
+                      {pkg}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : values.activity === 'trekking' && !values.destination ? (
+              <p className="font-medium text-sm text-gray-400 italic">Select a destination region to see available treks.</p>
+            ) : (
+              <p className="font-medium text-sm text-gray-400 italic">No packages available for this selection yet.</p>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const renderStep3 = () => (
     <div className="space-y-6">
@@ -554,14 +636,14 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                 onClick={() => updateValue('accommodation', option.value as PlanYourTripValues['accommodation'])}
                 className={cn(
                   'flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all',
-                  selected
-                    ? 'border-gold-500 bg-gold-50'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                )}
-              >
-                <span className={cn(
-                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border',
-                  selected ? 'border-gold-500 bg-gold-500 text-white' : 'border-gray-300'
+                    selected
+                      ? 'border-yellow bg-yellow/20'
+                      : 'border-gray-200 bg-white hover:border-gray-300'
+                  )}
+                >
+                  <span className={cn(
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border',
+                    selected ? 'border-yellow bg-yellow/20 text-white' : 'border-gray-300'
                 )}>
                   {selected && <Check className="h-3.5 w-3.5" />}
                 </span>
@@ -570,7 +652,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
             );
           })}
         </div>
-        {errors.accommodation && <p className="mt-2 text-xs text-red-500">{errors.accommodation}</p>}
+        {errors.accommodation && <p className="font-medium mt-2 text-xs text-red-500">{errors.accommodation}</p>}
       </div>
     </div>
   );
@@ -592,8 +674,8 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                 onClick={() => updateValue('budgetType', option.value as PlanYourTripValues['budgetType'])}
                 className={cn(
                   'flex flex-col items-start rounded-xl border-2 p-4 text-left transition-all',
-                  selected
-                    ? 'border-gold-500 bg-gold-50'
+                    selected
+                      ? 'border-yellow bg-yellow/20'
                     : 'border-gray-200 bg-white hover:border-gray-300'
                 )}
               >
@@ -606,43 +688,56 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
       </div>
 
       {values.budgetType === 'budget' && (
-        <div className="space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-5">
+        <div className="space-y-5 rounded-xl border border-gray-200 bg-gray-50 p-5">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-gray-700">Budget range</span>
-            <span className="text-sm font-extrabold text-gold-500">
+            <span className="text-sm font-extrabold text-yellow">
               ${values.minBudget.toLocaleString()} - ${values.maxBudget.toLocaleString()}
             </span>
           </div>
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="minBudget" className="mb-1 block text-xs font-medium text-gray-600">Minimum</label>
+
+          {/* Dual-handle range slider */}
+          <BudgetRangeSlider
+            min={500}
+            max={100000}
+            step={500}
+            minValue={values.minBudget}
+            maxValue={values.maxBudget}
+            onMinChange={(v) => updateValue('minBudget', v)}
+            onMaxChange={(v) => updateValue('maxBudget', v)}
+          />
+
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <label htmlFor="minBudget" className="mb-1 block text-xs font-medium text-gray-600">Min ($)</label>
               <input
                 id="minBudget"
-                type="range"
+                type="number"
                 min={500}
-                max={50000}
+                max={values.maxBudget - 500}
                 step={500}
                 value={values.minBudget}
                 onChange={(e) => updateValue('minBudget', Number(e.target.value))}
-                className="w-full accent-gold-500"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-yellow focus:outline-none focus:ring-1 focus:ring-yellow"
               />
             </div>
-            <div>
-              <label htmlFor="maxBudget" className="mb-1 block text-xs font-medium text-gray-600">Maximum</label>
+            <span className="mt-5 text-gray-400">—</span>
+            <div className="flex-1">
+              <label htmlFor="maxBudget" className="mb-1 block text-xs font-medium text-gray-600">Max ($)</label>
               <input
                 id="maxBudget"
-                type="range"
-                min={1000}
+                type="number"
+                min={values.minBudget + 500}
                 max={100000}
                 step={500}
                 value={values.maxBudget}
                 onChange={(e) => updateValue('maxBudget', Number(e.target.value))}
-                className="w-full accent-gold-500"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-yellow focus:outline-none focus:ring-1 focus:ring-yellow"
               />
             </div>
           </div>
           {(errors.minBudget || errors.maxBudget) && (
-            <p className="text-xs text-red-500">{errors.minBudget || errors.maxBudget}</p>
+            <p className="font-medium text-xs text-red-500">{errors.minBudget || errors.maxBudget}</p>
           )}
         </div>
       )}
@@ -655,45 +750,50 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
         <Input
           id="fullName"
           label="Full name"
+          placeholder="Enter your full name"
           value={values.fullName}
           onChange={(e: ChangeEvent<HTMLInputElement>) => updateValue('fullName', e.target.value)}
           error={errors.fullName}
           required
-          className="border-gray-400"
+          className="h-12 px-5 border-gray-400"
         />
         <Input
           id="country"
           label="Country"
+          placeholder="Enter your country"
           value={values.country}
           onChange={(e: ChangeEvent<HTMLInputElement>) => updateValue('country', e.target.value)}
           error={errors.country}
           required
-          className="border-gray-400"
+          className="h-12 px-5 border-gray-400"
         />
       </div>
       <Input
         id="email"
         label="Email address"
         type="email"
+        placeholder="Enter your email"
         value={values.email}
         onChange={(e: ChangeEvent<HTMLInputElement>) => updateValue('email', e.target.value)}
         error={errors.email}
         required
-        className="border-gray-400"
+        className="h-12 px-5 border-gray-400"
       />
       <Input
         id="phone"
         label="Phone number"
         type="tel"
+        placeholder="Enter your phone number"
         value={values.phone}
         onChange={(e: ChangeEvent<HTMLInputElement>) => updateValue('phone', e.target.value)}
         error={errors.phone}
         required
-        className="border-gray-400"
+        className="h-12 px-5 border-gray-400"
       />
       <Textarea
         id="message"
         label="Additional message (optional)"
+        placeholder="Tell us about your travel plans or special requirements..."
         value={values.message}
         onChange={(e: ChangeEvent<HTMLTextAreaElement>) => updateValue('message', e.target.value)}
         rows={4}
@@ -707,7 +807,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
   return (
     <div className="mx-auto w-full max-w-4xl">
       {/* Step tabs */}
-      <div className="mb-8 overflow-x-auto">
+      <div className="mb-8 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex min-w-max items-center justify-center gap-2">
           {STEPS.map((s, index) => {
             const Icon = s.icon;
@@ -727,9 +827,9 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                   className={cn(
                     'flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold uppercase tracking-wider transition-all',
                     active
-                      ? 'bg-[#FD4620] text-white shadow-md ring-2 ring-[#FD4620]/30'
+                      ? 'bg-yellow text-white shadow-md ring-2 ring-yellow/30'
                       : completed
-                        ? 'bg-navy-800 text-white'
+                        ? 'bg-white text-white'
                         : 'bg-white/80 text-gray-500 border border-gray-300 shadow-sm'
                   )}
                 >
@@ -747,10 +847,10 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
 
       {/* Form card */}
       <form onSubmit={handleSubmit} noValidate>
-        <div className="rounded-2xl border-2 border-gray-300 bg-white p-6 shadow-lg sm:p-8">
+        <div className="rounded-2xl border-2 border-gray-300 bg-white p-4 shadow-lg sm:p-6 lg:p-8">
           <div className="mb-6 border-b border-gray-100 pb-4">
-            <h2 className="text-2xl font-extrabold text-navy-900">{STEPS[step].question}</h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <h2 className="text-2xl font-extrabold text-navy">{STEPS[step].question}</h2>
+            <p className="font-medium mt-1 text-sm text-gray-500">
               Step {step + 1} of {STEPS.length}
             </p>
           </div>
@@ -783,7 +883,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                 type="button"
                 variant="primary"
                 onClick={handleNext}
-                className="bg-[#FD4620] text-white hover:bg-[#ca3719]"
+                className="bg-yellow text-white hover:bg-yellow"
                 rightIcon={<ChevronRight className="h-4 w-4" />}
               >
                 Next
@@ -793,7 +893,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                 type="submit"
                 variant="primary"
                 loading={isSubmitting}
-                className="bg-[#FD4620] text-white hover:bg-[#ca3719]"
+                className="bg-yellow text-white hover:bg-yellow"
                 rightIcon={!isSubmitting ? <Send className="h-4 w-4" /> : undefined}
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/cn'
 
 export const textareaVariants = cva(
-  'flex w-full rounded-lg border-2 border-gray-400 bg-white px-3 py-2 text-gray-950 placeholder:text-gray-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-navy-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-gray-50 aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus-visible:ring-red-500',
+  'flex w-full rounded-lg border-2 border-gray-400 bg-white px-3 py-2 text-gray-950 placeholder:text-gray-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-text disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-gray-50 aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus-visible:ring-red-500',
   {
     variants: {
       size: {
@@ -75,12 +75,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         <div className="mt-1.5 flex items-center justify-between">
           <div>
             {error && (
-              <p id={`${props.id}-error`} className="text-xs text-red-500" role="alert">
+              <p id={`${props.id}-error`} className="font-medium text-xs text-red-500" role="alert">
                 {error}
               </p>
             )}
             {helperText && !error && (
-              <p id={`${props.id}-helper`} className="text-xs text-gray-500">
+              <p id={`${props.id}-helper`} className="font-medium text-xs text-gray-500">
                 {helperText}
               </p>
             )}

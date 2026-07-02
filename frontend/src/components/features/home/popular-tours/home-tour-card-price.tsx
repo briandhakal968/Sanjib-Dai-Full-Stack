@@ -19,7 +19,7 @@ export function HomeTourCardPrice({ tour }: HomeTourCardPriceProps): JSX.Element
     : null
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-navy-900/85 via-navy-900/55 to-transparent px-4 pt-6 pb-3">
+    <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-text/85 via-text/55 to-transparent px-4 pt-6 pb-3">
       <div className="text-xs font-semibold tracking-widest text-white/80 uppercase">
         From
       </div>

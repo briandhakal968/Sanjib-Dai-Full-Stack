@@ -7,20 +7,34 @@
  */
 
 import type { JSX, ReactNode } from 'react';
+import { cn } from '@/lib/cn';
 
 export interface TrekkingStyleHeroProps {
   title: string;
   backgroundImage: string;
   children?: ReactNode;
+  /** Use a smaller title size */
+  compact?: boolean;
+  /** Use a shorter hero height */
+  short?: boolean;
 }
 
 export function TrekkingStyleHero({
   title,
   backgroundImage,
   children,
+  compact = false,
+  short = false,
 }: TrekkingStyleHeroProps): JSX.Element {
   return (
-    <section className="relative flex h-[50vh] min-h-[320px] items-center justify-center overflow-hidden">
+    <section
+      className={cn(
+        'relative flex items-center justify-center overflow-hidden',
+        short
+          ? 'h-[36vh] min-h-[250px] sm:h-[42vh] sm:min-h-[340px]'
+          : 'h-[32vh] min-h-[220px] sm:h-[50vh] sm:min-h-[320px]',
+      )}
+    >
       {/* Background image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -49,7 +63,14 @@ export function TrekkingStyleHero({
 
       {/* Content - perfectly centered (vertically + horizontally) using transform for precision */}
       <div className="absolute left-1/2 top-1/2 z-10 w-full max-w-7xl -translate-x-1/2 -translate-y-[calc(50%-20px)] px-4 text-center sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-md sm:text-4xl lg:text-5xl">
+        <h1
+          className={cn(
+            'font-extrabold leading-tight tracking-tight text-white drop-shadow-md',
+            compact
+              ? 'text-xl sm:text-2xl lg:text-3xl'
+              : 'text-3xl sm:text-4xl lg:text-5xl',
+          )}
+        >
           {title}
         </h1>
         {children}

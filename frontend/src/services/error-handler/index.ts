@@ -199,7 +199,21 @@ export class ErrorHandler {
     if (!IS_DEV) return;
 
     const prefix = context ? `[Error:${context}]` : '[Error]';
-    console.error(prefix, error);
+    // Always log a readable representation of the error. Using a separate
+    // console.error argument can render as `{}` for some object shapes
+    // (e.g. non-plain objects or objects with non-enumerable properties).
+    const readable = (() => {
+      if (error instanceof Error) return `${error.name}: ${error.message}`;
+      if (typeof error === 'object' && error !== null) {
+        try {
+          return JSON.stringify(error);
+        } catch {
+          return Object.prototype.toString.call(error);
+        }
+      }
+      return String(error);
+    })();
+    console.error(`${prefix} ${readable}`);
 
     if (this.isApiError(error)) {
       console.error(`${prefix} Code:`, error.code, 'Message:', error.message);
@@ -213,8 +227,8 @@ export class ErrorHandler {
         data: error.response?.data,
         url: error.config?.url,
       });
-    } else if (error instanceof Error) {
-      console.error(`${prefix} Error:`, error.message, error.stack);
+    } else if (error instanceof Error && error.stack) {
+      console.error(`${prefix} Stack:`, error.stack);
     }
   }
 

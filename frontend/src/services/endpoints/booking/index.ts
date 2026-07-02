@@ -112,6 +112,8 @@ export class BookingService {
     };
     details: {
       tourId?: string;
+      tourTitle?: string;
+      tourSlug?: string;
       date: string;
       passengers: number;
       specialRequests?: string;

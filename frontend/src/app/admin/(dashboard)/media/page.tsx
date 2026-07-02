@@ -63,6 +63,7 @@ export default function MediaLibraryPage(): JSX.Element {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
   const [selected, setSelected] = useState<MediaItem | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -78,12 +79,13 @@ export default function MediaLibraryPage(): JSX.Element {
         folder,
         search,
         page,
-        limit: 24,
+        limit: 40,
       });
-      setItems(response.data ?? []);
-      setTotalPages(response.meta?.totalPages ?? 1);
-      if (response.counts) {
-        setCounts(response.counts);
+      const payload = response.data;
+      setItems(payload?.data ?? []);
+      setTotalPages(payload?.meta?.totalPages ?? 1);
+      if (payload?.counts) {
+        setCounts(payload.counts);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load media.');
@@ -109,18 +111,30 @@ export default function MediaLibraryPage(): JSX.Element {
   };
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    const maxFiles = 20;
+    const toUpload = Array.from(files).slice(0, maxFiles);
+    if (files.length > maxFiles) {
+      setError(`Maximum ${maxFiles} files allowed. Only the first ${maxFiles} will be uploaded.`);
+    }
 
     setUploading(true);
+    setUploadProgress({ current: 0, total: toUpload.length });
+
     try {
-      await mediaService.upload(file, folder);
+      const result = await mediaService.bulkUpload(toUpload, folder);
+      if (result.data?.errors?.length) {
+        setError(`${result.data.errors.length} file(s) failed to upload.`);
+      }
       setPage(1);
       await load();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to upload file.');
+      setError(err instanceof Error ? err.message : 'Failed to upload files.');
     } finally {
       setUploading(false);
+      setUploadProgress(null);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -205,8 +219,8 @@ export default function MediaLibraryPage(): JSX.Element {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-navy-900">Media Library</h1>
-          <p className="text-sm text-gray-500">Manage images, videos, and audio files for the website.</p>
+          <h1 className="text-2xl font-bold text-navy">Media Library</h1>
+          <p className="font-medium text-sm text-gray-900">Manage images, videos, and audio files for the website.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -230,11 +244,14 @@ export default function MediaLibraryPage(): JSX.Element {
           </Button>
           <Button onClick={() => fileInputRef.current?.click()} disabled={uploading}>
             <Upload className="mr-1 h-4 w-4" />
-            {uploading ? 'Uploading...' : 'Upload'}
+            {uploading && uploadProgress
+              ? `Uploading ${uploadProgress.current}/${uploadProgress.total}`
+              : 'Upload'}
           </Button>
           <input
             ref={fileInputRef}
             type="file"
+            multiple
             accept={
               folder === 'images'
                 ? 'image/*'
@@ -259,8 +276,8 @@ export default function MediaLibraryPage(): JSX.Element {
               className={cn(
                 'flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors',
                 folder === value
-                  ? 'bg-navy-50 text-navy-700'
-                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                  ? 'bg-white text-text'
+                  : 'text-gray-900 hover:bg-gray-50 hover:text-gray-900',
               )}
               aria-pressed={folder === value}
             >
@@ -270,8 +287,8 @@ export default function MediaLibraryPage(): JSX.Element {
                 className={cn(
                   'ml-1 rounded-full px-2 py-0.5 text-xs font-bold',
                   folder === value
-                    ? 'bg-navy-100 text-navy-700'
-                    : 'bg-gray-100 text-gray-500',
+                    ? 'bg-white text-text'
+                    : 'bg-gray-100 text-gray-900',
                 )}
               >
                 {getFolderCount(value)}
@@ -292,22 +309,22 @@ export default function MediaLibraryPage(): JSX.Element {
 
       {/* Bulk action bar */}
       {bulkMode && selectedIds.size > 0 && (
-        <div className="flex items-center justify-between rounded-xl border border-gold-200 bg-gold-50 px-4 py-3">
+        <div className="flex items-center justify-between rounded-xl border border-yellow bg-yellow px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-bold text-navy-900">
+            <span className="text-sm font-bold text-navy">
               {selectedIds.size} selected
             </span>
             <button
               type="button"
               onClick={selectAll}
-              className="text-xs font-semibold text-navy-700 hover:text-navy-900"
+              className="text-xs font-semibold text-text hover:text-text"
             >
               Select All
             </button>
             <button
               type="button"
               onClick={clearSelection}
-              className="text-xs font-semibold text-navy-700 hover:text-navy-900"
+              className="text-xs font-semibold text-text hover:text-text"
             >
               Clear
             </button>
@@ -331,20 +348,31 @@ export default function MediaLibraryPage(): JSX.Element {
         />
       )}
 
-      {loading && !uploading ? (
+      {uploading ? (
         <div className="flex h-96 items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-navy-900" />
-            <span className="text-sm font-medium text-gray-500">Loading...</span>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-text" />
+            <span className="text-sm font-medium text-gray-900">
+              {uploadProgress
+                ? `Uploading ${uploadProgress.current} of ${uploadProgress.total}...`
+                : 'Uploading...'}
+            </span>
+          </div>
+        </div>
+      ) : loading ? (
+        <div className="flex h-96 items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-text" />
+            <span className="text-sm font-medium text-gray-900">Loading...</span>
           </div>
         </div>
       ) : (
         <>
           {items.length === 0 ? (
             <div className="flex h-96 flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white">
-              <ImageIcon className="h-12 w-12 text-gray-300" />
-              <p className="mt-3 text-sm font-medium text-gray-500">No media found</p>
-              <p className="text-xs text-gray-400">Upload a file to get started.</p>
+              <ImageIcon className="h-12 w-12 text-text" />
+              <p className="mt-3 text-sm font-medium text-gray-900">No media found</p>
+              <p className="font-medium text-xs text-text">Upload a file to get started.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -356,7 +384,7 @@ export default function MediaLibraryPage(): JSX.Element {
                     className={cn(
                       'group relative flex flex-col overflow-hidden rounded-lg border bg-white text-left transition-shadow',
                       isSelected
-                        ? 'border-gold-500 shadow-md ring-2 ring-gold-200'
+                        ? 'border-yellow shadow-md ring-2 ring-yellow'
                         : 'border-gray-200 hover:shadow-md',
                     )}
                   >
@@ -367,13 +395,13 @@ export default function MediaLibraryPage(): JSX.Element {
                         onClick={() => toggleSelection(item.id)}
                         className="absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-md border-2 bg-white shadow-sm transition-colors"
                         style={{
-                          borderColor: isSelected ? '#FD4620' : '#d1d5db',
+                          borderColor: isSelected ? '#d9991a' : '#d1d5db',
                         }}
                       >
                         {isSelected ? (
-                          <SquareCheck className="h-4 w-4 text-[#FD4620]" />
+                          <SquareCheck className="h-4 w-4 text-[#d9991a]" />
                         ) : (
-                          <Square className="h-4 w-4 text-gray-300" />
+                          <Square className="h-4 w-4 text-text" />
                         )}
                       </button>
                     )}
@@ -402,11 +430,11 @@ export default function MediaLibraryPage(): JSX.Element {
                         ) : (
                           <div className="flex h-full w-full items-center justify-center">
                             {item.mimeType?.startsWith('video/') ? (
-                              <Video className="h-10 w-10 text-gray-400" />
+                              <Video className="h-10 w-10 text-text" />
                             ) : item.mimeType?.startsWith('audio/') ? (
-                              <Music className="h-10 w-10 text-gray-400" />
+                              <Music className="h-10 w-10 text-text" />
                             ) : (
-                              <FileIcon className="h-10 w-10 text-gray-400" />
+                              <FileIcon className="h-10 w-10 text-text" />
                             )}
                           </div>
                         )}
@@ -415,7 +443,7 @@ export default function MediaLibraryPage(): JSX.Element {
                         <p className="truncate text-xs font-semibold text-gray-900" title={item.originalName ?? item.filename}>
                           {item.originalName ?? item.filename}
                         </p>
-                        <p className="text-xs text-gray-500">{formatBytes(item.size)}</p>
+                        <p className="font-medium text-xs text-gray-900">{formatBytes(item.size)}</p>
                       </div>
                     </button>
                   </div>
@@ -433,7 +461,7 @@ export default function MediaLibraryPage(): JSX.Element {
               >
                 Previous
               </Button>
-              <span className="text-sm font-semibold text-gray-700">
+              <span className="text-sm font-semibold text-gray-900">
                 Page {page} of {totalPages}
               </span>
               <Button
@@ -460,7 +488,7 @@ export default function MediaLibraryPage(): JSX.Element {
           >
             {/* Header with highlighted close */}
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="truncate pr-4 text-lg font-bold text-navy-900">
+              <h2 className="truncate pr-4 text-lg font-bold text-navy">
                 {selected?.originalName ?? selected?.filename}
               </h2>
               <button
@@ -505,12 +533,11 @@ export default function MediaLibraryPage(): JSX.Element {
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                 <div className="grid gap-3 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-700">URL</span>
+                    <span className="font-semibold text-gray-900">URL</span>
                     <div className="flex items-center gap-2">
                       <a
                         href={selected?.path}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target="_blank" rel="noopener noreferrer"
                         className="max-w-xs truncate text-blue-600 hover:underline"
                         title={selected?.path}
                       >
@@ -519,7 +546,7 @@ export default function MediaLibraryPage(): JSX.Element {
                       <button
                         type="button"
                         onClick={() => handleCopyLink(selected?.path ?? '')}
-                        className="flex items-center gap-1 rounded-md bg-navy-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-navy-800"
+                        className="flex items-center gap-1 rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white"
                       >
                         {copied ? (
                           <>
@@ -536,20 +563,20 @@ export default function MediaLibraryPage(): JSX.Element {
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-700">Type</span>
-                    <span className="text-gray-600">{selected?.mimeType ?? 'Unknown'}</span>
+                    <span className="font-semibold text-gray-900">Type</span>
+                    <span className="text-gray-900">{selected?.mimeType ?? 'Unknown'}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-700">Size</span>
-                    <span className="text-gray-600">{selected ? formatBytes(selected.size) : '-'}</span>
+                    <span className="font-semibold text-gray-900">Size</span>
+                    <span className="text-gray-900">{selected ? formatBytes(selected.size) : '-'}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-700">Folder</span>
-                    <span className="capitalize text-gray-600">{selected?.folder}</span>
+                    <span className="font-semibold text-gray-900">Folder</span>
+                    <span className="capitalize text-gray-900">{selected?.folder}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-700">Filename</span>
-                    <span className="text-gray-600">{selected?.filename}</span>
+                    <span className="font-semibold text-gray-900">Filename</span>
+                    <span className="text-gray-900">{selected?.filename}</span>
                   </div>
                 </div>
               </div>

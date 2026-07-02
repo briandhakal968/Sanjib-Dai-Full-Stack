@@ -1,18 +1,8 @@
-/**
- * --------------------------------------------------------------------------
- * File Name: faq-accordion.tsx
- * Description: Client-side FAQ accordion for the Yakspirit Adventures FAQ page.
- *              Fetches FAQs from the API with a static fallback.
- * Project: Yakspirit Adventures - Nepal Travel Platform
- * --------------------------------------------------------------------------
- */
-
 'use client';
 
-import { useEffect, useState, useMemo, useCallback } from 'react';
-import { Accordion, AccordionItem } from '@/components/ui/accordion';
-import { Skeleton } from '@/components/ui/skeleton';
-import { faqService } from '@/services/endpoints/faq';
+import { useState, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plus, Minus, HelpCircle, Sparkles, MessageCircle } from 'lucide-react';
 import type { FAQ } from '@/types/faq';
 
 /** Static FAQs displayed as fallback when the API is unavailable */
@@ -32,7 +22,7 @@ const staticFAQs: FAQ[] = [
     id: 'how-to-book',
     question: 'How do I book a trip on this website?',
     answer:
-      'You can browse our trekking, peak climbing, and mountain biking pages, select a package, and follow the booking steps. You can also use the "Plan Your Trip" button to request a custom itinerary tailored to your preferences.',
+      'Browse our trekking, peak climbing, and mountain biking pages, select a package, and follow the booking steps. You can also use the "Plan Your Trip" page to request a custom itinerary tailored to your preferences.',
     category: 'General',
     order: 1,
     isActive: true,
@@ -109,7 +99,7 @@ const staticFAQs: FAQ[] = [
     id: 'cancellation',
     question: 'What is your cancellation policy?',
     answer:
-      'Cancellations made 30 days or more before departure receive a full refund minus processing fees. Cancellations 15–29 days before receive a 50% refund. Cancellations within 14 days are non-refundable. Please refer to our terms for complete details.',
+      'Cancellations made 30 days or more before departure receive a full refund minus processing fees. Cancellations 15-29 days before receive a 50% refund. Cancellations within 14 days are non-refundable. Please refer to our terms for complete details.',
     category: 'Payments',
     order: 8,
     isActive: true,
@@ -128,6 +118,13 @@ const staticFAQs: FAQ[] = [
     updatedAt: '',
   },
 ];
+
+/** Single brand color palette for all FAQ cards. */
+const CARD_PALETTE = {
+  ring: 'from-[#d9991a] to-[#b37a12]',
+  accent: 'bg-[#d9991a]/10',
+  text: 'text-[#d9991a]',
+};
 
 /**
  * Generates a FAQPage JSON-LD schema object from an array of FAQs.
@@ -148,73 +145,127 @@ function generateFAQPageSchema(faqs: FAQ[]): Record<string, unknown> {
 }
 
 /**
- * Client component that renders the FAQ accordion.
- * Fetches FAQs from the API with static fallback.
- * Injects matching FAQPage JSON-LD structured data.
+ * Renders a single FAQ item with a colorful gradient ring and animated
+ * expand/collapse interaction.
  */
-export function FAQAccordion() {
-  const [faqs, setFaqs] = useState<FAQ[]>([]);
-  const [loading, setLoading] = useState(true);
+function FAQItem({
+  faq,
+  index,
+  isOpen,
+  onToggle,
+}: {
+  faq: FAQ;
+  index: number;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const palette = CARD_PALETTE;
 
-  useEffect(() => {
-    let cancelled = false;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.4, delay: index * 0.04 }}
+      className={`group relative overflow-hidden rounded-2xl bg-white p-[2px] shadow-sm transition-shadow duration-300 hover:shadow-xl ${
+        isOpen ? 'shadow-xl' : ''
+      }`}
+    >
+      <div
+        className={`absolute inset-0 rounded-2xl bg-gradient-to-r ${palette.ring} ${
+          isOpen ? 'opacity-100' : 'opacity-0'
+        } transition-opacity duration-500`}
+        aria-hidden="true"
+      />
+      <div
+        className={`absolute inset-0 rounded-2xl bg-gradient-to-r ${palette.ring} opacity-30 group-hover:opacity-60 transition-opacity duration-300`}
+        aria-hidden="true"
+      />
+      <div className="relative rounded-2xl bg-white">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          aria-controls={`faq-panel-${faq.id}`}
+          className={`flex w-full ${isOpen ? 'items-start' : 'items-center'} gap-3 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 text-left transition-colors`}
+        >
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${palette.ring} text-white shadow-md`}
+          >
+            <HelpCircle className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="flex-1 pr-3">
+            <h3 className="text-base font-bold text-navy sm:text-lg">
+              {faq.question}
+            </h3>
+          </div>
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+              isOpen
+                ? `bg-gradient-to-br ${palette.ring} text-white rotate-180`
+                : `${palette.accent} ${palette.text}`
+            }`}
+          >
+            {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          </div>
+        </button>
 
-    async function loadFAQs(): Promise<void> {
-      try {
-        const response = await faqService.getFAQs();
-        if (!cancelled && response.data?.faqs?.length > 0) {
-          setFaqs(response.data.faqs.filter((f) => f.isActive).sort((a, b) => a.order - b.order));
-        } else {
-          setFaqs(staticFAQs);
-        }
-      } catch {
-        if (!cancelled) {
-          setFaqs(staticFAQs);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
+        <AnimatePresence initial={false}>
+          {isOpen && (
+            <motion.div
+              id={`faq-panel-${faq.id}`}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="overflow-hidden"
+            >
+              <div className="border-t border-gray-100 px-4 sm:px-6 pb-4 sm:pb-6 pt-2">
+                <div className="ml-0 sm:ml-14">
+                  {faq.answer.includes('<') ? (
+                    <div
+                      className="prose prose-sm max-w-none text-gray-700"
+                      dangerouslySetInnerHTML={{ __html: faq.answer }}
+                    />
+                  ) : (
+                    <p className="font-medium text-sm leading-relaxed text-gray-700">
+                      {faq.answer}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+}
 
-    loadFAQs();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+/**
+ * Client component that renders the colorful FAQ accordion.
+ * Uses server-fetched FAQs with static fallback.
+ */
+export function FAQAccordion({ initialFAQs }: { initialFAQs: FAQ[] }) {
+  const faqs = initialFAQs.length > 0 ? initialFAQs : staticFAQs;
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const schema = useMemo(() => generateFAQPageSchema(faqs), [faqs]);
 
-  const FAQAnswer = useCallback(({ answer }: { answer: string }) => {
-    if (answer.includes('<')) {
-      return (
-        <div
-          className="prose prose-sm max-w-none text-gray-600"
-          dangerouslySetInnerHTML={{ __html: answer }}
-        />
-      );
-    }
-    return <div className="prose prose-sm max-w-none text-gray-600">{answer}</div>;
+  const handleToggle = useCallback((id: string) => {
+    setOpenId((current) => (current === id ? null : id));
   }, []);
 
-  const accordionItems = useMemo(
-    () =>
-      faqs.map((faq) => ({
-        value: faq.id,
-        trigger: faq.question,
-        children: <FAQAnswer answer={faq.answer} />,
-      })),
-    [faqs, FAQAnswer]
-  );
-
-  if (loading) {
+  if (faqs.length === 0) {
     return (
-      <div className="space-y-4">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-14 w-full rounded-lg" />
-        ))}
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white/60 px-8 py-16 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 text-white shadow-md">
+          <MessageCircle className="h-7 w-7" aria-hidden="true" />
+        </div>
+        <h3 className="mt-4 text-lg font-bold text-navy">No questions yet</h3>
+        <p className="font-medium mt-1 text-sm text-gray-700">
+          Check back soon or reach out to us directly.
+        </p>
       </div>
     );
   }
@@ -225,11 +276,31 @@ export function FAQAccordion() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <Accordion type="single" collapsible variant="default">
-        {accordionItems.map((item) => (
-          <AccordionItem key={item.value} item={item} />
+      <div className="space-y-4">
+        {faqs.map((faq, index) => (
+          <FAQItem
+            key={faq.id}
+            faq={faq}
+            index={index}
+            isOpen={openId === faq.id}
+            onToggle={() => handleToggle(faq.id)}
+          />
         ))}
-      </Accordion>
+      </div>
+
+      {/* Decorative footer note inside the list */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        className="mt-10 flex items-center justify-center gap-2 text-center text-sm text-gray-700"
+      >
+        <Sparkles className="h-4 w-4 text-amber-500" aria-hidden="true" />
+        <span>
+          Didn&apos;t find your answer? Our team responds within 24 hours.
+        </span>
+      </motion.div>
     </>
   );
 }

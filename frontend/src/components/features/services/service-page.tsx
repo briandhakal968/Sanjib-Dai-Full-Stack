@@ -74,7 +74,7 @@ export function ServicePage({
             <h1 className="text-[36px] font-bold tracking-tight text-white lg:text-[42px]">
               {hero.title}
             </h1>
-            <div className="mt-3 h-1 w-[50%] origin-left animate-grow bg-gold-400" />
+            <div className="mt-3 h-1 w-[50%] origin-left animate-grow bg-yellow" />
           </div>
         </div>
       </section>
@@ -84,26 +84,26 @@ export function ServicePage({
           {/* Main content */}
           <main className="space-y-10">
             <div className="prose prose-lg max-w-none text-gray-600">
-              <p className="leading-relaxed">{description}</p>
+              <p className="font-medium leading-relaxed">{description}</p>
             </div>
 
             {/* Features */}
             <div>
-              <h2 className="mb-6 text-2xl font-bold text-navy-900">
+              <h2 className="mb-6 text-2xl font-bold text-navy">
                 What you can expect
               </h2>
               <div className="grid gap-6 sm:grid-cols-2">
                 {features.map((feature) => (
                   <Card key={feature.title} variant="default" className="h-full">
                     <CardContent className="flex h-full gap-4 p-5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-600">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-text">
                         <CheckCircle className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <div>
                         <h3 className="mb-1 font-semibold text-gray-900">
                           {feature.title}
                         </h3>
-                        <p className="text-sm leading-relaxed text-gray-600">
+                        <p className="font-medium text-sm leading-relaxed text-gray-600">
                           {feature.description}
                         </p>
                       </div>
@@ -115,18 +115,18 @@ export function ServicePage({
 
             {/* Bottom CTA */}
             {ctaLabel && ctaHref && (
-              <div className="rounded-xl bg-navy-900 p-8 text-center text-white">
+              <div className="rounded-xl bg-white p-8 text-center text-white">
                 <h2 className="mb-3 text-2xl font-bold">
                   Ready to arrange your charter?
                 </h2>
-                <p className="mx-auto mb-6 max-w-xl text-gray-200">
+                <p className="font-medium mx-auto mb-6 max-w-xl text-gray-200">
                   Our operations team is available around the clock to discuss your
                   requirements and provide a tailored quote.
                 </p>
                 <Button
                   variant="primary"
                   size="lg"
-                  className="bg-gold-500 text-navy-900 hover:bg-gold-400"
+                  className="bg-yellow text-text hover:bg-yellow"
                   asChild
                 >
                   <Link href={ctaHref}>{ctaLabel}</Link>
@@ -137,32 +137,32 @@ export function ServicePage({
 
           {/* Sidebar */}
           <aside className="space-y-6">
-            <Card variant="default" className="border-navy-100">
+            <Card variant="default" className="border-gray-300">
               <CardContent className="p-5">
-                <h3 className="mb-4 text-lg font-semibold text-navy-900">
+                <h3 className="mb-4 text-lg font-semibold text-text">
                   Contact Operations
                 </h3>
                 <ul className="space-y-4">
                   <li>
                     <a
                       href={`tel:${siteConfig.phone}`}
-                      className="flex items-center gap-3 text-sm text-gray-600 transition-colors hover:text-navy-700"
+                      className="flex items-center gap-3 text-sm text-gray-600 transition-colors hover:text-navy"
                     >
-                      <Phone className="h-4 w-4 text-navy-600" aria-hidden="true" />
+                      <Phone className="h-4 w-4 text-text" aria-hidden="true" />
                       {siteConfig.phone}
                     </a>
                   </li>
                   <li>
                     <a
                       href={`mailto:${siteConfig.email}`}
-                      className="flex items-center gap-3 text-sm text-gray-600 transition-colors hover:text-navy-700"
+                      className="flex items-center gap-3 text-sm text-gray-600 transition-colors hover:text-navy"
                     >
-                      <Mail className="h-4 w-4 text-navy-600" aria-hidden="true" />
+                      <Mail className="h-4 w-4 text-text" aria-hidden="true" />
                       {siteConfig.email}
                     </a>
                   </li>
                   <li className="flex items-start gap-3 text-sm text-gray-600">
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-navy-600" aria-hidden="true" />
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-text" aria-hidden="true" />
                     <span>{siteConfig.businessHours}</span>
                   </li>
                 </ul>
@@ -171,7 +171,7 @@ export function ServicePage({
 
             <Card variant="default">
               <CardContent className="p-5">
-                <h3 className="mb-2 text-lg font-semibold text-navy-900">
+                <h3 className="mb-2 text-lg font-semibold text-text">
                   Why Yakspirit Adventures?
                 </h3>
                 <ul className="space-y-2 text-sm text-gray-600">

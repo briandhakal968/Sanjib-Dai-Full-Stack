@@ -142,12 +142,14 @@ export class ApiClient {
   }
 
   /**
-   * Server-side request implementation using native fetch.
-   * Axios can have connection issues in some Node environments, so fetch is used
-   * for server components and server-side data fetching.
+   * Server-side request implementation using node:https with a fresh agent.
+   * The default undici fetch hits ECONNRESET on shared hosting load balancers,
+   * so we use node:https directly with agent:false and retry logic.
+   * Axios can have connection issues in some Node environments, so we
+   * completely bypass it for server-side data fetching.
    */
   private async requestWithFetch<T>(config: ExtendedRequestConfig): Promise<ApiResponse<T>> {
-    const baseURL = axiosInstance.defaults.baseURL ?? 'http://localhost:8000';
+    const baseURL = axiosInstance.defaults.baseURL ;
     const url = new URL(config.url ?? '', baseURL);
 
     if (config.params != null && typeof config.params === 'object') {
@@ -161,31 +163,61 @@ export class ApiClient {
       });
     }
 
-    const controller = new AbortController();
-    const timeoutMs = config.timeout ?? axiosInstance.defaults.timeout ?? 8000;
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const finalUrl = url.toString();
+    const method = (config.method ?? 'GET').toUpperCase();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...(config.headers as Record<string, string> | undefined),
+    };
+    const body = config.data ? JSON.stringify(config.data) : undefined;
+
+    const { request } = await import('node:https');
+    const { request: httpRequest } = await import('node:http');
+    const isHttps = finalUrl.startsWith('https://');
+
+    const attempt = (n: number): Promise<ApiResponse<T>> => {
+      const doRequest = (): Promise<ApiResponse<T>> =>
+        new Promise<ApiResponse<T>>((resolve, reject) => {
+          const lib = isHttps ? request : httpRequest;
+          const req = lib(
+            finalUrl,
+            { method, headers, agent: false },
+            (res: import('node:http').IncomingMessage) => {
+              const chunks: Buffer[] = [];
+              res.on('data', (c: Buffer) => chunks.push(c));
+              res.on('end', () => {
+                if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) {
+                  try {
+                    resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')) as ApiResponse<T>);
+                  } catch (e) {
+                    reject(e);
+                  }
+                } else {
+                  reject(new Error(`HTTP ${res.statusCode}: ${res.statusMessage ?? ''}`));
+                }
+              });
+              res.on('error', reject);
+            },
+          );
+          req.on('error', reject);
+          if (body) req.write(body);
+          req.end();
+        });
+
+      return doRequest().catch(async (err): Promise<ApiResponse<T>> => {
+        if (n < 2) {
+          await new Promise<void>((r) => setTimeout(r, 200 * (n + 1)));
+          return attempt(n + 1);
+        }
+        throw err;
+      });
+    };
 
     try {
-      const response = await fetch(url.toString(), {
-        method: config.method ?? 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          ...(config.headers as Record<string, string> | undefined),
-        },
-        body: config.data ? JSON.stringify(config.data) : undefined,
-        signal: controller.signal,
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      return (await response.json()) as ApiResponse<T>;
+      return await attempt(0);
     } catch (error: unknown) {
       throw errorHandler.handle(error);
-    } finally {
-      clearTimeout(timeoutId);
     }
   }
 }

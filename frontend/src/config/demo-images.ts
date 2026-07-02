@@ -2,14 +2,17 @@
  * --------------------------------------------------------------------------
  * File Name: demo-images.ts
  * Description: Centralized demo image URLs for Yakspirit Adventures.
- *              All website images are now served from the local media library
- *              under /storage/media/images.
+ *              All website images are served from the backend's media library
+ *              under /storage/media/images. Paths are prefixed with the API
+ *              base URL so they resolve correctly regardless of where the
+ *              frontend is hosted.
  * Author: AI Generated
  * Project: Yakspirit Adventures
  * --------------------------------------------------------------------------
  */
 
-const MEDIA_BASE = '/storage/media/images';
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+const MEDIA_BASE = `${API_BASE.replace(/\/$/, '')}/storage/media/images`;
 
 /** Real helicopter / Himalayan destination images from the local media library. */
 export const tourImages = {
@@ -83,11 +86,15 @@ export const blogImages = {
   topAerialViews: `${MEDIA_BASE}/blog-top-aerial-views.jpg`,
 } as const;
 
-/** Team member avatar images. */
+/** Team member avatar images — sourced from the tour gallery & hero library. */
 export const teamImages = {
-  rajan: `${MEDIA_BASE}/hero-about.jpg`,
+  rajan: `${MEDIA_BASE}/tour-tour-ebc-001-0.jpg`,
   sunita: `${MEDIA_BASE}/hero-contact.jpg`,
-  prakash: `${MEDIA_BASE}/hero-flights.jpg`,
+  prakash: `${MEDIA_BASE}/tour-tour-abc-002-0.jpg`,
+  mingma: `${MEDIA_BASE}/tour-tour-man-006-0.jpg`,
+  anjali: `${MEDIA_BASE}/hero-heli-tours.jpg`,
+  dorje: `${MEDIA_BASE}/tour-tour-ltg-003-0.jpg`,
+  pema: `${MEDIA_BASE}/hero-blog.jpg`,
 } as const;
 
 /** Generic placeholder images from the local media library. */

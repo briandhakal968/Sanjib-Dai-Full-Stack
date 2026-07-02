@@ -62,8 +62,6 @@ export const siteConfig: SiteConfig = {
   favicon: '/favicon.ico',
 
   phone: '+977-01-4567890',
-  mobile: '+977-9801234567',
-  whatsapp: '+977-9851234567',
   email: 'info@yakspiritadventures.com',
   address: {
     street: 'Thamel',
@@ -80,7 +78,7 @@ export const siteConfig: SiteConfig = {
     website: 'https://yakspiritadventures.com',
   },
   socialLinks: {
-    facebook: 'https://facebook.com/yakspiritadventures',
+    facebook: 'https://www.facebook.com/profile.php?id=61555656337573',
     instagram: 'https://instagram.com/yakspiritadventures',
     twitter: 'https://twitter.com/yakspiritadventures',
     youtube: 'https://youtube.com/@yakspiritadventures',

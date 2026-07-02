@@ -117,13 +117,13 @@ export function Fleet(): JSX.Element {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <span className="mb-3 inline-block text-xs font-semibold tracking-widest uppercase text-gold-500">
+          <span className="mb-3 inline-block text-xs font-semibold tracking-widest uppercase text-yellow">
             Our Aircraft
           </span>
-          <h2 className="text-3xl font-bold text-navy-900 sm:text-4xl lg:text-5xl">
+          <h2 className="text-3xl font-bold text-navy sm:text-4xl lg:text-5xl">
             Luxury Fleet
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-gray-500">
+          <p className="font-medium mx-auto mt-3 max-w-2xl text-gray-500">
             Modern, well-maintained helicopters equipped with premium amenities for your safety and comfort.
           </p>
         </motion.div>
@@ -137,7 +137,7 @@ export function Fleet(): JSX.Element {
               onClick={() => setActiveTab(tab.value)}
               className={`rounded-lg px-5 py-2 text-sm font-medium transition-colors ${
                 activeTab === tab.value
-                  ? 'bg-navy-700 text-white'
+                  ? 'bg-white text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
@@ -170,29 +170,29 @@ export function Fleet(): JSX.Element {
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-900/50 to-transparent" />
-                  <span className="absolute top-3 left-3 rounded-full bg-gold-500/20 px-3 py-1 text-xs font-medium text-gold-400 backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-t from-text/50 to-transparent" />
+                  <span className="absolute top-3 left-3 rounded-full bg-yellow/20 px-3 py-1 text-xs font-medium text-yellow backdrop-blur-sm">
                     {helicopter.type}
                   </span>
                 </div>
 
                 {/* Content */}
                 <div className="p-5">
-                  <h3 className="text-lg font-bold text-navy-900">
+                  <h3 className="text-lg font-bold text-navy">
                     {helicopter.model}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-gray-500">
+                  <p className="font-medium mt-1.5 text-sm leading-relaxed text-gray-500">
                     {helicopter.description}
                   </p>
 
                   {/* Specs */}
                   <div className="mt-4 flex gap-4 border-t border-gray-100 pt-4">
                     <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                      <Users className="h-4 w-4 text-navy-400" aria-hidden="true" />
+                      <Users className="h-4 w-4 text-text" aria-hidden="true" />
                       <span>{helicopter.capacity} seats</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                      <Gauge className="h-4 w-4 text-navy-400" aria-hidden="true" />
+                      <Gauge className="h-4 w-4 text-text" aria-hidden="true" />
                       <span>{helicopter.speed}</span>
                     </div>
                   </div>
@@ -202,7 +202,7 @@ export function Fleet(): JSX.Element {
                     {helicopter.features.map((feat) => (
                       <span
                         key={feat}
-                        className="inline-flex items-center gap-1 rounded-md bg-navy-50 px-2 py-1 text-xs text-navy-600"
+                        className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-xs text-text"
                       >
                         {featureIcons[feat] || null}
                         {feat}
@@ -226,7 +226,7 @@ export function Fleet(): JSX.Element {
           <Button
             variant="outline"
             size="lg"
-            className="border-navy-700 text-navy-700 hover:bg-navy-50"
+            className="border-gray-300 text-text hover:bg-white"
             rightIcon={<ArrowRight className="h-4 w-4" />}
           >
             View Full Fleet

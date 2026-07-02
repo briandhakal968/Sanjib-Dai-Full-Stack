@@ -74,13 +74,13 @@ export function FAQ(): JSX.Element {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <span className="mb-3 inline-block text-xs font-semibold tracking-widest uppercase text-gold-500">
+          <span className="mb-3 inline-block text-xs font-semibold tracking-widest uppercase text-yellow">
             Got Questions?
           </span>
-          <h2 className="text-3xl font-bold text-navy-900 sm:text-4xl lg:text-5xl">
+          <h2 className="text-3xl font-bold text-navy sm:text-4xl lg:text-5xl">
             Frequently Asked Questions
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-gray-500">
+          <p className="font-medium mx-auto mt-3 max-w-2xl text-gray-500">
             Everything you need to know about our Trekkings and services.
           </p>
         </motion.div>
@@ -114,7 +114,7 @@ export function FAQ(): JSX.Element {
           <Button
             variant="ghost"
             size="lg"
-            className="text-navy-700 hover:text-navy-500"
+            className="text-text hover:text-text"
             rightIcon={<ArrowRight className="h-4 w-4" />}
           >
             More FAQs

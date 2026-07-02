@@ -47,14 +47,14 @@ export default function TestimonialsSection({ section }: TestimonialsSectionProp
                       ))}
                     </div>
                   )}
-                  <p className="text-sm text-gray-600 italic">&ldquo;{t.content}&rdquo;</p>
+                  <p className="font-medium text-sm text-gray-600 italic">&ldquo;{t.content}&rdquo;</p>
                   <div className="mt-4 flex items-center gap-3">
                     {t.avatar && (
-                      <img src={t.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
+                      <img src={t.avatar} alt="" loading="lazy" className="h-10 w-10 rounded-full object-cover" />
                     )}
                     <div>
                       <p className="text-sm font-semibold text-gray-900">{t.name}</p>
-                      {t.role && <p className="text-xs text-gray-500">{t.role}</p>}
+                      {t.role && <p className="font-medium text-xs text-gray-500">{t.role}</p>}
                     </div>
                   </div>
                 </CardContent>
@@ -62,7 +62,7 @@ export default function TestimonialsSection({ section }: TestimonialsSectionProp
             ))}
           </div>
         ) : (
-          <p className="text-center text-gray-400">No testimonials available</p>
+          <p className="font-medium text-center text-gray-400">No testimonials available</p>
         )}
       </div>
     </section>

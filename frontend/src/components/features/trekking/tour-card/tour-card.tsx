@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
 import type { Trek, TrekListResponse } from '@/types/trek'
 import { formatPrice } from '@/lib/formatters'
+import { resolveMediaUrl } from '@/lib/utils'
 import { placeholderImages } from '@/config/demo-images'
 import { Routes } from '@/constants/routes'
 
@@ -73,7 +74,7 @@ export function TourCard({
         aria-label={`View details for ${tour.title}`}
       >
         <Image
-          src={tour.gallery[0]?.url ?? placeholderImages.tour}
+          src={resolveMediaUrl(tour.gallery[0]?.url) || placeholderImages.tour}
           alt={tour.gallery[0]?.alt ?? tour.title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -94,19 +95,19 @@ export function TourCard({
       </Link>
 
       <CardContent className="flex flex-1 flex-col gap-3 pt-4">
-        <h3 className="font-poppins text-lg font-extrabold leading-snug text-gray-900 line-clamp-2">
+        <h3 className="font-poppins text-base font-extrabold leading-snug text-gray-900 line-clamp-2 sm:text-lg">
           {tour.title}
         </h3>
 
         <div className="mt-auto flex items-center gap-3 text-sm font-semibold text-gray-900">
           {tour.region && (
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3 w-3 text-gold-500" aria-hidden="true" />
+              <MapPin className="h-3 w-3 text-yellow" aria-hidden="true" />
               {tour.region}
             </span>
           )}
           <span className="inline-flex items-center gap-1">
-            <Clock className="h-3 w-3 text-gold-500" aria-hidden="true" />
+            <Clock className="h-3 w-3 text-yellow" aria-hidden="true" />
             {tour.duration.value} {tour.duration.unit}
           </span>
         </div>
@@ -207,7 +208,7 @@ export function TourCardList({
       >
         <MapPin className="mb-3 h-12 w-12 text-gray-300" aria-hidden="true" />
         <h3 className="text-base font-semibold text-gray-900">No tours found</h3>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="font-medium mt-1 text-sm text-gray-500">
           Try adjusting your search or filter criteria.
         </p>
       </div>
@@ -221,7 +222,7 @@ export function TourCardList({
           className,
         )}
         role="list"
-        aria-label="Helicopter tours"
+        aria-label="Trekking tours"
       >
       {tours.map((tour) => (
         <div key={tour.id} role="listitem">

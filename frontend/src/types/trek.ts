@@ -1,18 +1,10 @@
 /**
- * Helicopter tour type definitions
- * @module Types/Helicopter
+ * Tour type definitions
+ * @module Types/Tour
  * @description Interfaces for Trekking packages, itineraries, and search parameters
  */
 
 import type { BaseEntity, Duration, MediaItem, Price } from './common';
-
-/** Essential info section entry */
-export interface EssentialInfoSection {
-  /** Section title (e.g. "Documents Required") */
-  title: string;
-  /** List of information items */
-  items: string[];
-}
 
 /** Frequently asked question entry */
 export interface FAQ {
@@ -32,12 +24,14 @@ export interface ItineraryDay {
   description: string;
   /** List of planned activities */
   activities: string[];
+  /** Trail time / walking duration for the day */
+  trailTime?: string;
+  /** Sleeping altitude for the day */
+  sleepingAltitude?: string;
+  /** Meal plan for the day */
+  meal?: string;
   /** Accommodation details (hotel name, type) */
   accommodation?: string;
-  /** Meal plan for the day (breakfast, lunch, dinner) */
-  meals?: string[];
-  /** Altitude reached during the day */
-  altitude?: string;
 }
 
 /** Route information for Trekkings */
@@ -66,6 +60,8 @@ export interface DepartureInfo {
   returnTime?: string;
   /** Designated meeting point location */
   meetingPoint: string;
+  /** Specific upcoming departure dates (ISO yyyy-mm-dd) */
+  fixDepartures?: string[];
 }
 
 /** Full Trekking entity */
@@ -90,10 +86,6 @@ export interface Trek extends BaseEntity {
   video?: string;
   /** Frequently asked questions */
   faqs: FAQ[];
-  /** Essential info sections (documents, health, etc.) */
-  essentialInfo: EssentialInfoSection[];
-  /** Essential info note text */
-  essentialInfoNote?: string;
   /** Route information */
   routeInfo: RouteInfo;
   /** Total tour duration */
@@ -112,6 +104,14 @@ export interface Trek extends BaseEntity {
   groupSize: string;
   /** Geographic region / area of the tour */
   region?: string;
+  /** Tour category: trekking, peak-climbing, mountain-biking, wellness-journey, fast-packing-trips, heli-tours */
+  category: 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours';
+  /** Difficulty grade of the trip */
+  tripGrade: string;
+  /** Country where the tour takes place */
+  country: string;
+  /** Main activities included in the tour (deprecated — no longer shown in UI) */
+  activities?: string;
   /** Whether this tour is featured/popular */
   isPopular: boolean;
   /** Tour availability status */
@@ -142,6 +142,8 @@ export interface TrekSearchParams {
   page?: number;
   /** Filter by popular tours */
   isPopular?: boolean;
+  /** Filter by tour category (e.g. trekking, peak-climbing, mountain-biking, wellness-journey, fast-packing-trips, heli-tours) */
+  category?: 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours';
 }
 
 /** Paginated list response for Trekkings */

@@ -14,12 +14,24 @@ export interface NavLink {
   href: string;
   /** Optional icon identifier */
   icon?: string;
-  /** Child navigation items (dropdown) */
+  /** Child navigation items (simple dropdown) */
   children?: NavLink[];
+  /** Grouped child navigation items (mega menu with section titles) */
+  groups?: NavGroup[];
+  /** Whether this link has a custom mega menu (rendered by nav-menu) */
+  hasMegaMenu?: boolean;
   /** Whether the link should open in a new tab */
   isExternal?: boolean;
   /** Required user role to see this link */
   requiredRole?: string;
+}
+
+/** Grouped section inside a mega menu (e.g., "Other Trips" → 3 category links) */
+export interface NavGroup {
+  /** Optional section heading rendered above the group's links */
+  title?: string;
+  /** Links in this group */
+  links: NavLink[];
 }
 
 /** Navigation section/group */
@@ -43,28 +55,44 @@ export interface NavigationConfig {
 /** Main navigation items for the header with dropdown support */
 const mainNavigation: NavLink[] = [
   {
-    label: 'About Us',
+    label: 'Home',
+    href: Routes.HOME,
+  },
+  {
+    label: 'About',
     href: Routes.ABOUT,
+    hasMegaMenu: true,
+  },
+  {
+    label: 'Peak Climbing',
+    href: Routes.PEAK_CLIMBING,
     children: [
-      { label: 'Our Team', href: Routes.OUR_TEAM },
-      { label: 'Blog', href: Routes.BLOG },
-      { label: 'FAQ', href: Routes.FAQ },
+      { label: 'Island Peak Climbing', href: Routes.PEAK_CLIMBING_DETAIL('island-peak-climbing') },
+      { label: 'Mera Peak Climbing', href: Routes.PEAK_CLIMBING_DETAIL('mera-peak-climbing') },
+      { label: 'Lobuche Peak Climbing', href: Routes.PEAK_CLIMBING_DETAIL('lobuche-peak-climbing') },
     ],
   },
   {
     label: 'Trekking',
     href: Routes.TREKKING,
-  },
-  {
-    label: 'Peak Climbing',
-    href: Routes.PEAK_CLIMBING,
+    hasMegaMenu: true,
   },
   {
     label: 'Mountain Biking',
     href: Routes.MOUNTAIN_BIKING,
+    children: [
+      { label: 'Kathmandu Valley Mountain Biking', href: Routes.MOUNTAIN_BIKING_DETAIL('kathmandu-valley-mountain-biking') },
+      { label: 'Annapurna Circuit Mountain Biking', href: Routes.MOUNTAIN_BIKING_DETAIL('annapurna-circuit-mountain-biking') },
+      { label: 'Mustang Mountain Biking', href: Routes.MOUNTAIN_BIKING_DETAIL('mustang-mountain-biking') },
+    ],
   },
   {
-    label: 'Contact Us',
+    label: 'Other Trips',
+    href: Routes.HELI_TOURS,
+    hasMegaMenu: true,
+  },
+  {
+    label: 'Contact',
     href: Routes.CONTACT,
   },
 ];
@@ -74,16 +102,17 @@ const footerNavigation: NavSection[] = [
   {
     title: 'Company',
     links: [
-      { label: 'About Us', href: Routes.ABOUT },
+      { label: 'About', href: Routes.ABOUT },
       { label: 'Blog', href: Routes.BLOG },
-      { label: 'Contact Us', href: Routes.CONTACT },
+      { label: 'Contact', href: Routes.CONTACT },
       { label: 'Privacy Policy', href: Routes.PRIVACY_POLICY },
-      { label: 'Terms of Service', href: Routes.TERMS_OF_SERVICE },
+      { label: 'Terms and Conditions', href: Routes.TERMS_OF_SERVICE },
     ],
   },
   {
     title: 'Support',
     links: [
+      { label: 'Useful Info', href: Routes.USEFUL_INFO },
       { label: 'Help Center', href: '/help' },
       { label: 'Cancellation Policy', href: '/cancellation-policy' },
       { label: 'Refund Policy', href: '/refund-policy' },

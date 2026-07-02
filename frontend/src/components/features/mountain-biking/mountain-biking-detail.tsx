@@ -1,7 +1,7 @@
 import { type JSX } from 'react';
 import { TourDetail } from '@/components/features/trekking/tour-detail/tour-detail';
 import type { Trek } from '@/types/trek';
-import type { MountainBikingPackage } from '@/app/mountain-biking/page';
+import type { MountainBikingPackage } from '@/data/mountain-biking-data';
 
 export interface MountainBikingDetailProps {
   pkg: MountainBikingPackage;
@@ -20,8 +20,6 @@ export function MountainBikingDetail({ pkg }: MountainBikingDetailProps): JSX.El
     gallery: [{ type: 'image', url: pkg.image, alt: pkg.title }],
     video: undefined,
     faqs: pkg.faqs,
-    essentialInfo: pkg.essentialInfo,
-    essentialInfoNote: undefined,
     routeInfo: pkg.routeInfo,
     duration: { value: pkg.durationDays, unit: 'days' },
     departureInfo: pkg.departureInfo,
@@ -32,7 +30,11 @@ export function MountainBikingDetail({ pkg }: MountainBikingDetailProps): JSX.El
     groupSize: pkg.groupSize,
     region: pkg.region,
     isPopular: false,
+    category: 'mountain-biking',
     status: 'active',
+    tripGrade: 'Moderate',
+    country: 'Nepal',
+    activities: 'Mountain Biking',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

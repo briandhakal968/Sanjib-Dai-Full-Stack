@@ -50,10 +50,10 @@ function StatCard({ label, value, icon: Icon, color, href }: StatCardProps): JSX
         <Icon className="h-7 w-7" aria-hidden="true" />
       </div>
       <div className="flex-1">
-        <p className="text-sm text-gray-500">{label}</p>
-        <p className="text-2xl font-extrabold text-navy-900">{value}</p>
+        <p className="font-medium text-sm text-gray-900">{label}</p>
+        <p className="text-2xl font-extrabold text-navy">{value}</p>
       </div>
-      <ArrowRight className="h-5 w-5 text-gray-300 transition-colors group-hover:text-navy-900" />
+      <ArrowRight className="h-5 w-5 text-text transition-colors group-hover:text-text" />
     </Link>
   );
 }
@@ -74,12 +74,12 @@ function QuickActionCard({
       href={href}
       className="flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
     >
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-500">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-yellow text-yellow">
         <Icon className="h-6 w-6" />
       </div>
       <div className="flex-1">
-        <h3 className="font-bold text-navy-900">{title}</h3>
-        <p className="mt-0.5 text-sm text-gray-500">{description}</p>
+        <h3 className="font-bold text-navy">{title}</h3>
+        <p className="font-medium mt-0.5 text-sm text-gray-900">{description}</p>
       </div>
     </Link>
   );
@@ -139,7 +139,7 @@ export default function AdminDashboardPage(): JSX.Element {
   if (error || !stats) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-navy-900">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-navy">Dashboard</h1>
         <ErrorState message={error ?? 'Unable to load dashboard.'} />
       </div>
     );
@@ -147,7 +147,7 @@ export default function AdminDashboardPage(): JSX.Element {
 
   const statCards = [
     { label: 'Trekking Packages', value: stats.tours, icon: Mountain, color: '#031640', href: '/admin/trekking' },
-    { label: 'Blog Posts', value: stats.blogPosts, icon: FileText, color: '#FD4620', href: '/admin/blog' },
+    { label: 'Blog Posts', value: stats.blogPosts, icon: FileText, color: '#d9991a', href: '/admin/blog' },
     { label: 'CMS Pages', value: stats.pages, icon: Globe, color: '#2563eb', href: '/admin/pages' },
     { label: 'Bookings', value: stats.bookings, icon: Calendar, color: '#059669', href: '/admin/bookings' },
     { label: 'Admins', value: stats.users, icon: Users, color: '#7c3aed', href: '/admin/admins' },
@@ -168,14 +168,14 @@ export default function AdminDashboardPage(): JSX.Element {
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/5" />
         <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/5" />
         <div className="relative">
-          <div className="flex items-center gap-2 text-sm font-medium text-gold-400">
+          <div className="flex items-center gap-2 text-sm font-medium text-yellow">
             <TrendingUp className="h-4 w-4" />
             <span>Overview</span>
           </div>
           <h1 className="mt-1 text-3xl font-extrabold">
             Welcome back{user?.firstName ? `, ${user.firstName}` : ''}
           </h1>
-          <p className="mt-1 max-w-lg text-white/70">
+          <p className="font-medium mt-1 max-w-lg text-white/70">
             Here is what is happening across your Yakspirit Adventures platform today.
           </p>
         </div>
@@ -183,7 +183,7 @@ export default function AdminDashboardPage(): JSX.Element {
 
       {/* Stats Grid */}
       <div>
-        <h2 className="mb-4 text-lg font-bold text-navy-900">Key Metrics</h2>
+        <h2 className="mb-4 text-lg font-bold text-navy">Key Metrics</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {statCards.map((card) => (
             <StatCard key={card.label} {...card} />
@@ -193,7 +193,7 @@ export default function AdminDashboardPage(): JSX.Element {
 
       {/* Quick Actions */}
       <div>
-        <h2 className="mb-4 text-lg font-bold text-navy-900">Quick Actions</h2>
+        <h2 className="mb-4 text-lg font-bold text-navy">Quick Actions</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {quickActions.map((action) => (
             <QuickActionCard key={action.title} {...action} />
@@ -205,12 +205,12 @@ export default function AdminDashboardPage(): JSX.Element {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy-50 text-navy-600">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-text">
               <Mountain className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Trekking</p>
-              <p className="text-xl font-extrabold text-navy-900">{stats.tours}</p>
+              <p className="font-medium text-sm text-gray-900">Trekking</p>
+              <p className="text-xl font-extrabold text-navy">{stats.tours}</p>
             </div>
           </div>
           <div className="mt-4">
@@ -222,12 +222,12 @@ export default function AdminDashboardPage(): JSX.Element {
 
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-50 text-gold-500">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-yellow text-yellow">
               <Pickaxe className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Peak Climbing</p>
-              <p className="text-xl font-extrabold text-navy-900">—</p>
+              <p className="font-medium text-sm text-gray-900">Peak Climbing</p>
+              <p className="text-xl font-extrabold text-navy">—</p>
             </div>
           </div>
           <div className="mt-4">
@@ -243,8 +243,8 @@ export default function AdminDashboardPage(): JSX.Element {
               <Bike className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Mountain Biking</p>
-              <p className="text-xl font-extrabold text-navy-900">—</p>
+              <p className="font-medium text-sm text-gray-900">Mountain Biking</p>
+              <p className="text-xl font-extrabold text-navy">—</p>
             </div>
           </div>
           <div className="mt-4">

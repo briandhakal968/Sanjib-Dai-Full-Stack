@@ -65,8 +65,8 @@ function MetaBox({
   return (
     <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
       <div className="flex items-center gap-2 border-b border-gray-200 px-5 py-3.5">
-        <Icon className="h-4 w-4 text-navy-600" aria-hidden="true" />
-        <h3 className="text-sm font-bold text-navy-900">{title}</h3>
+        <Icon className="h-4 w-4 text-text" aria-hidden="true" />
+        <h3 className="text-sm font-bold text-navy">{title}</h3>
       </div>
       <div className="space-y-4 p-5">{children}</div>
     </div>
@@ -75,7 +75,7 @@ function MetaBox({
 
 function FieldLabel({ children }: { children: React.ReactNode }): JSX.Element {
   return (
-    <label className="block text-xs font-semibold uppercase tracking-wide text-gray-700">
+    <label className="block text-xs font-semibold uppercase tracking-wide text-gray-900">
       {children}
     </label>
   );
@@ -136,6 +136,9 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
   const slugManuallyEdited = useRef(false);
+
+  // Contact-specific fields have been removed. The contact page is now
+  // managed via hardcoded data in the frontend /contact page.
 
   const initialSections = ensureSections(page);
 
@@ -204,6 +207,9 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
   useEffect(() => {
     if (page) {
       const sections = ensureSections(page);
+      // Mark slug as manually edited for existing pages so the auto-slug
+      // generator doesn't overwrite a valid existing slug.
+      slugManuallyEdited.current = true;
       reset({
         title: page.title,
         slug: page.slug,
@@ -259,11 +265,13 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
     };
 
     try {
+      // Save the page record
       if (page) {
         await adminService.updatePage(page.slug, payload);
       } else {
         await adminService.createPage(payload);
       }
+
       router.push('/admin/pages');
     } catch (err: unknown) {
       let message = 'Failed to save page.';
@@ -314,14 +322,14 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
               {...register('title')}
               placeholder="Enter page title..."
               rows={1}
-              className="mt-1.5 w-full resize-none field-sizing-content overflow-hidden rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-2xl font-extrabold leading-tight text-gray-950 placeholder:text-gray-400 focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500"
+              className="mt-1.5 w-full resize-none field-sizing-content overflow-hidden rounded-lg border border-gray-500 bg-white px-3 py-2.5 text-2xl font-extrabold leading-tight text-gray-950 placeholder:text-navy focus:border-gray-300 focus:outline-none focus:ring-1 focus:ring-text"
             />
-            {errors.title && <p className="mt-1 text-xs text-red-500">{errors.title.message}</p>}
+            {errors.title && <p className="font-medium mt-1 text-xs text-red-500">{errors.title.message}</p>}
 
             {/* Permalink */}
-            <div className="mt-3 flex flex-wrap items-start gap-x-2 gap-y-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500">
+            <div className="mt-3 flex flex-wrap items-start gap-x-2 gap-y-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900">
               <Globe className="mt-1.5 h-3.5 w-3.5 shrink-0" />
-              <span className="shrink-0 pt-1.5 font-medium text-gray-600">/</span>
+              <span className="shrink-0 pt-1.5 font-medium text-gray-900">/</span>
               <textarea
                 {...register('slug', {
                   onChange: () => {
@@ -330,10 +338,10 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
                 })}
                 placeholder="page-url-slug"
                 rows={1}
-                className="min-w-0 flex-1 resize-none field-sizing-content overflow-hidden break-all rounded border border-transparent bg-white px-2 py-1 text-sm font-medium text-navy-700 outline-none transition-colors focus:border-navy-400"
+                className="min-w-0 flex-1 resize-none field-sizing-content overflow-hidden break-all rounded border border-transparent bg-white px-2 py-1 text-sm font-medium text-navy outline-none transition-colors focus:border-gray-300"
               />
             </div>
-            {errors.slug && <p className="mt-1 text-xs text-red-500">{errors.slug.message}</p>}
+            {errors.slug && <p className="font-medium mt-1 text-xs text-red-500">{errors.slug.message}</p>}
           </div>
 
           {/* Content editor box */}
@@ -343,10 +351,10 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
               <TiptapEditor
                 content={contentHtml}
                 onChange={(html) => setValue('contentHtml', html, { shouldValidate: true })}
-                error={errors.contentHtml?.message}
-              />
-            </div>
-          </div>
+                 error={errors.contentHtml?.message}
+               />
+             </div>
+           </div>
         </div>
 
         {/* Sidebar */}
@@ -381,7 +389,7 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
           <MetaBox title="Status" icon={FileText}>
             <select
               {...register('status')}
-              className="w-full rounded-lg border-2 border-gray-400 bg-white px-3 py-2.5 text-sm text-gray-950 focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500"
+              className="w-full rounded-lg border-2 border-gray-500 bg-white px-3 py-2.5 text-sm text-gray-950 focus:border-gray-300 focus:outline-none focus:ring-1 focus:ring-text"
             >
               <option value="draft" className="text-gray-950">Draft</option>
               <option value="published" className="text-gray-950">Published</option>
@@ -406,7 +414,7 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
                   error={errors.bannerImageAlt?.message}
                   {...register('bannerImageAlt')}
                 />
-                <p className="text-xs text-gray-500">
+                <p className="font-medium text-xs text-gray-900">
                   Alt text helps search engines and visually impaired users understand the image.
                 </p>
                 <div className="flex items-center gap-2">
@@ -435,11 +443,11 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
               <div>
                 <div
                   onClick={() => setPickerOpen(true)}
-                  className="flex aspect-video cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:border-navy-400 hover:bg-navy-50/30"
+                  className="flex aspect-video cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:border-gray-300 hover:bg-white/30"
                 >
-                  <Library className="h-8 w-8 text-gray-300" />
-                  <p className="mt-2 text-sm font-medium text-gray-600">Select from Media Library</p>
-                  <p className="text-xs text-gray-400">or upload a new image</p>
+                  <Library className="h-8 w-8 text-text" />
+                  <p className="mt-2 text-sm font-medium text-gray-900">Select from Media Library</p>
+                  <p className="font-medium text-xs text-text">or upload a new image</p>
                 </div>
               </div>
             )}
@@ -450,8 +458,8 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
           <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3.5">
               <div className="flex items-center gap-2">
-                <Search className="h-4 w-4 text-navy-600" aria-hidden="true" />
-                <h3 className="text-sm font-bold text-navy-900">SEO</h3>
+                <Search className="h-4 w-4 text-text" aria-hidden="true" />
+                <h3 className="text-sm font-bold text-navy">SEO</h3>
               </div>
             </div>
             <div className="space-y-4 p-5">
@@ -468,7 +476,7 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
                   error={errors.focusKeyword?.message}
                   {...register('focusKeyword')}
                 />
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="font-medium mt-1 text-xs text-gray-900">
                   The main keyword you want this page to rank for in search engines.
                 </p>
               </div>
@@ -490,7 +498,7 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
                   error={errors.seoTitle?.message}
                   {...register('seoTitle')}
                 />
-                <p className="mt-1 text-xs text-gray-500">Optimal length: 50-60 characters.</p>
+                <p className="font-medium mt-1 text-xs text-gray-900">Optimal length: 50-60 characters.</p>
               </div>
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
@@ -511,15 +519,15 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
                   error={errors.seoDescription?.message}
                   {...register('seoDescription')}
                 />
-                <p className="mt-1 text-xs text-gray-500">Optimal length: 120-160 characters.</p>
+                <p className="font-medium mt-1 text-xs text-gray-900">Optimal length: 120-160 characters.</p>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
-                <p className="text-xs text-gray-500">Google Preview</p>
+                <p className="font-medium text-xs text-gray-900">Google Preview</p>
                 <p className="mt-1 text-base font-medium text-blue-700 line-clamp-1">
                   {seoTitle || titleValue || 'Page title'}
                 </p>
-                <p className="mt-0.5 text-xs text-green-700 line-clamp-1">/{slugValue || 'page-url'}</p>
-                <p className="mt-0.5 text-sm text-gray-600 line-clamp-2">
+                <p className="font-medium mt-0.5 text-xs text-green-700 line-clamp-1">/{slugValue || 'page-url'}</p>
+                <p className="font-medium mt-0.5 text-sm text-gray-900 line-clamp-2">
                   {seoDescription || 'No meta description set.'}
                 </p>
               </div>

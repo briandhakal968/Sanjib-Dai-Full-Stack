@@ -54,7 +54,7 @@ export const   ORGANIZATION_SCHEMA = {
     website: 'https://yakspiritadventures.com',
   },
   sameAs: [
-    'https://facebook.com/yakspiritadventures',
+    'https://www.facebook.com/profile.php?id=61555656337573',
     'https://instagram.com/yakspiritadventures',
     'https://twitter.com/yakspiritadventures',
     'https://youtube.com/@yakspiritadventures',
@@ -63,7 +63,7 @@ export const   ORGANIZATION_SCHEMA = {
 
 /** Social media profile URLs */
 export const SOCIAL_LINKS = {
-  FACEBOOK: 'https://facebook.com/yakspiritadventures',
+  FACEBOOK: 'https://www.facebook.com/profile.php?id=61555656337573',
   INSTAGRAM: 'https://instagram.com/yakspiritadventures',
   TWITTER: 'https://twitter.com/yakspiritadventures',
   YOUTUBE: 'https://youtube.com/@yakspiritadventures',

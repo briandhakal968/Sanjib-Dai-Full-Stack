@@ -90,7 +90,7 @@ export function Partners(): JSX.Element {
                     loading="lazy"
                   />
                 ) : (
-                  <span className="text-sm font-semibold tracking-wider text-gray-400 transition-colors hover:text-navy-600">
+                  <span className="text-sm font-semibold tracking-wider text-gray-400 transition-colors hover:text-navy">
                     {partner.name}
                   </span>
                 )}

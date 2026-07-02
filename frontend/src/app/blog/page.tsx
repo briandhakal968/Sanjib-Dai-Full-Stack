@@ -26,7 +26,7 @@ import type { BlogPost, BlogCategory } from '@/types/blog';
 import type { PaginationMeta } from '@/types/common';
 
 /** Force server-side rendering so the listing always reflects the latest posts. */
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 /** Default blog metadata title and description. */
 const BLOG_TITLE = 'Travel Blog Nepal | Yakspirit Adventures';
@@ -125,7 +125,7 @@ async function fetchBlogData(): Promise<{
  * @returns The rendered blog listing page.
  */
 export default async function BlogPage(): Promise<JSX.Element> {
-  const { posts, categories, pagination } = await fetchBlogData();
+  const { posts, pagination } = await fetchBlogData();
   const { banner } = await getPageBanner('blog');
   const heroImage = resolveBannerUrl(banner, pageConfigs.blog.hero.backgroundImage ?? placeholderImages.tour);
 
@@ -136,9 +136,9 @@ export default async function BlogPage(): Promise<JSX.Element> {
         backgroundImage={heroImage}
       />
 
-      <section className="px-4 py-12 sm:px-6 lg:px-8">
+      <section className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <BlogList posts={posts} categories={categories} pagination={pagination} />
+          <BlogList posts={posts} pagination={pagination} />
         </div>
       </section>
     </main>

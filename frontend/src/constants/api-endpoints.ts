@@ -6,13 +6,13 @@
 
 export const Treks = {
   /** Base endpoint for trekking CRUD */
-  BASE: '/api/helis',
+  BASE: '/api/tours',
   /** List all treks (GET) */
-  LIST: '/api/helis',
+  LIST: '/api/tours',
   /** Get single trek detail (GET) */
-  DETAIL: (slug: string): string => `/api/helis/${slug}`,
+  DETAIL: (slug: string): string => `/api/tours/${slug}`,
   /** Book a trek (POST) */
-  BOOK: '/api/helis/book',
+  BOOK: '/api/tours/book',
 } as const;
 
 export const Booking = {
@@ -100,13 +100,28 @@ export const Admin = {
   /** Admin Plan Your Trip inquiries CRUD */
   PLAN_YOUR_TRIP: '/api/admin/plan-your-trip',
   PLAN_YOUR_TRIP_DETAIL: (id: string): string => `/api/admin/plan-your-trip/${id}`,
-  FAQ_CATEGORIES: '/api/admin/faq-categories',
-  FAQ_CATEGORY_DETAIL: (id: string): string => `/api/admin/faq-categories/${id}`,
+  /** Admin Contact submissions CRUD */
+  CONTACT_SUBMISSIONS: '/api/admin/contact-submissions',
+  CONTACT_SUBMISSION_DETAIL: (id: string): string => `/api/admin/contact-submissions/${id}`,
   /** Public FAQ */
   PUBLIC_FAQS: '/api/faqs',
+  /** Admin Regions CRUD */
+  REGIONS: '/api/admin/regions',
+  REGION_DETAIL: (id: string | number): string => `/api/admin/regions/${id}`,
+  /** Category listing page hero settings (trekking, peak-climbing, mountain-biking) */
+  CATEGORY_PAGE_SETTINGS: '/api/admin/category-page-settings',
+  CATEGORY_PAGE_SETTING_DETAIL: (category: string): string => `/api/admin/category-page-settings/${category}`,
+} as const;
+
+export const Public = {
+  REGIONS: '/api/regions',
+  REGION_DETAIL: (slug: string): string => `/api/regions/${slug}`,
+  CATEGORY_PAGE_SETTINGS: '/api/category-page-settings',
 } as const;
 
 export const Endpoints = {
   /** Public endpoint to submit a Plan Your Trip inquiry */
   PLAN_YOUR_TRIP_PUBLIC: '/api/plan-your-trip',
+  /** Public endpoint to submit the contact form */
+  CONTACT: '/api/contact',
 } as const;

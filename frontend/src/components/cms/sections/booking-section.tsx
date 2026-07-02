@@ -20,7 +20,7 @@ export default function BookingSection({ section }: BookingSectionProps): ReactN
           <h2 className="text-2xl font-bold text-gray-900">{section.title}</h2>
         )}
         {section.content && (
-          <p className="mt-2 text-gray-600" dangerouslySetInnerHTML={{ __html: section.content }} />
+          <p className="font-medium mt-2 text-gray-600" dangerouslySetInnerHTML={{ __html: section.content }} />
         )}
         <div className="mt-6">
           <Button variant="primary" size="lg">

@@ -48,8 +48,8 @@ export function PageHero({ hero, size = 'md' }: PageHeroProps) {
       )}
 
       {/* Gradient overlay */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-900/90 to-navy-900/70" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-900/60 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-text/90 to-text/70" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-text/60 to-transparent" />
 
       {/* Content */}
       <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
@@ -57,7 +57,7 @@ export function PageHero({ hero, size = 'md' }: PageHeroProps) {
           {hero.title}
         </h1>
         {hero.subtitle && (
-          <p className="mx-auto mt-4 max-w-2xl text-base text-gray-200 sm:text-lg">
+          <p className="font-medium mx-auto mt-4 max-w-2xl text-base text-gray-200 sm:text-lg">
             {hero.subtitle}
           </p>
         )}
@@ -66,7 +66,7 @@ export function PageHero({ hero, size = 'md' }: PageHeroProps) {
             <Button
               variant="primary"
               size="lg"
-              className="bg-gold-500 text-navy-900 hover:bg-gold-400 font-semibold shadow-lg"
+              className="bg-yellow text-text hover:bg-yellow font-semibold shadow-lg"
               asChild
             >
               <Link href={hero.ctaHref}>{hero.ctaLabel}</Link>

@@ -57,7 +57,7 @@ export function Hero(): JSX.Element {
         style={{ y: backgroundY }}
       >
         <img
-          src="https://upload.wikimedia.org/wikipedia/commons/a/a5/A_Helicopter_Leaves_Everest_Base_Camp.jpg"
+          src={`${process.env.NEXT_PUBLIC_API_BASE_URL}/storage/media/images/original-frontend-image.webp`}
           alt="Helicopter flying above the Himalayas near Everest Base Camp"
           className="h-full w-full object-cover"
           fetchPriority="high"
@@ -76,7 +76,7 @@ export function Hero(): JSX.Element {
           return (
             <motion.div
               key={i}
-              className="absolute h-1 w-1 rounded-full bg-gold-400/40"
+              className="absolute h-1 w-1 rounded-full bg-yellow/40"
               style={{ left, top }}
               animate={{
                 opacity: [0.2, 0.9, 0.2],
@@ -102,17 +102,17 @@ export function Hero(): JSX.Element {
       >
         {/* Trust badge */}
         <motion.div
-          className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-4 py-1.5 backdrop-blur-sm self-start"
+          className="mb-6 inline-flex items-center gap-2 rounded-full border border-yellow/30 bg-yellow/10 px-4 py-1.5 backdrop-blur-sm self-start"
           variants={fadeUp}
           initial="hidden"
           animate="visible"
           custom={0}
         >
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-gold-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow" />
           </span>
-          <span className="text-xs font-medium tracking-widest uppercase text-gold-300">
+          <span className="text-xs font-medium tracking-widest uppercase text-yellow">
             Nepal&apos;s Premium Helicopter Fleet
           </span>
         </motion.div>
@@ -126,7 +126,7 @@ export function Hero(): JSX.Element {
           custom={1}
         >
           Experience{' '}
-          <span className="bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-yellow via-yellow to-yellow bg-clip-text text-transparent">
             Everest
           </span>{' '}
           From the Sky
@@ -155,7 +155,7 @@ export function Hero(): JSX.Element {
             asChild
             variant="primary"
             size="xl"
-            className="min-w-[200px] bg-gold-500 font-semibold text-navy-900 shadow-lg shadow-gold-500/25 hover:bg-gold-400 hover:text-navy-900"
+            className="min-w-[200px] bg-yellow font-semibold text-white"
           >
             <Link href={Routes.TREKKING}>
               Explore Tours
@@ -166,7 +166,7 @@ export function Hero(): JSX.Element {
             asChild
             variant="outline"
             size="xl"
-            className="min-w-[200px] border-white/30 font-semibold text-white hover:bg-white/10"
+            className="min-w-[200px] border-2 border-white bg-transparent font-semibold text-white"
           >
             <Link href={Routes.PLAN_YOUR_TRIP}>Plan Your Trip</Link>
           </Button>
@@ -181,7 +181,7 @@ export function Hero(): JSX.Element {
           animate="visible"
           custom={4}
         >
-          <Phone className="h-4 w-4 text-gold-400" />
+          <Phone className="h-4 w-4 text-yellow" />
           <span>Questions? Call us anytime</span>
         </motion.a>
       </motion.div>
@@ -217,7 +217,7 @@ export function Hero(): JSX.Element {
                 key={stat.label}
                 className="flex min-w-[80px] flex-col items-center gap-1 px-3 py-2 text-center sm:min-w-[90px] sm:px-4 sm:py-3"
               >
-                <Icon className="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+                <Icon className="h-3.5 w-3.5 text-yellow" aria-hidden="true" />
                 <span className="text-base font-bold text-white sm:text-lg">
                   {stat.value.toLocaleString('en-IN')}+
                 </span>

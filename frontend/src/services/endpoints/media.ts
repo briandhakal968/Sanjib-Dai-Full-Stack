@@ -8,7 +8,8 @@
  */
 
 import { apiClient } from '@/services/api/api-client';
-import type { MediaFolder, MediaListResponse, MediaUploadResponse } from '@/types/media';
+import type { ApiResponse } from '@/types/common';
+import type { MediaFolder, MediaListResponse, MediaUploadResponse, MediaBulkUploadResponse } from '@/types/media';
 
 interface ListParams {
   folder?: MediaFolder;
@@ -23,7 +24,7 @@ export const mediaService = {
   /**
    * Fetch a paginated list of media items.
    */
-  list: async (params: ListParams = {}): Promise<MediaListResponse> => {
+  list: async (params: ListParams = {}): Promise<ApiResponse<MediaListResponse>> => {
     const searchParams = new URLSearchParams();
 
     if (params.folder) {
@@ -37,26 +38,35 @@ export const mediaService = {
     searchParams.set('page', String(params.page ?? 1));
     searchParams.set('limit', String(params.limit ?? 24));
 
-    const response = await apiClient.get<MediaListResponse>(`${BASE}?${searchParams.toString()}`);
-    return response.data;
+    return apiClient.get<MediaListResponse>(`${BASE}?${searchParams.toString()}`);
   },
 
   /**
    * Upload a new media file.
    */
-  upload: async (file: File, folder: MediaFolder): Promise<MediaUploadResponse> => {
+  upload: async (file: File, folder: MediaFolder): Promise<ApiResponse<MediaUploadResponse>> => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('folder', folder);
 
-    const response = await apiClient.upload<MediaUploadResponse>(BASE, formData);
-    return response.data;
+    return apiClient.upload<MediaUploadResponse>(BASE, formData);
+  },
+
+  /**
+   * Bulk upload multiple files (max 20).
+   */
+  bulkUpload: async (files: File[], folder: MediaFolder): Promise<ApiResponse<MediaBulkUploadResponse>> => {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('files[]', file));
+    formData.append('folder', folder);
+
+    return apiClient.upload<MediaBulkUploadResponse>(`${BASE}/bulk`, formData);
   },
 
   /**
    * Delete a media item.
    */
-  delete: async (id: string): Promise<void> => {
-    await apiClient.delete<null>(`${BASE}/${id}`);
+  delete: async (id: string): Promise<ApiResponse<null>> => {
+    return apiClient.delete<null>(`${BASE}/${id}`);
   },
 };

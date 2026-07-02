@@ -11,6 +11,7 @@ import { type ReactNode } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { cn } from '@/lib/cn';
+import { resolveMediaUrl } from '@/lib/utils';
 import { Routes } from '@/constants/routes';
 import type { BlogPost } from '@/types/blog';
 import { Card, CardContent } from '@/components/ui/card';
@@ -42,7 +43,7 @@ export function BlogCard({ post, className, variant = 'default' }: BlogCardProps
     <Link
       href={Routes.BLOG_DETAIL(post.slug)}
       className={cn(
-        'group block rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500 focus-visible:ring-offset-2',
+        'group block rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text focus-visible:ring-offset-2',
         className,
       )}
       aria-label={`Read article: ${post.title}`}
@@ -65,7 +66,7 @@ export function BlogCard({ post, className, variant = 'default' }: BlogCardProps
         >
           {post.featuredImage?.url ? (
             <img
-              src={post.featuredImage.url}
+              src={resolveMediaUrl(post.featuredImage.url)}
               alt={post.featuredImage.alt ?? post.title}
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               loading="lazy"
@@ -95,7 +96,7 @@ export function BlogCard({ post, className, variant = 'default' }: BlogCardProps
           {/* Title */}
           <h3
             className={cn(
-              'font-semibold text-gray-900 leading-tight transition-colors group-hover:text-gold-500',
+              'font-semibold text-gray-900 leading-tight transition-colors group-hover:text-yellow',
               isFeatured ? 'text-xl' : isCompact ? 'text-sm' : 'text-base',
             )}
           >
@@ -104,7 +105,7 @@ export function BlogCard({ post, className, variant = 'default' }: BlogCardProps
 
           {/* Excerpt */}
           {!isCompact && (
-            <p className="text-sm text-gray-600 line-clamp-2">
+            <p className="font-medium text-sm text-gray-600 line-clamp-2">
               {post.excerpt}
             </p>
           )}
@@ -142,7 +143,7 @@ export function BlogCard({ post, className, variant = 'default' }: BlogCardProps
 
           {/* Read More */}
           {!isCompact && (
-            <div className="mt-2 flex items-center gap-1 text-sm font-medium text-gold-500 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className="mt-2 flex items-center gap-1 text-sm font-medium text-yellow opacity-0 transition-opacity group-hover:opacity-100">
               Read More
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </div>

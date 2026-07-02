@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Routes } from '@/constants/routes';
-import type { PeakClimbingPackage } from '@/app/peak-climbing/page';
+import type { PeakClimbingPackage } from '@/data/peak-climbing-data';
 
 export interface PeakClimbingCardProps {
   pkg: PeakClimbingPackage;
@@ -40,34 +40,34 @@ export function PeakClimbingCard({ pkg, className }: PeakClimbingCardProps): JSX
         </div>
       </Link>
 
-      <CardContent className="flex flex-1 flex-col p-5">
+      <CardContent className="flex flex-1 flex-col p-4 sm:p-5">
         <Link href={Routes.PEAK_CLIMBING_DETAIL(pkg.slug)}>
-          <h3 className="text-lg font-bold text-navy-900 transition-colors hover:text-[#FD4620]">
+          <h3 className="text-base font-bold text-navy transition-colors hover:text-[#d9991a] sm:text-lg">
             {pkg.title}
           </h3>
         </Link>
 
-        <p className="mt-2 line-clamp-2 text-sm text-gray-600">{pkg.shortDescription}</p>
+        <p className="font-medium mt-2 line-clamp-2 text-sm text-gray-600">{pkg.shortDescription}</p>
 
         <div className="mt-4 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-600">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-navy-500" aria-hidden="true" />
+            <Clock className="h-4 w-4 text-text" aria-hidden="true" />
             <span>{pkg.durationDays} days</span>
           </div>
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-navy-500" aria-hidden="true" />
+            <MapPin className="h-4 w-4 text-text" aria-hidden="true" />
             <span>{pkg.region} Region</span>
           </div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-navy-500" aria-hidden="true" />
+            <TrendingUp className="h-4 w-4 text-text" aria-hidden="true" />
             <span>Max Altitude: {pkg.maxAltitude}</span>
           </div>
         </div>
 
         <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
           <div>
-            <p className="text-xs text-gray-500">Starting from</p>
-            <p className="text-xl font-extrabold text-navy-900">${pkg.priceUsd.toLocaleString()}</p>
+            <p className="font-medium text-xs text-gray-500">Starting from</p>
+            <p className="text-lg font-extrabold text-navy sm:text-xl">${pkg.priceUsd.toLocaleString()}</p>
           </div>
           <Button asChild size="sm">
             <Link href={Routes.PEAK_CLIMBING_DETAIL(pkg.slug)}>View Details</Link>

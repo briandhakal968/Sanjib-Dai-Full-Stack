@@ -44,8 +44,8 @@ export function CTA(): JSX.Element {
           className="h-full w-full object-cover"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-900/85 to-navy-900/70" />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-900/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-text/85 to-text/70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-text/60 to-transparent" />
       </motion.div>
 
       {/* Content */}
@@ -58,15 +58,15 @@ export function CTA(): JSX.Element {
         >
           {/* Decorative element */}
           <div className="mb-6 flex justify-center">
-            <div className="h-1 w-16 rounded-full bg-gold-500" />
+            <div className="h-1 w-16 rounded-full bg-yellow" />
           </div>
 
           <h2 className="text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
             Ready for the Adventure{' '}
-            <span className="text-gold-400">of a Lifetime?</span>
+            <span className="text-yellow">of a Lifetime?</span>
           </h2>
 
-          <p className="mx-auto mt-4 max-w-xl text-lg text-gray-300">
+          <p className="font-medium mx-auto mt-4 max-w-xl text-lg text-gray-300">
             Book your Trekking today and experience Nepal like never before.
           </p>
 
@@ -74,7 +74,7 @@ export function CTA(): JSX.Element {
             <Button
               variant="primary"
               size="xl"
-              className="min-w-[200px] bg-gold-500 text-navy-900 hover:bg-gold-400 font-semibold shadow-lg shadow-gold-500/25"
+              className="min-w-[200px] bg-yellow font-semibold text-white"
               rightIcon={<ArrowRight className="h-5 w-5" />}
             >
               Book Now
@@ -82,14 +82,14 @@ export function CTA(): JSX.Element {
             <Button
               variant="outline"
               size="xl"
-              className="min-w-[200px] border-white/30 text-white hover:bg-white/10"
+              className="min-w-[200px] border-2 border-white bg-transparent font-semibold text-white"
               leftIcon={<Phone className="h-5 w-5" />}
             >
               Contact Us
             </Button>
           </div>
 
-          <p className="mt-6 text-sm text-gray-400">
+          <p className="font-medium mt-6 text-sm text-gray-400">
             No payment required to inquire. Free cancellation up to 72 hours before departure.
           </p>
         </motion.div>

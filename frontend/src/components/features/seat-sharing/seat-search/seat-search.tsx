@@ -116,9 +116,9 @@ function QuickFilterPanel({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500',
+          'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text',
           isOpen || hasActiveFilters
-            ? 'bg-navy-50 text-navy-700'
+            ? 'bg-white text-text'
             : 'bg-white/20 text-white hover:bg-white/30',
         )}
         aria-expanded={isOpen}
@@ -128,11 +128,11 @@ function QuickFilterPanel({
         Filters
         {hasActiveFilters && (
           <>
-            <span className="h-1.5 w-1.5 rounded-full bg-gold-500" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-yellow" aria-hidden="true" />
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); clearFilters() }}
-              className="ml-1 rounded-full p-0.5 hover:bg-navy-100 focus-visible:outline-none"
+              className="ml-1 rounded-full p-0.5 hover:bg-white focus-visible:outline-none"
               aria-label="Clear all filters"
             >
               <X className="h-3 w-3" />
@@ -157,7 +157,7 @@ function QuickFilterPanel({
                       dateRange: { start: e.target.value, end: filters.dateRange?.end ?? '' },
                     })
                   }
-                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                   aria-label="Start date"
                 />
                 <span className="text-xs text-gray-400">to</span>
@@ -170,7 +170,7 @@ function QuickFilterPanel({
                       dateRange: { start: filters.dateRange?.start ?? '', end: e.target.value },
                     })
                   }
-                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                   aria-label="End date"
                 />
               </div>
@@ -188,7 +188,7 @@ function QuickFilterPanel({
                   onChange={(e) =>
                     onChange({ ...filters, minPrice: e.target.value ? Number(e.target.value) : undefined })
                   }
-                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                   aria-label="Minimum price"
                 />
                 <span className="text-xs text-gray-400">-</span>
@@ -200,7 +200,7 @@ function QuickFilterPanel({
                   onChange={(e) =>
                     onChange({ ...filters, maxPrice: e.target.value ? Number(e.target.value) : undefined })
                   }
-                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                  className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                   aria-label="Maximum price"
                 />
               </div>
@@ -214,7 +214,7 @@ function QuickFilterPanel({
                 onChange={(e) =>
                   onChange({ ...filters, departureTime: e.target.value || undefined })
                 }
-                className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                className="h-9 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                 aria-label="Filter by departure time"
               >
                 <option value="">Any time</option>
@@ -285,14 +285,14 @@ export function SeatSearch({
       )}
     >
       {/* Glass background decoration */}
-      <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-navy-400/20 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-white/20 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-cyan-400/20 blur-3xl" aria-hidden="true" />
 
       <div className="relative z-10">
         <h2 className="mb-1 text-2xl font-bold text-white">
           Find Shared Seats
         </h2>
-        <p className="mb-6 text-sm text-white/80">
+        <p className="font-medium mb-6 text-sm text-white/80">
           Search for available group helicopter departures and join existing bookings.
         </p>
 
@@ -311,7 +311,7 @@ export function SeatSearch({
                     <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
                     <input
                       list="destinations"
-                      className="flex h-11 w-full rounded-xl border border-white/20 bg-white/90 pl-10 pr-3 text-sm text-gray-900 placeholder:text-gray-400 backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                      className="flex h-11 w-full rounded-xl border border-white/20 bg-white/90 pl-10 pr-3 text-sm text-gray-900 placeholder:text-gray-400 backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                       placeholder="Where to?"
                       aria-label="Destination"
                       {...register('destination')}
@@ -335,7 +335,7 @@ export function SeatSearch({
                     <Calendar className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
                     <input
                       type="date"
-                      className="flex h-11 w-full rounded-xl border border-white/20 bg-white/90 pl-10 pr-3 text-sm text-gray-900 backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                      className="flex h-11 w-full rounded-xl border border-white/20 bg-white/90 pl-10 pr-3 text-sm text-gray-900 backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                       aria-label="Departure date"
                       {...register('departureDate')}
                     />
@@ -355,7 +355,7 @@ export function SeatSearch({
                       type="number"
                       min={1}
                       max={20}
-                      className="flex h-11 w-full rounded-xl border border-white/20 bg-white/90 pl-10 pr-3 text-sm text-gray-900 backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                      className="flex h-11 w-full rounded-xl border border-white/20 bg-white/90 pl-10 pr-3 text-sm text-gray-900 backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                       aria-label="Number of passengers"
                       {...register('passengers', { valueAsNumber: true })}
                     />

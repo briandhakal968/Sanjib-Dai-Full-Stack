@@ -16,6 +16,7 @@ import { heroImages, placeholderImages } from '@/config/demo-images';
 import { Routes } from '@/constants/routes';
 import { TrekkingStyleHero } from '@/components/layout/hero/trekking-style-hero';
 import { cn } from '@/lib/cn';
+import { getPageBanner, resolveBannerUrl } from '@/lib/cms';
 import { FileText } from 'lucide-react';
 
 /**
@@ -80,20 +81,23 @@ const SECTIONS = [
  * @returns The rendered terms of service page.
  */
 export default async function TermsPage(): Promise<JSX.Element> {
+  const { banner } = await getPageBanner('terms');
+  const heroImage = resolveBannerUrl(banner, heroImages.terms ?? placeholderImages.tour);
+
   return (
     <main className="min-h-screen">
       <TrekkingStyleHero
         title="Terms of Service"
-        backgroundImage={heroImages.terms ?? placeholderImages.tour}
+        backgroundImage={heroImage}
       />
 
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl">
           <div className="mb-10 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-100 text-navy-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-text">
               <FileText className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="text-sm text-gray-500">Last Updated: June 16, 2026</p>
+            <p className="font-medium text-sm text-gray-500">Last Updated: June 16, 2026</p>
           </div>
 
           <div className="space-y-10">
@@ -102,18 +106,18 @@ export default async function TermsPage(): Promise<JSX.Element> {
                 key={section.title}
                 className={cn(
                   'rounded-xl border border-gray-200 bg-white p-6 shadow-sm',
-                  index === 0 && 'border-gold-200 bg-gold-50/30',
+                  index === 0 && 'border-yellow bg-yellow/30',
                 )}
               >
                 <h2 className="mb-3 text-lg font-semibold text-gray-900">{section.title}</h2>
-                <p className="text-sm leading-relaxed text-gray-600">{section.content}</p>
+                <p className="font-medium text-sm leading-relaxed text-gray-600">{section.content}</p>
               </div>
             ))}
           </div>
 
-          <p className="mt-12 text-center text-xs text-gray-500">
+          <p className="font-medium mt-12 text-center text-xs text-gray-500">
             For questions about these Terms of Service, contact us at{' '}
-            <a href={`mailto:${siteConfig.email}`} className="text-gold-500 hover:underline">
+            <a href={`mailto:${siteConfig.email}`} className="text-yellow hover:underline">
               {siteConfig.email}
             </a>
             .

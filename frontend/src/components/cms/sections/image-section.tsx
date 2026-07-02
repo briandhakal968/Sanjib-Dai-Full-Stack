@@ -5,6 +5,7 @@
 
 import { type ReactNode } from 'react';
 import type { PageSection } from '@/types/cms';
+import { resolveMediaUrl } from '@/lib/utils';
 
 export interface ImageSectionProps {
   section: PageSection;
@@ -22,7 +23,7 @@ export default function ImageSection({ section }: ImageSectionProps): ReactNode 
         {image ? (
           <figure>
             <img
-              src={image.url}
+              src={resolveMediaUrl(image.url)}
               alt={image.alt ?? section.title ?? ''}
               className="w-full rounded-xl object-cover"
               loading="lazy"

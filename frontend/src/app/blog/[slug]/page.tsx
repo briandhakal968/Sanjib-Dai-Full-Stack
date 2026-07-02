@@ -17,6 +17,7 @@ import { siteConfig } from '@/config/site';
 import { DEFAULT_SEO } from '@/constants/seo';
 import { Routes } from '@/constants/routes';
 import { BlogDetail } from '@/components/features/blog/blog-detail';
+import { BlogCard } from '@/components/features/blog/blog-card';
 import { TrekkingStyleHero } from '@/components/layout/hero/trekking-style-hero';
 import { placeholderImages } from '@/config/demo-images';
 import { blogService } from '@/services/endpoints/blog';
@@ -137,13 +138,32 @@ export default async function BlogPostPage({
       <TrekkingStyleHero
         title={post.title}
         backgroundImage={post.featuredImage?.url ?? placeholderImages.blog}
+        compact
+        short
       />
 
-      <section className="px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <BlogDetail post={post} relatedPosts={relatedPosts} />
+      <section className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="mx-auto max-w-4xl">
+          <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+            <BlogDetail post={post} />
+          </div>
         </div>
       </section>
+
+      {relatedPosts.length > 0 && (
+        <section className="px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 lg:p-10">
+              <h2 className="mb-4 sm:mb-6 text-xl font-bold text-navy sm:text-2xl">Related Articles</h2>
+              <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {relatedPosts.map((related) => (
+                  <BlogCard key={related.id} post={related} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

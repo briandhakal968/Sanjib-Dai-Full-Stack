@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 import { Eye, EyeOff, X } from 'lucide-react'
 
 export const inputVariants = cva(
-  'flex w-full rounded-lg border-2 border-gray-400 bg-white text-gray-950 placeholder:opacity-100 placeholder:text-gray-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-navy-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-gray-50 aria-[invalid=true]:border-red-500 aria-[invalid=true]:focus-visible:ring-red-500',
+  'flex w-full rounded-lg border border-gray-500 bg-white text-gray-950 placeholder:opacity-100 placeholder:text-gray-600 transition-colors focus-visible:outline-none focus-visible:border-gray-300 hover:border-gray-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-gray-50 aria-[invalid=true]:border-red-500',
   {
     variants: {
       size: {
@@ -40,6 +40,8 @@ export interface InputProps
   onClear?: () => void
   /** @description Size variant */
   size?: 'sm' | 'md' | 'lg'
+  /** @description Additional class names for the label element */
+  labelClassName?: string
 }
 
 /**
@@ -47,7 +49,7 @@ export interface InputProps
  * Follows WAI-ARIA input pattern with proper error state handling.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, size, label, error, helperText, required, leftIcon, rightIcon, clearable, onClear, type: typeProp, value, onChange, ...props }, ref) => {
+  ({ className, size, label, labelClassName, error, helperText, required, leftIcon, rightIcon, clearable, onClear, type: typeProp, value, onChange, ...props }, ref) => {
     const [showPassword, setShowPassword] = useState(false)
     const [hasValue, setHasValue] = useState(!!value)
 
@@ -67,7 +69,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label className="mb-1.5 block text-sm font-semibold text-gray-800">
+          <label className={cn("mb-1.5 block text-sm font-semibold text-gray-800", labelClassName)}>
             {label}
             {required && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
             {required && <span className="sr-only">(required)</span>}
@@ -133,7 +135,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </p>
         )}
         {helperText && !error && (
-          <p id={`${props.id}-helper`} className="mt-1.5 text-xs text-gray-600">
+          <p id={`${props.id}-helper`} className="font-medium mt-1.5 text-xs text-gray-600">
             {helperText}
           </p>
         )}

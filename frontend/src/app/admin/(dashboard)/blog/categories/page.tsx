@@ -97,7 +97,7 @@ export default function AdminBlogCategoriesPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-navy-900">Blog Categories</h1>
+        <h1 className="text-2xl font-bold text-navy">Blog Categories</h1>
         <Button asChild variant="outline" size="sm">
           <Link href="/admin/blog">Back to Posts</Link>
         </Button>
@@ -120,8 +120,8 @@ export default function AdminBlogCategoriesPage(): JSX.Element {
       {loading ? (
         <div className="flex h-64 items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-navy-900" />
-            <span className="text-sm font-medium text-gray-500">Loading...</span>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-text" />
+            <span className="text-sm font-medium text-gray-900">Loading...</span>
           </div>
         </div>
       ) : error ? (
@@ -131,18 +131,18 @@ export default function AdminBlogCategoriesPage(): JSX.Element {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Name</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Slug</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Posts</th>
-                <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Actions</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Name</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Slug</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Posts</th>
+                <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-900">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {categories.map((cat) => (
                 <tr key={cat.id}>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-navy-900">{cat.name}</td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-600">{cat.slug}</td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-600">{cat.postCount}</td>
+                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-navy">{cat.name}</td>
+                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">{cat.slug}</td>
+                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">{cat.postCount}</td>
                   <td className="whitespace-nowrap px-6 py-4 text-right text-sm">
                     <Button
                       size="sm"
@@ -173,7 +173,7 @@ export default function AdminBlogCategoriesPage(): JSX.Element {
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100">
             <AlertTriangle className="h-5 w-5 text-red-600" aria-hidden="true" />
           </div>
-          <p className="flex-1 text-sm text-gray-600">
+          <p className="font-medium flex-1 text-sm text-gray-900">
             Are you sure you want to delete <span className="font-semibold text-gray-900">{targetCategory?.name ?? 'this category'}</span>? This action cannot be undone.
           </p>
         </div>

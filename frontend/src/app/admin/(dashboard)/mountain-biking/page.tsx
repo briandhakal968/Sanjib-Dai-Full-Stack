@@ -12,18 +12,27 @@
 import { useEffect, useState, type JSX } from 'react';
 import Link from 'next/link';
 import { adminService } from '@/services/endpoints/admin';
+import { revalidateFrontend } from '@/services/revalidate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ErrorState } from '@/components/ui/error-state';
 import { Badge } from '@/components/ui/badge';
+import { AdminPagination } from '@/components/ui/admin-pagination';
 import { Bike, Plus } from 'lucide-react';
+import { CategoryHeroBanner } from '@/components/admin/category-hero-banner';
+import { placeholderImages } from '@/config/demo-images';
 import type { Trek } from '@/types/trek';
+
+const PAGE_SIZE = 40;
 
 export default function AdminMountainBikingPage(): JSX.Element {
   const [tours, setTours] = useState<Trek[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,9 +40,17 @@ export default function AdminMountainBikingPage(): JSX.Element {
     async function loadTours(): Promise<void> {
       try {
         setLoading(true);
-        const response = await adminService.getTours({ search });
+        const response = await adminService.getTours({
+          search,
+          category: 'mountain-biking',
+          page,
+          limit: PAGE_SIZE,
+        });
         if (!cancelled) {
-          setTours(response.data?.data ?? []);
+          const payload = response.data;
+          setTours(payload?.data ?? []);
+          setTotalPages(payload?.meta?.totalPages ?? 1);
+          setTotal(payload?.meta?.total ?? 0);
           setError(null);
         }
       } catch (err: unknown) {
@@ -52,14 +69,23 @@ export default function AdminMountainBikingPage(): JSX.Element {
     return () => {
       cancelled = true;
     };
+  }, [search, page]);
+
+  useEffect(() => {
+    setPage(1);
   }, [search]);
 
-  async function handleDelete(id: string): Promise<void> {
+  async function handleDelete(tour: Trek): Promise<void> {
     if (!confirm('Are you sure you want to delete this package?')) return;
 
     try {
-      await adminService.deleteTour(id);
-      setTours((prev) => prev.filter((tour) => tour.id !== id));
+      await adminService.deleteTour(tour.id);
+      setTours((prev) => prev.filter((t) => t.id !== tour.id));
+      setTotal((t) => Math.max(0, t - 1));
+      await revalidateFrontend({
+        paths: ['/', '/mountain-biking', `/mountain-biking/${tour.slug}`],
+        tags: ['tours', `tour:${tour.slug}`],
+      });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to delete package.');
     }
@@ -67,15 +93,21 @@ export default function AdminMountainBikingPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
+      <CategoryHeroBanner
+        category="mountain-biking"
+        title="Mountain Biking"
+        defaultImage={placeholderImages.destination}
+      />
+
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-text">
             <Bike className="h-5 w-5" />
           </div>
-          <h1 className="text-2xl font-bold text-navy-900">Mountain Biking Packages</h1>
+          <h1 className="text-2xl font-bold text-navy">Mountain Biking Packages</h1>
         </div>
         <Button asChild>
-          <Link href="/admin/tours/new">
+            <Link href="/admin/mountain-biking/new">
             <Plus className="mr-1 h-4 w-4" />
             Add Package
           </Link>
@@ -93,53 +125,61 @@ export default function AdminMountainBikingPage(): JSX.Element {
       {loading ? (
         <div className="flex h-96 items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-navy-900" />
-            <span className="text-sm font-medium text-gray-500">Loading...</span>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-text" />
+            <span className="text-sm font-medium text-gray-900">Loading...</span>
           </div>
         </div>
       ) : error ? (
         <ErrorState message={error} />
+      ) : tours.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white py-16">
+          <Bike className="mb-3 h-10 w-10 text-text" />
+          <p className="text-sm font-medium text-gray-900">No mountain biking packages found.</p>
+          <Button asChild className="mt-4">
+          <Link href="/admin/mountain-biking/new">
+              <Plus className="mr-1 h-4 w-4" />
+              Add Package
+            </Link>
+          </Button>
+        </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Title</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Region</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Price</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Popular</th>
-                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
-                <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {tours.map((tour) => (
-                <tr key={tour.id}>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-navy-900">{tour.title}</td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-600">{tour.region ?? '—'}</td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-600">${tour.price.amount}</td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm">
-                    {tour.isPopular ? (
-                      <Badge variant="warning" size="sm">Popular</Badge>
-                    ) : (
-                      <span className="text-gray-400">—</span>
-                    )}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm">
-                    <Badge variant={tour.status === 'active' ? 'success' : 'secondary'}>{tour.status}</Badge>
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right text-sm">
-                    <Button size="sm" variant="ghost" asChild>
-                      <Link href={`/admin/tours/${tour.id}/edit`}>Edit</Link>
-                    </Button>
-                    <Button size="sm" variant="ghost" className="text-red-600 hover:text-red-700" onClick={() => handleDelete(tour.id)}>
-                      Delete
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-3">
+          {tours.map((tour) => (
+            <div key={tour.id} className="rounded-xl border border-gray-200 bg-white shadow-sm">
+              <div className="flex items-center gap-4 px-5 py-4">
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-sm font-semibold text-navy">{tour.title}</h3>
+                  <p className="font-medium mt-0.5 text-xs text-gray-900">
+                    {tour.region ?? '—'} &middot; ${tour.price.amount} &middot; {tour.duration.value} {tour.duration.unit}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  {tour.isPopular && <Badge variant="warning" size="sm">Popular</Badge>}
+                  <Badge variant={tour.status === 'active' ? 'success' : 'secondary'}>{tour.status}</Badge>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button size="sm" variant="ghost" asChild>
+                    <Link href={`/admin/tours/${tour.id}`}>View</Link>
+                  </Button>
+                  <Button size="sm" variant="ghost" asChild>
+                    <Link href={`/admin/tours/${tour.id}/edit`}>Edit</Link>
+                  </Button>
+                  <Button size="sm" variant="ghost" className="text-red-600 hover:text-red-700" onClick={() => handleDelete(tour)}>
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+          <AdminPagination
+            page={page}
+            totalPages={totalPages}
+            itemCount={tours.length}
+            total={total}
+            itemLabel="packages"
+            loading={loading}
+            onPageChange={setPage}
+          />
         </div>
       )}
     </div>

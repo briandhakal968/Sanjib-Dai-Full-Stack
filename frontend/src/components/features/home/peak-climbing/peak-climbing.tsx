@@ -1,13 +1,11 @@
 'use client'
 
-import { useState, useEffect, type JSX } from 'react'
+import { type JSX } from 'react'
 import { motion } from 'framer-motion'
 import { TourCard } from '@/components/features/trekking/tour-card/tour-card'
 import { Routes } from '@/constants/routes'
 import type { Trek } from '@/types/trek'
 import { HomeTourCardPrice } from '@/components/features/home/popular-tours/home-tour-card-price'
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://demo.dilscashmere.com';
 
 const containerVariants = {
   hidden: {},
@@ -33,46 +31,27 @@ export interface PeakClimbingProps {
 }
 
 export function PeakClimbing({ limit = 3, tours: initialTours }: PeakClimbingProps): JSX.Element | null {
-  const [tours, setTours] = useState<Trek[]>(initialTours ?? []);
-  const [loading, setLoading] = useState(!initialTours);
-
-  useEffect(() => {
-    if (initialTours && initialTours.length > 0) return;
-    setLoading(true);
-    fetch(`${API_BASE}/api/tours?category=peak-climbing&limit=${limit}`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.data?.tours) {
-          setTours(data.data.tours.slice(0, limit));
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [limit, initialTours]);
-
-  if (loading) return null;
-
-  const treks: Trek[] = tours.slice(0, limit);
+  const treks: Trek[] = (initialTours ?? []).slice(0, limit);
 
   if (treks.length === 0) {
     return null;
   }
 
   return (
-    <section className="bg-white px-4 py-20 sm:py-24">
+    <section className="bg-white px-4 pt-10 pb-20 sm:py-24">
       <div className="mx-auto max-w-7xl">
         <motion.div
-          className="mb-12 flex items-center justify-center gap-4"
+          className="mb-6 flex flex-col items-center justify-center gap-3 text-center sm:mb-12 sm:flex-row sm:gap-4 sm:text-left"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="h-0.5 flex-1 bg-gradient-to-r from-transparent via-yellow to-yellow" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold text-navy capitalize sm:text-3xl lg:text-4xl">
+          <div className="hidden h-0.5 flex-1 bg-gradient-to-r from-transparent via-yellow to-yellow sm:block" aria-hidden="true" />
+          <h2 className="text-center text-2xl font-extrabold text-navy capitalize sm:text-3xl lg:text-4xl">
             Stands Above The Clouds
           </h2>
-          <div className="h-0.5 flex-1 bg-gradient-to-l from-transparent via-yellow to-yellow" aria-hidden="true" />
+          <div className="hidden h-0.5 flex-1 bg-gradient-to-l from-transparent via-yellow to-yellow sm:block" aria-hidden="true" />
         </motion.div>
 
         <motion.div

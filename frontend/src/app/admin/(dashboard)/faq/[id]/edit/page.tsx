@@ -52,11 +52,11 @@ export default function AdminEditFAQPage(): JSX.Element {
   if (loading) {
     return (
       <div className="max-w-4xl space-y-6">
-        <h1 className="text-2xl font-bold text-navy-900">Edit FAQ</h1>
+        <h1 className="text-2xl font-bold text-navy">Edit FAQ</h1>
         <div className="flex h-96 items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-navy-900" />
-            <span className="text-sm font-medium text-gray-500">Loading...</span>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-text" />
+            <span className="text-sm font-medium text-gray-900">Loading...</span>
           </div>
         </div>
       </div>
@@ -69,7 +69,7 @@ export default function AdminEditFAQPage(): JSX.Element {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="text-2xl font-bold text-navy-900">Edit FAQ</h1>
+      <h1 className="text-2xl font-bold text-navy">Edit FAQ</h1>
       <FAQForm faq={faq} />
     </div>
   );

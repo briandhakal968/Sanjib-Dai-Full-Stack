@@ -54,7 +54,7 @@ export default function PartnersSection({ section }: PartnersSectionProps): Reac
             ))}
           </div>
         ) : (
-          <p className="text-center text-gray-400">No partners configured</p>
+          <p className="font-medium text-center text-gray-400">No partners configured</p>
         )}
       </div>
     </section>

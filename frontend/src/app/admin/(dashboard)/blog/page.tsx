@@ -17,10 +17,11 @@ import { Input } from '@/components/ui/input';
 import { ErrorState } from '@/components/ui/error-state';
 import { Badge } from '@/components/ui/badge';
 import { Modal } from '@/components/ui/modal';
+import { AdminPagination } from '@/components/ui/admin-pagination';
 import { AlertTriangle } from 'lucide-react';
 import type { BlogPost } from '@/types/blog';
 
-const PER_PAGE = 20;
+const PER_PAGE = 40;
 
 interface ConfirmDialog {
   title: string;
@@ -212,8 +213,8 @@ export default function AdminBlogPage(): JSX.Element {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-navy-900">Blog Posts</h1>
-          <p className="mt-1 text-sm text-gray-600">
+          <h1 className="text-2xl font-bold text-navy">Blog Posts</h1>
+          <p className="font-medium mt-1 text-sm text-gray-900">
             {loading ? 'Loading…' : `${totalPosts} total blog post${totalPosts === 1 ? '' : 's'}`}
           </p>
         </div>
@@ -249,7 +250,7 @@ export default function AdminBlogPage(): JSX.Element {
         <div className="w-56">
           <label
             htmlFor="category-filter"
-            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700"
+            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-900"
           >
             Category
           </label>
@@ -257,7 +258,7 @@ export default function AdminBlogPage(): JSX.Element {
             id="category-filter"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-full rounded-lg border-2 border-gray-400 bg-white px-3 py-2 text-sm text-gray-950 focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500"
+            className="w-full rounded-lg border-2 border-gray-500 bg-white px-3 py-2 text-sm text-gray-950 focus:border-gray-300 focus:outline-none focus:ring-1 focus:ring-text"
           >
             <option value="" className="text-gray-950">All categories</option>
             {categories.map((cat) => (
@@ -285,17 +286,17 @@ export default function AdminBlogPage(): JSX.Element {
       {loading ? (
         <div className="flex h-96 items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-navy-900" />
-            <span className="text-sm font-medium text-gray-500">Loading...</span>
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-text" />
+            <span className="text-sm font-medium text-gray-900">Loading...</span>
           </div>
         </div>
       ) : error ? (
         <ErrorState message={error} />
       ) : posts.length === 0 ? (
         <div className="rounded-xl border border-gray-200 bg-white p-10 text-center shadow-sm">
-          <p className="text-sm font-medium text-gray-500">No blog posts found.</p>
+          <p className="text-sm font-medium text-gray-900">No blog posts found.</p>
           {(search || categoryFilter) && (
-            <p className="mt-1 text-xs text-gray-400">Try clearing your filters.</p>
+            <p className="font-medium mt-1 text-xs text-text">Try clearing your filters.</p>
           )}
         </div>
       ) : (
@@ -313,14 +314,14 @@ export default function AdminBlogPage(): JSX.Element {
                         if (el) el.indeterminate = someOnPageSelected;
                       }}
                       onChange={toggleSelectAll}
-                      className="h-4 w-4 cursor-pointer rounded border-gray-300 text-navy-600 focus:ring-navy-500"
+                      className="h-4 w-4 cursor-pointer rounded border-gray-300 text-text focus:ring-text"
                     />
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Image</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Title</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Category</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Actions</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Image</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Title</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Category</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Status</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-900">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -331,7 +332,7 @@ export default function AdminBlogPage(): JSX.Element {
                   return (
                     <tr
                       key={post.id}
-                      className={isSelected ? 'bg-navy-50/50' : undefined}
+                      className={isSelected ? 'bg-white/50' : undefined}
                     >
                       <td className="w-10 px-4 py-3">
                         <input
@@ -339,7 +340,7 @@ export default function AdminBlogPage(): JSX.Element {
                           aria-label={`Select ${post.title}`}
                           checked={isSelected}
                           onChange={() => toggleSelection(post.slug)}
-                          className="h-4 w-4 cursor-pointer rounded border-gray-300 text-navy-600 focus:ring-navy-500"
+                          className="h-4 w-4 cursor-pointer rounded border-gray-300 text-text focus:ring-text"
                         />
                       </td>
                       <td className="px-6 py-3">
@@ -353,12 +354,12 @@ export default function AdminBlogPage(): JSX.Element {
                             />
                           </div>
                         ) : (
-                          <div className="flex h-12 w-20 items-center justify-center rounded-md border border-dashed border-gray-300 bg-gray-50 text-xs text-gray-400">
+                          <div className="flex h-12 w-20 items-center justify-center rounded-md border border-dashed border-gray-300 bg-gray-50 text-xs text-text">
                             No image
                           </div>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-sm font-medium text-navy-900">
+                      <td className="px-6 py-4 text-sm font-medium text-navy">
                         <Link
                           href={`/admin/blog/${post.slug}/edit`}
                           className="hover:underline"
@@ -366,7 +367,7 @@ export default function AdminBlogPage(): JSX.Element {
                           {post.title}
                         </Link>
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-600">
+                      <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">
                         {post.category?.name ?? '—'}
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 text-sm">
@@ -395,31 +396,15 @@ export default function AdminBlogPage(): JSX.Element {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-              <p className="text-sm text-gray-600">
-                Page {page} of {totalPages}
-              </p>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page <= 1}
-                >
-                  Previous
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page >= totalPages}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
+          <AdminPagination
+              page={page}
+              totalPages={totalPages}
+              itemCount={posts.length}
+              total={totalPosts}
+              itemLabel="posts"
+              loading={loading}
+              onPageChange={setPage}
+            />
           )}
         </>
       )}
@@ -438,7 +423,7 @@ export default function AdminBlogPage(): JSX.Element {
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100">
             <AlertTriangle className="h-5 w-5 text-red-600" aria-hidden="true" />
           </div>
-          <div className="flex-1 text-sm text-gray-600">
+          <div className="flex-1 text-sm text-gray-900">
             {confirmDialog?.description}
           </div>
         </div>
@@ -473,7 +458,7 @@ export default function AdminBlogPage(): JSX.Element {
         size="sm"
         showClose={false}
       >
-        <p className="text-sm text-gray-600">{alertMessage}</p>
+        <p className="font-medium text-sm text-gray-900">{alertMessage}</p>
         <div className="mt-6 flex justify-end">
           <Button type="button" variant="primary" size="sm" onClick={() => setAlertMessage(null)}>
             OK

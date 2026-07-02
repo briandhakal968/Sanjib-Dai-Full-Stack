@@ -10,6 +10,7 @@
 import { useState, useCallback, type ReactNode } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
+import { resolveMediaUrl } from '@/lib/utils';
 import { Routes } from '@/constants/routes';
 import type { BlogPost, BlogCategory } from '@/types/blog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -64,36 +65,6 @@ export function BlogSidebar({
 
   return (
     <div className={cn('space-y-6', className)}>
-      {/* Categories */}
-      {categories.length > 0 && (
-        <Card variant="default" padding="md">
-          <CardHeader>
-            <CardTitle>Categories</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-1" role="list">
-              {categories.map((cat) => (
-                <li key={cat.id}>
-                  <button
-                    type="button"
-                    onClick={() => onCategoryChange?.(cat.slug)}
-                    className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <ChevronRight className="h-3 w-3 text-gray-400" aria-hidden="true" />
-                      {cat.name}
-                    </span>
-                    <Badge variant="default" size="sm">
-                      {cat.postCount}
-                    </Badge>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Recent posts */}
       {recentPosts.length > 0 && (
         <Card variant="default" padding="md">
@@ -106,21 +77,21 @@ export function BlogSidebar({
                 <li key={post.id}>
                   <Link
                     href={Routes.BLOG_DETAIL(post.slug)}
-                    className="group flex items-start gap-3 rounded-md p-1.5 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-500"
+                    className="group flex items-start gap-3 rounded-md p-1.5 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
                   >
                     {post.featuredImage?.url && (
                       <img
-                        src={post.featuredImage.url}
+                        src={resolveMediaUrl(post.featuredImage.url)}
                         alt=""
                         className="mt-0.5 h-12 w-12 shrink-0 rounded-md object-cover"
                         aria-hidden="true"
                       />
                     )}
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-medium text-gray-900 transition-colors group-hover:text-gold-500 line-clamp-2">
+                      <h4 className="text-sm font-medium text-gray-900 transition-colors group-hover:text-yellow line-clamp-2">
                         {post.title}
                       </h4>
-                      <p className="mt-0.5 text-xs text-gray-500">
+                      <p className="font-medium mt-0.5 text-xs text-gray-500">
                         {new Date(post.publishedAt).toLocaleDateString('en-US', {
                           month: 'short',
                           day: 'numeric',
@@ -166,7 +137,7 @@ export function BlogSidebar({
             </div>
           ) : (
             <form onSubmit={handleNewsletterSubmit} className="space-y-3">
-              <p className="text-sm text-gray-600">
+              <p className="font-medium text-sm text-gray-600">
                 Get the latest travel tips and updates.
               </p>
               <Input

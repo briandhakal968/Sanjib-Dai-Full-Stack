@@ -18,22 +18,7 @@ export interface FAQ {
 export interface FAQInput {
   question: string;
   answer: string;
-  category: string;
-  order: number;
-  isActive: boolean;
-}
-
-export interface FAQCategory {
-  id: string;
-  name: string;
-  slug: string;
-  order: number;
-  isActive: boolean;
-}
-
-export interface FAQCategoryInput {
-  name: string;
-  slug: string;
+  category?: string;
   order: number;
   isActive: boolean;
 }

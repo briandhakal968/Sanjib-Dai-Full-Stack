@@ -1,13 +1,11 @@
 'use client'
 
-import { useState, useEffect, type JSX } from 'react'
+import { type JSX } from 'react'
 import { motion } from 'framer-motion'
 import { TourCard } from '@/components/features/trekking/tour-card/tour-card'
 import { Routes } from '@/constants/routes'
 import type { Trek } from '@/types/trek'
 import { HomeTourCardPrice } from './home-tour-card-price'
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://demo.dilscashmere.com';
 
 const containerVariants = {
   hidden: {},
@@ -33,40 +31,24 @@ export interface PopularToursProps {
 }
 
 export function PopularTours({ tours: initialTours, loading = false }: PopularToursProps): JSX.Element {
-  const [tours, setTours] = useState<Trek[]>(initialTours ?? []);
-  const [isLoading, setIsLoading] = useState(loading || !initialTours);
-
-  useEffect(() => {
-    if (initialTours && initialTours.length > 0) return;
-    setIsLoading(true);
-    fetch(`${API_BASE}/api/tours?limit=9`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.data?.tours) {
-          setTours(data.data.tours.slice(0, 9));
-        }
-      })
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, [initialTours]);
-
-  const displayTours = tours.slice(0, 9)
+  const displayTours = (initialTours ?? []).slice(0, 9);
+  const isLoading = loading && displayTours.length === 0;
 
   return (
     <section id="tours" className="bg-gray-50 px-4 pt-0 pb-20 sm:pb-24">
       <div className="mx-auto max-w-7xl">
         <motion.div
-          className="mb-12 flex items-center justify-center gap-4"
+          className="mb-6 flex flex-col items-center justify-center gap-3 text-center sm:mb-12 sm:flex-row sm:gap-4 sm:text-left"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="h-0.5 flex-1 bg-gradient-to-r from-transparent via-yellow to-yellow" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold text-navy capitalize sm:text-3xl lg:text-4xl">
+          <div className="hidden h-0.5 flex-1 bg-gradient-to-r from-transparent via-yellow to-yellow sm:block" aria-hidden="true" />
+          <h2 className="text-center text-2xl font-extrabold text-navy capitalize sm:text-3xl lg:text-4xl">
             Walk The Legendary Trails Of Nepal
           </h2>
-          <div className="h-0.5 flex-1 bg-gradient-to-l from-transparent via-yellow to-yellow" aria-hidden="true" />
+          <div className="hidden h-0.5 flex-1 bg-gradient-to-l from-transparent via-yellow to-yellow sm:block" aria-hidden="true" />
         </motion.div>
 
         {isLoading ? (

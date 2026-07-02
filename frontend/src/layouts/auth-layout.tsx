@@ -53,7 +53,7 @@ export function AuthLayout({
           >
             {siteConfig.name}
           </Link>
-          <p className="mt-1 text-sm text-gray-500">{siteConfig.tagline}</p>
+          <p className="font-medium mt-1 text-sm text-gray-500">{siteConfig.tagline}</p>
         </div>
 
         {/* Auth Card */}
@@ -62,7 +62,7 @@ export function AuthLayout({
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
               {subtitle && (
-                <p className="mt-1 text-sm text-gray-500">{subtitle}</p>
+                <p className="font-medium mt-1 text-sm text-gray-500">{subtitle}</p>
               )}
             </div>
 
@@ -71,7 +71,7 @@ export function AuthLayout({
         </Card>
 
         {/* Footer text */}
-        <p className="mt-6 text-center text-xs text-gray-400">
+        <p className="font-medium mt-6 text-center text-xs text-gray-400">
           &copy; {new Date().getFullYear()} {siteConfig.name}. All rights
           reserved.
         </p>

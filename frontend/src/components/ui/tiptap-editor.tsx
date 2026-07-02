@@ -64,7 +64,7 @@ function ToolbarButton({
       className={cn(
         'flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors',
         active
-          ? 'bg-navy-100 text-navy-700'
+          ? 'bg-white text-text'
           : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
       )}
     >
@@ -103,7 +103,7 @@ export function TiptapEditor({
     editorProps: {
       attributes: {
         class:
-          'prose prose-sm max-w-none min-h-[300px] outline-none px-4 py-3',
+          'prose prose-sm max-w-none min-h-[300px] outline-none px-4 py-3 focus:outline-none',
       },
     },
     onUpdate: ({ editor }) => {
@@ -119,7 +119,7 @@ export function TiptapEditor({
 
   if (!editor) {
     return (
-      <div className={cn('rounded-lg border border-gray-300 bg-white', className)}>
+      <div className={cn('rounded-lg border border-gray-500 bg-white', className)}>
         <div className="h-10 border-b border-gray-200 bg-gray-50" />
         <div className="min-h-[300px] animate-pulse bg-gray-50" />
       </div>
@@ -141,8 +141,14 @@ export function TiptapEditor({
   };
 
   return (
-    <div className={cn('space-y-1', className)}>
-      <div className="flex flex-wrap items-center gap-1 rounded-t-lg border border-b-0 border-gray-300 bg-gray-50 px-2 py-1.5">
+    <div
+      className={cn(
+        'group rounded-lg border border-gray-500 bg-white transition-colors focus-within:border-gray-300 hover:border-gray-600',
+        error && 'border-red-500',
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-1 rounded-t-lg border-b border-gray-200 bg-gray-50 px-2 py-1.5">
         <ToolbarButton
           active={editor.isActive('heading', { level: 1 })}
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
@@ -276,11 +282,11 @@ export function TiptapEditor({
         </ToolbarButton>
       </div>
 
-      <div className="rounded-b-lg border border-gray-300 bg-white">
+      <div className="bg-white">
         <EditorContent editor={editor} />
       </div>
 
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="font-medium px-1 pt-1 text-xs text-red-500">{error}</p>}
     </div>
   );
 }
