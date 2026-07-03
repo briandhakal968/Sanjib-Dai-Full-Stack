@@ -254,11 +254,9 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
                 loading="lazy"
               />
 
-              <div className="absolute inset-0 bg-navy/60" />
-
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy via-navy/80 to-transparent p-4 pt-12 sm:p-5 sm:pt-16 md:p-6 md:pt-20">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12 sm:p-5 sm:pt-16 md:p-6 md:pt-20">
                 <div className="mb-3">
-                  <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-yellow">
+                  <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/80">
                     <Globe className="h-3 w-3" />
                     Languages
                   </h4>
@@ -266,7 +264,7 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
                     {['Nepali', 'English', data.name === 'Sanjib' ? 'Hindi' : 'Hindi'].map((lang) => (
                       <span
                         key={lang}
-                        className="rounded-full border border-yellow/40 px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                        className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm"
                       >
                         {lang}
                       </span>
@@ -276,7 +274,7 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
 
                 {data.facebook || data.instagram ? (
                   <div>
-                    <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-yellow">
+                    <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-white/80">
                       Social
                     </h4>
                     <div className="flex gap-2">
@@ -285,7 +283,7 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
                           href={data.facebook}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow text-navy transition-all hover:scale-110 hover:bg-yellow/90"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-all hover:scale-110 hover:bg-blue-600"
                           aria-label={`${data.name} Facebook`}
                         >
                           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
@@ -298,7 +296,7 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
                           href={data.instagram}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow text-navy transition-all hover:scale-110 hover:bg-yellow/90"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition-all hover:scale-110"
                           aria-label={`${data.name} Instagram`}
                         >
                           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
