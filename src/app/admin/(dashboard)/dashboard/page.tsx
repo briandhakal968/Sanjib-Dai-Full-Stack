@@ -155,7 +155,7 @@ export default function AdminDashboardPage(): JSX.Element {
   ];
 
   const quickActions = [
-    { title: 'Add Trekking Package', description: 'Create a new trekking itinerary.', href: '/admin/trekking/new', icon: Plus },
+    { title: 'Add Trekking Package', description: 'Create a new trekking itinerary.', href: '/admin/tours/new', icon: Plus },
     { title: 'Add Blog Post', description: 'Publish a new article.', href: '/admin/blog/new', icon: Plus },
     { title: 'View Bookings', description: 'Check recent reservations.', href: '/admin/bookings', icon: Calendar },
     { title: 'Manage Team', description: 'Update team member profiles.', href: '/admin/team', icon: Users },

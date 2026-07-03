@@ -114,14 +114,10 @@ export const peopleData: PersonData[] = [
     lifeSubtitle: 'Sanjib does not just design transformative experiences \u2014 he lives them.',
     lifeDescription: 'His journey has taken him across the greater Himalaya, seeking out moments that challenge comfort, expand perspective, and create lasting meaning.',
     fullBio: `Over *19 years of experience* leading trekking, mountain biking, and adventure expeditions across the Himalayas (2007\u2013Present).
-\u2022 Successfully guided *hundreds of private groups and groups from international travel agencies* on high-altitude trekking and mountain biking adventures throughout Nepal, Tibet, and the Himalayas.
-\u2022 Completed the legendary *Lhasa\u2013Kathmandu Mountain Bike Expedition* *10 times*, guiding and managing multiple international groups across the Tibetan Plateau.
-\u2022 Led numerous expeditions to *6,000-meter Himalayan peaks*, successfully guiding climbers on multiple summit attempts.
-\u2022 Finished the *Everest Marathon (2025)*, the world's highest-altitude marathon, demonstrating exceptional endurance and commitment to mountain sports.
-\u2022 Completed the iconic *Manali\u2013Leh cycling expedition* in *2023*, riding across some of the world's highest mountain passes.
-\u2022 Undertook a *14-day solo cycling journey across Sri Lanka* in *2026*, exploring the island from north to south.
-\u2022 Extensive experience in expedition planning, logistics, risk management, and safely leading groups in remote mountain environments.
-\u2022 Passionate about creating authentic adventure experiences while sharing the culture, landscapes, and spirit of the Himalayas with travelers from around the world.`,
+\u2022 Successfully guided *hundreds of private groups* on high-altitude trekking and mountain biking adventures throughout Nepal, Tibet, and the Himalayas.
+\u2022 Completed the legendary *Lhasa\u2013Kathmandu Mountain Bike Expedition* *10 times* across the Tibetan Plateau.
+\u2022 Led numerous expeditions to *6,000-meter Himalayan peaks* and finished the *Everest Marathon (2025)*.
+\u2022 Extensive experience in expedition planning, logistics, risk management, and safely leading groups in remote mountain environments.`,
     galleryImages: SANJIB_GALLERY,
   },
   {
@@ -140,12 +136,15 @@ export const peopleData: PersonData[] = [
       'Certified mountain biking and trail running guide',
       'Wellness instructor with 8+ years of practice',
       'Led multi-day biking and trail running expeditions across Nepal',
-      'Aspiring peak climber currently training in alpine terrain',
     ],
     strengthsRight: [
       'Blends adventure with mindfulness and recovery',
       'Trained in wilderness first aid and emergency response',
     ],
+    fullBio: `*Certified mountain biking, trail running, and trekking guide* with over 8 years of experience leading adventures across Nepal.
+\u2022 Passionate about helping travelers discover their potential through *adventure blended with mindfulness and recovery*.
+\u2022 Trained in *wilderness first aid and emergency response*, ensuring safety on every journey.
+\u2022 Currently training in alpine terrain to become a *certified peak climbing guide*.`,
     lifeTitle: 'Pushing the Edges of Potential',
     lifeSubtitle: 'Anisha believes the outdoors is the best place to discover what you are capable of.',
     lifeDescription: 'From high-energy mountain biking to quiet moments of wellness on the trail, she helps travelers explore not just the landscape, but the full extent of their own potential.',
