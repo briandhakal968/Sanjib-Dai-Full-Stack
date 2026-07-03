@@ -29,7 +29,7 @@ const aboutCards: AboutCard[] = [
     label: 'Blog',
     description: 'Stories, route guides, and insights from the Himalayas.',
     href: Routes.BLOG,
-    image: '/about/about-main.jpeg',
+    image: '/nepal-everest-1.jpg',
   },
   {
     label: 'FAQ',
