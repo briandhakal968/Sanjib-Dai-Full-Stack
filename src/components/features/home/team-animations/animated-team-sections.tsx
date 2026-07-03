@@ -237,66 +237,79 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
               )}
             </motion.div>
 
-            {/* Column 3: Languages & Social on primary color background */}
+            {/* Column 3: Image with Languages & Social overlaid on navy */}
             <motion.div
               initial={{ opacity: 0, x: 40 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-80px' }}
               transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.2 }}
-              className="relative order-3 flex h-full min-h-[280px] flex-col items-start justify-end overflow-hidden rounded-2xl bg-navy p-4 sm:min-h-[360px] sm:p-5 md:min-h-[440px] md:p-6 lg:min-h-[520px]"
+              className="relative order-3 flex h-full min-h-[280px] items-center justify-center overflow-hidden rounded-2xl sm:min-h-[360px] md:min-h-[440px] lg:min-h-[520px]"
             >
-              <div className="mb-3">
-                <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-yellow">
-                  <Globe className="h-3 w-3" />
-                  Languages
-                </h4>
-                <div className="flex flex-wrap gap-1.5">
-                  {['Nepali', 'English', data.name === 'Sanjib' ? 'Hindi' : 'Hindi'].map((lang) => (
-                    <span
-                      key={lang}
-                      className="rounded-full border border-yellow/40 px-2.5 py-0.5 text-[11px] font-semibold text-white"
-                    >
-                      {lang}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <Image
+                src={data.rightImage ?? data.galleryImages?.[0] ?? data.image}
+                alt={`${data.name} in the field`}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover"
+                loading="lazy"
+              />
 
-              {data.facebook || data.instagram ? (
-                <div>
+              <div className="absolute inset-0 bg-navy/60" />
+
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy via-navy/80 to-transparent p-4 pt-12 sm:p-5 sm:pt-16 md:p-6 md:pt-20">
+                <div className="mb-3">
                   <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-yellow">
-                    Social
+                    <Globe className="h-3 w-3" />
+                    Languages
                   </h4>
-                  <div className="flex gap-2">
-                    {data.facebook && (
-                      <a
-                        href={data.facebook}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow text-navy transition-all hover:scale-110 hover:bg-yellow/90"
-                        aria-label={`${data.name} Facebook`}
+                  <div className="flex flex-wrap gap-1.5">
+                    {['Nepali', 'English', data.name === 'Sanjib' ? 'Hindi' : 'Hindi'].map((lang) => (
+                      <span
+                        key={lang}
+                        className="rounded-full border border-yellow/40 px-2.5 py-0.5 text-[11px] font-semibold text-white"
                       >
-                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-                          <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                        </svg>
-                      </a>
-                    )}
-                    {data.instagram && (
-                      <a
-                        href={data.instagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow text-navy transition-all hover:scale-110 hover:bg-yellow/90"
-                        aria-label={`${data.name} Instagram`}
-                      >
-                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
-                          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
-                        </svg>
-                      </a>
-                    )}
+                        {lang}
+                      </span>
+                    ))}
                   </div>
                 </div>
-              ) : null}
+
+                {data.facebook || data.instagram ? (
+                  <div>
+                    <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-yellow">
+                      Social
+                    </h4>
+                    <div className="flex gap-2">
+                      {data.facebook && (
+                        <a
+                          href={data.facebook}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow text-navy transition-all hover:scale-110 hover:bg-yellow/90"
+                          aria-label={`${data.name} Facebook`}
+                        >
+                          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                          </svg>
+                        </a>
+                      )}
+                      {data.instagram && (
+                        <a
+                          href={data.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-yellow text-navy transition-all hover:scale-110 hover:bg-yellow/90"
+                          aria-label={`${data.name} Instagram`}
+                        >
+                          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
             </motion.div>
 
           </div>
