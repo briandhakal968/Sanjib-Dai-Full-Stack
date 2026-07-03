@@ -1,54 +1,42 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
-**/node_modules
-**/.pnp
-**/.pnp.*
-**/.yarn/*
-!**/.yarn/patches
-!**/.yarn/plugins
-!**/.yarn/releases
-!**/.yarn/versions
+node_modules/
+.pnp/
+.pnp.js
 
 # testing
-**/coverage
+coverage/
 
 # next.js
-**/.next/
-**/out/
-
-# Laravel / PHP
-**/vendor
-**/storage/*.key
-**/storage/pail
-**/public/build
-**/public/hot
-**/public/storage
-**/auth.json
-**/Homestead.json
-**/Homestead.yaml
+.next/
+out/
+build/
+dist/
 
 # production
-**/build
+*.tgz
+*.tar.gz
+deploy-*.tar.gz
 
 # misc
 .DS_Store
-**/.DS_Store
 *.pem
+.vscode/
+.idea/
 
 # debug
-**/npm-debug.log*
-**/yarn-debug.log*
-**/yarn-error.log*
-**/pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-!**/.env.example
+# local env files
+.env
+.env.local
+.env*.local
 
 # vercel
 .vercel
 
 # typescript
-**/*.tsbuildinfo
-**/next-env.d.ts
+*.tsbuildinfo
+next-env.d.ts
