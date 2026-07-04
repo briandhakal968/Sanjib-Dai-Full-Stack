@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { Briefcase, MapPin, Award, Mountain, Globe, CheckCircle2 } from 'lucide-react'
 import Image from 'next/image'
+import { cn } from '@/lib/cn'
 
 /**
  * Parse inline `*bold*` markers into React spans.
@@ -168,89 +169,20 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
         <div className="rounded-2xl border-2 border-yellow/70 bg-white px-4 py-8 sm:px-6 sm:py-10 md:px-8 md:py-12 lg:px-10 lg:py-14">
           <div className="grid w-full items-stretch gap-4 sm:gap-6 md:grid-cols-3 md:gap-5 lg:gap-6">
 
-            {/* Column 1: Greeting, Name, Intro, Strengths */}
+            {/* Column 1: Image with Languages & Social */}
             <motion.div
               initial={{ opacity: 0, x: -40 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-80px' }}
               transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="order-1 flex h-full flex-col items-start justify-center text-left"
-            >
-              <div className="flex w-full max-w-md flex-col items-start">
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-8 bg-yellow sm:w-12" aria-hidden="true" />
-                  <span className="text-xs font-bold uppercase tracking-[0.25em] text-yellow sm:text-sm">
-                    Hi There!
-                  </span>
-                </div>
-
-                <h1 className="mt-3 text-3xl font-extrabold leading-tight text-navy sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl">
-                  I&rsquo;m <span className="text-yellow">{data.name}</span>.
-                </h1>
-
-                <p className="mt-5 text-sm font-medium leading-relaxed text-gray-600 sm:mt-6 sm:text-base md:text-lg">
-                  {data.intro}
-                </p>
-
-                <dl className="mt-5 grid w-full grid-cols-1 gap-2 sm:mt-6 sm:gap-2.5">
-                  {strengths.map((item) => {
-                    const Icon = item.icon
-                    return (
-                      <div
-                        key={item.title}
-                        className="flex items-start gap-3 rounded-xl border-2 border-gray-300 bg-white p-3 text-left sm:p-3.5"
-                      >
-                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow/10 text-yellow">
-                          <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0">
-                          <dt className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 sm:text-xs">
-                            {item.title}
-                          </dt>
-                          <dd className="mt-0.5 text-xs font-extrabold text-navy sm:text-sm">
-                            {item.value}
-                          </dd>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </dl>
-              </div>
-            </motion.div>
-
-            {/* Column 2: Experience & Achievements (fullBio inline) */}
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.1 }}
-              className="order-2 flex h-full flex-col items-start justify-center"
-            >
-              {data.fullBio && (
-                <div className="w-full rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
-                  <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500">
-                    <Award className="h-3.5 w-3.5 text-yellow" />
-                    Experience & Achievements
-                  </h4>
-                  {renderFullBio(data.fullBio)}
-                </div>
-              )}
-            </motion.div>
-
-            {/* Column 3: Image with Languages & Social overlaid on navy */}
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.2 }}
-              className="relative order-3 flex h-full min-h-[280px] items-center justify-center overflow-hidden rounded-2xl sm:min-h-[360px] md:min-h-[440px] lg:min-h-[520px]"
+              className="relative order-1 flex h-full min-h-[280px] items-center justify-center overflow-hidden rounded-2xl sm:min-h-[360px] md:min-h-[440px] lg:min-h-[520px]"
             >
               <Image
                 src={data.rightImage ?? data.galleryImages?.[0] ?? data.image}
                 alt={`${data.name} in the field`}
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover"
+                className={cn('object-cover', data.name === 'Sanjib' && 'scale-x-[-1]')}
                 loading="lazy"
               />
 
@@ -307,6 +239,75 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
                     </div>
                   </div>
                 ) : null}
+              </div>
+            </motion.div>
+
+            {/* Column 2: Experience & Achievements (fullBio inline) */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.1 }}
+              className="order-3 flex h-full flex-col items-start justify-center"
+            >
+              {data.fullBio && (
+                <div className="w-full rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+                  <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500">
+                    <Award className="h-3.5 w-3.5 text-yellow" />
+                    Experience & Achievements
+                  </h4>
+                  {renderFullBio(data.fullBio)}
+                </div>
+              )}
+            </motion.div>
+
+            {/* Column 3: Greeting, Name, Intro, Strengths */}
+            <motion.div
+              initial={{ opacity: 0, x: 40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.2 }}
+              className="order-2 flex h-full flex-col items-start justify-center text-left"
+            >
+              <div className="flex w-full max-w-md flex-col items-start">
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-8 bg-yellow sm:w-12" aria-hidden="true" />
+                  <span className="text-xs font-bold uppercase tracking-[0.25em] text-yellow sm:text-sm">
+                    Hi There!
+                  </span>
+                </div>
+
+                <h1 className="mt-3 text-3xl font-extrabold leading-tight text-navy sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl">
+                  I&rsquo;m <span className="text-yellow">{data.name}</span>.
+                </h1>
+
+                <p className="mt-5 text-sm font-medium leading-relaxed text-gray-600 sm:mt-6 sm:text-base md:text-lg">
+                  {data.intro}
+                </p>
+
+                <dl className="mt-5 grid w-full grid-cols-1 gap-2 sm:mt-6 sm:gap-2.5">
+                  {strengths.map((item) => {
+                    const Icon = item.icon
+                    return (
+                      <div
+                        key={item.title}
+                        className="flex items-start gap-3 rounded-xl border-2 border-gray-300 bg-white p-3 text-left sm:p-3.5"
+                      >
+                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow/10 text-yellow">
+                          <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <dt className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 sm:text-xs">
+                            {item.title}
+                          </dt>
+                          <dd className="mt-0.5 text-xs font-extrabold text-navy sm:text-sm">
+                            {item.value}
+                          </dd>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </dl>
               </div>
             </motion.div>
 

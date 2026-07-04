@@ -53,7 +53,7 @@ export const pageConfigs: Record<string, PageConfig> = {
     seo: {
       title: 'Yakspirit Adventures - Premium Trekkings & Travel in Nepal',
       description:
-        'Book premium Trekkings and seat sharing flights in Nepal. Experience the Himalayas like never before.',
+        'Yak Spirit Adventures offers a complete range of Himalayan experiences—from gentle trails to the highest summits—making adventure accessible to every explorer.',
     },
   },
   heliTours: {

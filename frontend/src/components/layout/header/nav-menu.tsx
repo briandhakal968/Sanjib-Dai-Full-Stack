@@ -165,14 +165,14 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
               </div>
             )}
 
-            {hasDropdown && isDropdownOpen && item.label === 'Other Trips' && (
+            {/* {hasDropdown && isDropdownOpen && item.label === 'Other Trips' && (
               <div
                 onMouseEnter={() => handleMouseEnter(item.label)}
                 onMouseLeave={handleMouseLeave}
               >
                 <OtherTripsMegaMenu onNavigate={closeDropdown} />
               </div>
-            )}
+            )} */}
 
             {hasDropdown && isDropdownOpen && item.label !== 'About' && item.label !== 'Trekking' && item.label !== 'Peak Climbing' && item.label !== 'Mountain Biking' && item.label !== 'Other Trips' && (
               <div

@@ -17,6 +17,8 @@ export interface TrekkingStyleHeroProps {
   compact?: boolean;
   /** Use a shorter hero height */
   short?: boolean;
+  /** CSS background-position value (e.g. 'center 20%'). Defaults to 'center 10%'. */
+  backgroundPosition?: string;
 }
 
 export function TrekkingStyleHero({
@@ -25,6 +27,7 @@ export function TrekkingStyleHero({
   children,
   compact = false,
   short = false,
+  backgroundPosition = 'center 10%',
 }: TrekkingStyleHeroProps): JSX.Element {
   return (
     <section
@@ -37,8 +40,11 @@ export function TrekkingStyleHero({
     >
       {/* Background image */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${backgroundImage})` }}
+        className="absolute inset-0 bg-cover bg-no-repeat"
+        style={{
+          backgroundImage: `url(${backgroundImage})`,
+          backgroundPosition,
+        }}
       />
       {/* Dark overlay */}
       <div className="absolute inset-0 bg-[#031640]/55" />

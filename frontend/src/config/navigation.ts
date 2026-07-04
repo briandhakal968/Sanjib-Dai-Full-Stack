@@ -86,10 +86,14 @@ const mainNavigation: NavLink[] = [
       { label: 'Mustang Mountain Biking', href: Routes.MOUNTAIN_BIKING_DETAIL('mustang-mountain-biking') },
     ],
   },
+  // {
+  //   label: 'Other Trips',
+  //   href: Routes.HELI_TOURS,
+  //   hasMegaMenu: true,
+  // },
   {
-    label: 'Other Trips',
+    label: 'Heli Experience',
     href: Routes.HELI_TOURS,
-    hasMegaMenu: true,
   },
   {
     label: 'Contact',

@@ -25,7 +25,7 @@ interface CategoryCard {
 const categoryCards: CategoryCard[] = [
   { category: 'wellness-journey', label: 'Wellness Journey', href: Routes.WELLNESS_JOURNEY },
   { category: 'fast-packing-trips', label: 'Fast Packing Trips', href: Routes.FAST_PACKING_TRIPS },
-  { category: 'heli-tours', label: 'Heli Tours', href: Routes.HELI_TOURS },
+  { category: 'heli-tours', label: 'Heli Experience', href: Routes.HELI_TOURS },
 ];
 
 interface CategoryData {

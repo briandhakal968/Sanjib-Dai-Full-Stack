@@ -21,12 +21,12 @@ interface Activity {
 }
 
 const activities: Activity[] = [
-  { id: 'wellness', title: 'Wellness Journey', category: 'wellness-journey', unitLabel: 'Retreats', image: '/activity-icons/wellness.jpeg', href: Routes.WELLNESS_JOURNEY },
+  // { id: 'wellness', title: 'Wellness Journey', category: 'wellness-journey', unitLabel: 'Retreats', image: '/activity-icons/wellness.jpeg', href: Routes.WELLNESS_JOURNEY },
   { id: 'trekking', title: 'Trekking', category: 'trekking', unitLabel: 'Routes', image: '/activity-icons/trekking.jpeg', href: Routes.TREKKING },
-  { id: 'fast-packing', title: 'Fast Packing Trips', category: 'fast-packing-trips', unitLabel: 'Expeditions', image: '/activity-icons/fast-packing.jpeg', href: Routes.FAST_PACKING_TRIPS },
+  // { id: 'fast-packing', title: 'Fast Packing Trips', category: 'fast-packing-trips', unitLabel: 'Expeditions', image: '/activity-icons/fast-packing.jpeg', href: Routes.FAST_PACKING_TRIPS },
   { id: 'mountain-biking', title: 'Mountain Biking', category: 'mountain-biking', unitLabel: 'Trails', image: '/activity-icons/mountain-biking.jpeg', href: Routes.MOUNTAIN_BIKING },
   { id: 'peak-climbing', title: 'Peak Climbing', category: 'peak-climbing', unitLabel: 'Peaks', image: '/activity-icons/peak-climbing.jpeg', href: Routes.PEAK_CLIMBING },
-  { id: 'heli-tours', title: 'Heli Tours', category: 'heli-tours', unitLabel: 'Tours', image: '/activity-icons/heli-tours.jpeg', href: Routes.HELI_TOURS },
+  { id: 'heli-tours', title: 'Heli Experience', category: 'heli-tours', unitLabel: 'Tours', image: '/activity-icons/heli-tours.jpeg', href: Routes.HELI_TOURS },
 ]
 
 export interface ActivityPathProps {
@@ -40,14 +40,14 @@ export function ActivityPath({ counts: initialCounts }: ActivityPathProps = {}):
   const trekking = usePreloadedTours('trekking');
   const peakClimbing = usePreloadedTours('peak-climbing');
   const mountainBiking = usePreloadedTours('mountain-biking');
-  const wellness = usePreloadedTours('wellness-journey');
-  const fastPacking = usePreloadedTours('fast-packing-trips');
+  // const wellness = usePreloadedTours('wellness-journey');
+  // const fastPacking = usePreloadedTours('fast-packing-trips');
   const heliTours = usePreloadedTours('heli-tours');
 
   const preloadedCounts: Record<string, number> = {
-    wellness: wellness.tours.length,
+    // wellness: wellness.tours.length,
     trekking: trekking.tours.length,
-    'fast-packing': fastPacking.tours.length,
+    // 'fast-packing': fastPacking.tours.length,
     'mountain-biking': mountainBiking.tours.length,
     'peak-climbing': peakClimbing.tours.length,
     'heli-tours': heliTours.tours.length,
@@ -89,8 +89,8 @@ export function ActivityPath({ counts: initialCounts }: ActivityPathProps = {}):
 
   return (
     <section id="activity-path" className="bg-white px-4 py-6 sm:py-8">
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-6">
+      <div className="mx-auto w-full max-w-[960px]">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-4">
           {activities.map((activity, i) => {
             const count = counts[activity.id];
             const displayCount = count === undefined ? '…' : `${count} ${activity.unitLabel}`;
@@ -104,10 +104,10 @@ export function ActivityPath({ counts: initialCounts }: ActivityPathProps = {}):
               >
                 <Link
                   href={activity.href}
-                  className="group flex flex-col items-center rounded-xl bg-white px-2 py-6 text-center transition-all duration-300 hover:-translate-y-2 sm:py-10"
+                  className="group flex flex-col items-center rounded-xl bg-white px-2 py-6 text-center transition-all duration-300 sm:py-10"
                 >
-                  <div className="flex h-32 w-32 items-center justify-center rounded-full border-2 border-yellow p-2 transition-all duration-300 group-hover:scale-110 sm:h-32 sm:w-32 md:h-36 md:w-36">
-                    <div className="flex h-full w-full items-center justify-center rounded-full bg-[#f5f5f5] p-[22px]">
+                  <div className="flex h-40 w-40 items-center justify-center rounded-full border-2 border-yellow p-2 transition-all duration-300 group-hover:scale-110 sm:h-40 sm:w-40 md:h-44 md:w-44">
+                    <div className="flex h-full w-full items-center justify-center rounded-full bg-[#f5f5f5] p-[32px]">
                       <div className="relative h-full w-full">
                         <Image
                           src={activity.image}

@@ -47,6 +47,7 @@ export default async function OurTeamPage() {
       <TrekkingStyleHero
         title="Our Team"
         backgroundImage={heroImage}
+        backgroundPosition="center 20%"
       />
 
       <TeamIntroSection />

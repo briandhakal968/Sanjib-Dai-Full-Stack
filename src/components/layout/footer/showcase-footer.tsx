@@ -28,10 +28,10 @@ import { resolveMediaUrl } from '@/lib/utils';
 const MEDIA_BASE = '/storage/media/images'
 
 const affiliations = [
-  { name: 'Government of Nepal', src: resolveMediaUrl(`${MEDIA_BASE}/affiliations-1672377378.png`), href: 'https://nepal.gov.np/' },
-  { name: 'Nepal Tourism Board', src: resolveMediaUrl(`${MEDIA_BASE}/affiliations-1672377464.png`), href: 'https://ntb.gov.np/' },
-  { name: 'Nepal Mountaineering Association', src: resolveMediaUrl(`${MEDIA_BASE}/affiliations-1672377668.png`), href: '#' },
-  { name: 'EOA', src: resolveMediaUrl(`${MEDIA_BASE}/affiliations-1720683128.jpg`), href: '#' },
+  { name: 'Government of Nepal', src: resolveMediaUrl(`${MEDIA_BASE}/affiliations-1672377378.png`) },
+  { name: 'Nepal Tourism Board', src: resolveMediaUrl(`${MEDIA_BASE}/affiliations-1672377464.png`) },
+  { name: 'Nepal Mountaineering Association', src: resolveMediaUrl(`${MEDIA_BASE}/affiliations-1672377668.png`) },
+  { name: 'EOA', src: resolveMediaUrl(`${MEDIA_BASE}/affiliations-1720683128.jpg`) },
 ] as const
 
 const contactCards = [
@@ -269,8 +269,12 @@ export function ShowcaseFooter(): ReactNode {
             Affiliations
           </h3>
           <div className="grid grid-cols-4 items-center justify-items-center gap-3 sm:gap-4">
-            {affiliations.map(({ name, src, href }) => {
-              const inner = (
+            {affiliations.map(({ name, src }) => (
+              <div
+                key={name}
+                className="flex h-16 w-full items-center justify-center rounded-lg bg-white p-2 opacity-80 transition-opacity hover:opacity-100"
+                title={name}
+              >
                 <Image
                   src={src}
                   alt={name}
@@ -278,23 +282,8 @@ export function ShowcaseFooter(): ReactNode {
                   height={60}
                   className="h-10 w-full max-w-[100px] object-contain sm:h-12 sm:max-w-[120px]"
                 />
-              )
-              return href === '#' ? (
-                <div key={name} className="flex h-16 w-full items-center justify-center rounded-lg bg-white p-2" title={name}>
-                  {inner}
-                </div>
-              ) : (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank" rel="noopener noreferrer"
-                  className="flex h-16 w-full items-center justify-center rounded-lg bg-white p-2 opacity-80 transition-opacity hover:opacity-100"
-                  title={name}
-                >
-                  {inner}
-                </a>
-              )
-            })}
+              </div>
+            ))}
           </div>
         </div>
       </div>
