@@ -51,7 +51,7 @@ export const pageConfigs: Record<string, PageConfig> = {
       secondaryCtaHref: '/contact',
     },
     seo: {
-      title: 'Yakspirit Adventures - Premium Trekkings & Travel in Nepal',
+      title: 'Yakspirt Adventures - From Trails To Summit - Adventures for Every Explorer',
       description:
         'Yak Spirit Adventures offers a complete range of Himalayan experiences—from gentle trails to the highest summits—making adventure accessible to every explorer.',
     },

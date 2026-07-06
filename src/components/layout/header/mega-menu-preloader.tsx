@@ -6,9 +6,9 @@ import { categoryPageSettingService } from '@/services/endpoints/category-page-s
 import type { Trek } from '@/types/trek';
 import type { CategoryPageSetting } from '@/types/category-page-setting';
 
-type Category = 'trekking' | 'peak-climbing' | 'mountain-biking';
+type Category = 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours';
 
-const CATEGORIES: Category[] = ['trekking', 'peak-climbing', 'mountain-biking'];
+const CATEGORIES: Category[] = ['trekking', 'peak-climbing', 'mountain-biking', 'wellness-journey', 'fast-packing-trips', 'heli-tours'];
 
 /**
  * Module-level cache so every consumer of these tours sees the same

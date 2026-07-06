@@ -26,7 +26,7 @@ const activities: Activity[] = [
   // { id: 'fast-packing', title: 'Fast Packing Trips', category: 'fast-packing-trips', unitLabel: 'Expeditions', image: '/activity-icons/fast-packing.jpeg', href: Routes.FAST_PACKING_TRIPS },
   { id: 'mountain-biking', title: 'Mountain Biking', category: 'mountain-biking', unitLabel: 'Trails', image: '/activity-icons/mountain-biking.jpeg', href: Routes.MOUNTAIN_BIKING },
   { id: 'peak-climbing', title: 'Peak Climbing', category: 'peak-climbing', unitLabel: 'Peaks', image: '/activity-icons/peak-climbing.jpeg', href: Routes.PEAK_CLIMBING },
-  { id: 'heli-tours', title: 'Heli Experience', category: 'heli-tours', unitLabel: 'Tours', image: '/activity-icons/heli-tours.jpeg', href: Routes.HELI_TOURS },
+  { id: 'heli-tours', title: 'Heli Experience', category: 'heli-tours', unitLabel: 'Experience', image: '/activity-icons/heli-tours.jpeg', href: Routes.HELI_TOURS },
 ]
 
 export interface ActivityPathProps {
@@ -60,13 +60,8 @@ export function ActivityPath({ counts: initialCounts }: ActivityPathProps = {}):
   });
 
   useEffect(() => {
-    if (initialCounts && Object.keys(initialCounts).length > 0) return;
-    // If we already have counts from the preload, skip the extra fetches.
-    const hasAny = Object.values(preloadedCounts).some((v) => v > 0);
-    if (hasAny) {
-      setCounts(preloadedCounts);
-      return;
-    }
+    // Always fetch real counts from the API — preloaded tours.length is
+    // only 3 (the preloader's limit) and doesn't reflect the actual total.
     let cancelled = false;
     (async () => {
       const results = await Promise.all(
@@ -92,7 +87,7 @@ export function ActivityPath({ counts: initialCounts }: ActivityPathProps = {}):
       <div className="mx-auto w-full max-w-[960px]">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3 lg:grid-cols-4">
           {activities.map((activity, i) => {
-            const count = counts[activity.id];
+            const count = activity.id === 'heli-tours' ? 1 : counts[activity.id];
             const displayCount = count === undefined ? '…' : `${count} ${activity.unitLabel}`;
             return (
               <motion.div
