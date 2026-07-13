@@ -80,11 +80,11 @@ function SubCategoryColumn({
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                 </div>
-                <div className="p-2.5">
-                  <h5 className="text-xs font-extrabold text-navy group-hover:text-[#d9991a]">
+                <div className="p-3">
+                  <h5 className="text-sm font-extrabold text-navy group-hover:text-[#d9991a]">
                     {tour.title}
                   </h5>
-                  <div className="mt-0.5 flex items-center gap-1.5 text-[10px] font-medium text-text">
+                  <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-text">
                     <span>{tour.region ?? 'Tibet'}</span>
                     <span className="h-1 w-1 rounded-full bg-text/40" />
                     <span>{tour.duration.value} {tour.duration.unit}</span>
@@ -105,7 +105,7 @@ export function TibetMegaMenu({ onNavigate }: TibetMegaMenuProps): ReactNode {
 
   return (
     <div
-      className="absolute left-1/2 top-full z-50 mt-0 w-[760px] -translate-x-1/2 rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl"
+      className="absolute left-1/2 top-full z-50 mt-0 w-[600px] -translate-x-1/2 rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl"
       role="menu"
     >
       <div className="grid grid-cols-2 gap-6">
