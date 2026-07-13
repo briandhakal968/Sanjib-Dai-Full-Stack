@@ -60,7 +60,7 @@ export function Header(): ReactNode {
         >
           <div className="px-3 sm:px-6 lg:px-8">
             <div className={cn(
-              'mx-auto flex h-16 max-w-7xl items-center gap-2 lg:gap-6 lg:h-[72px]',
+              'mx-auto flex h-16 max-w-7xl items-center gap-2 lg:gap-3 lg:h-[72px]',
             )}>
               {/* Logo */}
               <Link
@@ -106,7 +106,7 @@ export function Header(): ReactNode {
               </div>
 
               {/* Right actions — hidden on mobile */}
-              <div className="hidden items-center gap-2 md:flex">
+              <div className="hidden items-center gap-2 lg:-ml-2 md:flex">
                 <Button
                   variant="primary"
                   size="sm"
