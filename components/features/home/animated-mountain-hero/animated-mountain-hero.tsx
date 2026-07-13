@@ -5,13 +5,21 @@
  */
 'use client';
 
-import { type JSX } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState, type JSX } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Routes } from '@/constants/routes';
 
 const easeOut = [0.25, 0.46, 0.45, 0.94] as const;
+
+const DEFAULT_SLIDES: string[] = [
+  `${process.env.NEXT_PUBLIC_API_BASE_URL}/storage/media/images/original-frontend-image.webp`,
+  '/hero-slide-2.webp',
+  '/hero-slide-3.webp',
+];
+
+const SLIDE_INTERVAL = 5000;
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -32,23 +40,52 @@ const drawLine = {
 };
 
 export interface AnimatedMountainHeroProps {
+  /** Single background image (legacy). If provided, used as the only slide. */
   backgroundImage?: string;
+  /** Background image slider. Overrides `backgroundImage` when length > 0. */
+  backgroundImages?: string[];
 }
 
 export function AnimatedMountainHero({
-  backgroundImage = `${process.env.NEXT_PUBLIC_API_BASE_URL}/storage/media/images/original-frontend-image.webp`,
+  backgroundImage,
+  backgroundImages,
 }: AnimatedMountainHeroProps = {}): JSX.Element {
+  const slides: string[] =
+    backgroundImages && backgroundImages.length > 0
+      ? backgroundImages
+      : backgroundImage
+        ? [backgroundImage]
+        : DEFAULT_SLIDES;
+
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const id = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % slides.length);
+    }, SLIDE_INTERVAL);
+    return () => clearInterval(id);
+  }, [slides.length]);
+
   return (
     <section className="relative flex h-screen min-h-[560px] w-full items-center justify-center overflow-hidden md:h-screen md:min-h-[640px]">
-      {/* Background image with slow zoom */}
-      <motion.div
-        className="absolute inset-0 bg-cover bg-no-repeat"
-        style={{ backgroundImage: `url('${backgroundImage}')`, backgroundPosition: 'center center' }}
-        initial={{ scale: 1.15, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.4, ease: easeOut }}
-        aria-hidden="true"
-      />
+      {/* Background image slider — crossfade between slides every SLIDE_INTERVAL */}
+      <div className="absolute inset-0" aria-hidden="true">
+        <AnimatePresence>
+          <motion.div
+            key={current}
+            className="absolute inset-0 bg-cover bg-no-repeat"
+            style={{
+              backgroundImage: `url('${slides[current]}')`,
+              backgroundPosition: 'center center',
+            }}
+            initial={{ scale: 1.15, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.4, ease: easeOut }}
+          />
+        </AnimatePresence>
+      </div>
 
       {/* Gradient overlay for legibility */}
       <div
