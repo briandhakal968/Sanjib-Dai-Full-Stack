@@ -97,11 +97,8 @@ const mainNavigation: NavLink[] = [
   },
   {
     label: 'Tibet',
-    href: '/tibet',
-    children: [
-      { label: 'Tibet Trip', href: '/tibet' },
-      { label: 'Tibet Mountain Biking', href: '/tibet/mountain-biking' },
-    ],
+    href: Routes.TIBET,
+    hasMegaMenu: true,
   },
   {
     label: 'Contact',

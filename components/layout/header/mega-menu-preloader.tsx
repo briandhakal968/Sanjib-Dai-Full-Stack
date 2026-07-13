@@ -6,9 +6,22 @@ import { categoryPageSettingService } from '@/services/endpoints/category-page-s
 import type { Trek } from '@/types/trek';
 import type { CategoryPageSetting } from '@/types/category-page-setting';
 
-type Category = 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours';
+type Category = 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours' | 'tibet' | 'tibet-trip' | 'tibet-mountain-biking';
 
-const CATEGORIES: Category[] = ['trekking', 'peak-climbing', 'mountain-biking', 'wellness-journey', 'fast-packing-trips', 'heli-tours'];
+const CATEGORIES: Category[] = ['trekking', 'peak-climbing', 'mountain-biking', 'wellness-journey', 'fast-packing-trips', 'heli-tours', 'tibet', 'tibet-trip', 'tibet-mountain-biking'];
+
+/**
+ * Splits a top-level "tibet" category into a (category, subCategory) pair
+ * the public tour endpoint understands. Used so the preloader can cache
+ * tibet-trip and tibet-mountain-biking alongside the other top-level
+ * categories without duplicating the API call shape.
+ */
+function paramsFor(category: Category): { category: string; subCategory?: string } {
+  if (category === 'tibet-trip' || category === 'tibet-mountain-biking') {
+    return { category: 'tibet', subCategory: category };
+  }
+  return { category };
+}
 
 /**
  * Module-level cache so every consumer of these tours sees the same
@@ -25,8 +38,9 @@ const cache: Record<Category, CacheEntry> = {} as Record<Category, CacheEntry>;
 
 function getOrCreate(category: Category): CacheEntry {
   if (!cache[category]) {
+    const params = paramsFor(category);
     const promise = trekService
-      .getAll({ category, limit: 3 })
+      .getAll({ ...params, limit: 3 } as Parameters<typeof trekService.getAll>[0])
       .then((res) => res.data?.tours ?? [])
       .catch(() => [] as Trek[]);
     cache[category] = { promise };

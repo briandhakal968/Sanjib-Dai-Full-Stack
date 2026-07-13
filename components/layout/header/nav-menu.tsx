@@ -11,6 +11,7 @@ import { AboutMegaMenu } from './about-mega-menu';
 import { TrekkingMegaMenu } from './trekking-mega-menu';
 import { PeakClimbingMegaMenu } from './peak-climbing-mega-menu';
 import { MountainBikingMegaMenu } from './mountain-biking-mega-menu';
+import { TibetMegaMenu } from './tibet-mega-menu';
 import { OtherTripsMegaMenu } from './other-trips-mega-menu';
 import { MegaMenuPreloader } from './mega-menu-preloader';
 
@@ -165,6 +166,15 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
               </div>
             )}
 
+            {hasDropdown && isDropdownOpen && item.label === 'Tibet' && (
+              <div
+                onMouseEnter={() => handleMouseEnter(item.label)}
+                onMouseLeave={handleMouseLeave}
+              >
+                <TibetMegaMenu onNavigate={closeDropdown} />
+              </div>
+            )}
+
             {/* {hasDropdown && isDropdownOpen && item.label === 'Other Trips' && (
               <div
                 onMouseEnter={() => handleMouseEnter(item.label)}
@@ -174,7 +184,7 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
               </div>
             )} */}
 
-            {hasDropdown && isDropdownOpen && item.label !== 'About' && item.label !== 'Trekking' && item.label !== 'Peak Climbing' && item.label !== 'Mountain Biking' && item.label !== 'Other Trips' && (
+            {hasDropdown && isDropdownOpen && item.label !== 'About' && item.label !== 'Trekking' && item.label !== 'Peak Climbing' && item.label !== 'Mountain Biking' && item.label !== 'Tibet' && item.label !== 'Other Trips' && (
               <div
                 className="absolute left-0 top-full z-50 mt-0 max-h-[70vh] w-56 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg"
                 onMouseEnter={() => handleMouseEnter(item.label)}
