@@ -132,7 +132,7 @@ const navItems: NavItem[] = [
   },
   {
     href: '/admin/tibet',
-    label: 'Tibet',
+    label: 'Tibet Trip',
     icon: MountainSnow,
     subItems: [
       { href: '/admin/tibet', label: 'All Packages', icon: ListChecks },

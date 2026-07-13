@@ -96,7 +96,7 @@ const mainNavigation: NavLink[] = [
     href: Routes.HELI_TOURS,
   },
   {
-    label: 'Tibet',
+    label: 'Tibet Bottom',
     href: Routes.TIBET,
     hasMegaMenu: true,
   },

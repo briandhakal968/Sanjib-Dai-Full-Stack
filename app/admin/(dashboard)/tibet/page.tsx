@@ -2,8 +2,8 @@
  * --------------------------------------------------------------------------
  * File Name: page.tsx
  * Description: Admin Tibet packages list page. Shows all tours whose
- *              category is "tibet" and exposes a sub-category filter for
- *              splitting Tibet Trip vs Tibet Mountain Biking.
+ *              category is "tibet". Sub-categories (Tibet Trip / Tibet
+ *              Mountain Biking) are split by the sidebar, not tabs here.
  * Author: AI Generated
  * Project: Yakspirit Adventures
  * --------------------------------------------------------------------------
@@ -32,8 +32,6 @@ const SUBCATEGORY_LABELS: Record<TourSubCategory, string> = {
   'tibet-mountain-biking': 'Tibet Mountain Biking',
 };
 
-type SubFilter = 'all' | TourSubCategory;
-
 export default function AdminTibetPage(): JSX.Element {
   const [tours, setTours] = useState<Trek[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,7 +40,6 @@ export default function AdminTibetPage(): JSX.Element {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
-  const [subFilter, setSubFilter] = useState<SubFilter>('all');
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +50,6 @@ export default function AdminTibetPage(): JSX.Element {
         const response = await adminService.getTours({
           search,
           category: 'tibet',
-          ...(subFilter !== 'all' ? { subCategory: subFilter } : {}),
           page,
           limit: PAGE_SIZE,
         });
@@ -79,11 +75,11 @@ export default function AdminTibetPage(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [search, page, subFilter]);
+  }, [search, page]);
 
   useEffect(() => {
     setPage(1);
-  }, [search, subFilter]);
+  }, [search]);
 
   async function handleDelete(tour: Trek): Promise<void> {
     if (!confirm('Are you sure you want to delete this package?')) return;
@@ -131,27 +127,6 @@ export default function AdminTibetPage(): JSX.Element {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-        </div>
-        <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white p-1 shadow-sm">
-          {(['all', 'tibet-trip', 'tibet-mountain-biking'] as SubFilter[]).map((key) => {
-            const label =
-              key === 'all' ? 'All' : SUBCATEGORY_LABELS[key as TourSubCategory];
-            const active = subFilter === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setSubFilter(key)}
-                className={`rounded-md px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
-                  active
-                    ? 'bg-text text-white'
-                    : 'text-gray-700 hover:bg-gray-100'
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
         </div>
       </div>
 
