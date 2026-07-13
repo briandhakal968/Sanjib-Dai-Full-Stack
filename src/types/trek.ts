@@ -48,6 +48,12 @@ export interface RouteInfo {
   totalFlightTime: string;
 }
 
+/**
+ * Sub-category for parent categories that group several child types.
+ * Currently only `tibet` uses sub-categories.
+ */
+export type TourSubCategory = 'tibet-trip' | 'tibet-mountain-biking';
+
 /** Departure logistics information */
 export interface DepartureInfo {
   /** How often the tour departs */
@@ -104,8 +110,10 @@ export interface Trek extends BaseEntity {
   groupSize: string;
   /** Geographic region / area of the tour */
   region?: string;
-  /** Tour category: trekking, peak-climbing, mountain-biking, wellness-journey, fast-packing-trips, heli-tours */
-  category: 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours';
+  /** Tour category: trekking, peak-climbing, mountain-biking, wellness-journey, fast-packing-trips, heli-tours, tibet */
+  category: 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours' | 'tibet';
+  /** Sub-category — only set for parent categories that group several child types (e.g. tibet). */
+  subCategory?: TourSubCategory;
   /** Difficulty grade of the trip */
   tripGrade: string;
   /** Country where the tour takes place */
@@ -142,8 +150,10 @@ export interface TrekSearchParams {
   page?: number;
   /** Filter by popular tours */
   isPopular?: boolean;
-  /** Filter by tour category (e.g. trekking, peak-climbing, mountain-biking, wellness-journey, fast-packing-trips, heli-tours) */
-  category?: 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours';
+  /** Filter by tour category (e.g. trekking, peak-climbing, mountain-biking, wellness-journey, fast-packing-trips, heli-tours, tibet) */
+  category?: 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours' | 'tibet';
+  /** Filter by sub-category (e.g. tibet-trip, tibet-mountain-biking) */
+  subCategory?: TourSubCategory;
 }
 
 /** Paginated list response for Trekkings */

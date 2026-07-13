@@ -7,7 +7,7 @@
  *              mountain-biking listing pages.
  */
 
-export type TourCategory = 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours';
+export type TourCategory = 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours' | 'tibet';
 
 export interface CategoryPageSetting {
   category: TourCategory;

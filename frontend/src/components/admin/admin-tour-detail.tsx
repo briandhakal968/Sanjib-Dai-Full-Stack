@@ -822,7 +822,7 @@ export function AdminTourDetail({ tour: initialTour }: AdminTourDetailProps): JS
                       <div className="grid grid-cols-1 gap-3">
                         <div>
                           <label className="mb-1.5 block text-sm font-semibold text-gray-800">Activities (one per line)</label>
-                          <textarea value={day.activities.join('\n')}
+                          <textarea value={(day.activities ?? []).join('\n')}
                             onChange={(e) => updateItineraryActivities(index, e.target.value)}
                             rows={3}
                             className="w-full rounded-lg border-2 border-gray-500 bg-white px-3 py-2 text-sm text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-text"

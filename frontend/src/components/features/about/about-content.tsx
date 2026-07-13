@@ -111,7 +111,7 @@ export function AboutContent({ heroImage, tourImages: images }: AboutContentProp
               </div>
               <div className="mt-6 sm:mt-8">
                 <Link
-                  href={Routes.CONTACT}
+                  href={Routes.OUR_TEAM}
                   className="inline-flex items-center gap-2 rounded-lg bg-yellow px-5 sm:px-6 py-3 text-sm font-bold text-white"
                 >
                   Meet the team

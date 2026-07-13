@@ -94,6 +94,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
   const [overview, setOverview] = useState(tour?.overview ?? '');
   const [region, setRegion] = useState(tour?.region ?? '');
   const [category] = useState<Trek['category']>(tour?.category ?? defaultCategory);
+  const [subCategory, setSubCategory] = useState<Trek['subCategory']>(tour?.subCategory);
   const [maxAltitude, setMaxAltitude] = useState(tour?.maxAltitude ?? '');
   const [bestSeason, setBestSeason] = useState(tour?.bestSeason ?? '');
   const [groupSize, setGroupSize] = useState(tour?.groupSize ?? '');
@@ -171,6 +172,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
     setOverview(tour.overview ?? '');
     setRegion(tour.region ?? '');
     // Category is locked to defaultCategory for new tours, or preserved when editing
+    setSubCategory(tour.subCategory);
     setMaxAltitude(tour.maxAltitude ?? '');
     setBestSeason(tour.bestSeason ?? '');
     setGroupSize(tour.groupSize ?? '');
@@ -377,6 +379,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
       groupSize: groupSize.trim(),
       region: region.trim() || undefined,
       category,
+      subCategory: category === 'tibet' ? subCategory : undefined,
       isPopular,
       status,
       tripGrade: tripGrade.trim(),
@@ -402,14 +405,18 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
         'wellness-journey': '/wellness-journey',
         'fast-packing-trips': '/fast-packing-trips',
       };
+      // Tibet splits into two frontend listing pages by sub-category.
+      const tibetPaths = ['/tibet', '/tibet/mountain-biking'];
       const categoryPath = categoryPaths[category];
+      const candidatePaths: string[] = [
+        '/',
+        ...(categoryPath ? [categoryPath] : []),
+        ...(category === 'tibet' ? tibetPaths : []),
+        ...(slug ? [`${categoryPath ?? ''}/${slug}`] : []),
+        ...(tour?.slug && tour.slug !== slug ? [`${categoryPath ?? ''}/${tour.slug}`] : []),
+      ];
       await revalidateFrontend({
-        paths: [
-          '/',
-          ...(categoryPath ? [categoryPath] : []),
-          ...(slug ? [`${categoryPath ?? ''}/${slug}`] : []),
-          ...(tour?.slug && tour.slug !== slug ? [`${categoryPath ?? ''}/${tour.slug}`] : []),
-        ].filter((p): p is string => Boolean(p)),
+        paths: candidatePaths.filter((p): p is string => Boolean(p)),
         tags: ['tours', ...(slug ? [`tour:${slug}`] : []), ...(tour?.slug && tour.slug !== slug ? [`tour:${tour.slug}`] : [])],
       });
 
@@ -417,6 +424,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
         'trekking': '/admin/trekking',
         'peak-climbing': '/admin/peak-climbing',
         'mountain-biking': '/admin/mountain-biking',
+        'tibet': '/admin/tibet',
       };
       router.push(redirectMap[category] ?? '/admin/trekking');
     } catch (err: unknown) {
@@ -739,7 +747,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
                         </div>
                         <Input
                           label="Activities (comma separated)"
-                          value={day.activities.join(', ')}
+                          value={(day.activities ?? []).join(', ')}
                           onChange={(e) => updateItineraryDay(i, 'activities', e.target.value.split(', '))}
                           placeholder="Sightseeing, Trekking, Rest"
                         />
@@ -1213,6 +1221,44 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
                       No regions available.
                     </p>
                   )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* --- Sub-category (Tibet only) --- */}
+          {category === 'tibet' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Tibet Sub-category</CardTitle>
+                <p className="font-medium mt-1 text-xs text-gray-900">
+                  Determines which public listing page this tour appears on.
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-900">
+                    <Mountain className="mr-1 inline h-3.5 w-3.5 text-text" />
+                    Sub-category
+                  </label>
+                  <select
+                    value={subCategory ?? ''}
+                    onChange={(e) =>
+                      setSubCategory(
+                        e.target.value
+                          ? (e.target.value as Trek['subCategory'])
+                          : undefined,
+                      )
+                    }
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-gray-300 focus:outline-none focus:ring-1 focus:ring-text"
+                  >
+                    <option value="">— Select a sub-category —</option>
+                    <option value="tibet-trip">Tibet Trip</option>
+                    <option value="tibet-mountain-biking">Tibet Mountain Biking</option>
+                  </select>
+                  <p className="font-medium mt-1 text-xs text-gray-900">
+                    Tibet Trip → /tibet · Tibet Mountain Biking → /tibet/mountain-biking
+                  </p>
                 </div>
               </CardContent>
             </Card>

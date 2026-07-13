@@ -33,6 +33,12 @@ export const Routes = {
   HELI_TOURS: '/heli-tours',
   /** Single heli tour detail page */
   HELI_TOURS_DETAIL: (slug: string): string => `/heli-tours/${slug}`,
+  /** Tibet listing page (Tibet Trip — sub_category = tibet-trip) */
+  TIBET: '/tibet',
+  /** Single Tibet tour detail page */
+  TIBET_DETAIL: (slug: string): string => `/tibet/${slug}`,
+  /** Tibet Mountain Biking listing page (sub_category = tibet-mountain-biking) */
+  TIBET_MOUNTAIN_BIKING: '/tibet/mountain-biking',
   /** Seat sharing / group joining page */
   SEAT_SHARING: '/seat-sharing',
   /** Plan your trip request page */

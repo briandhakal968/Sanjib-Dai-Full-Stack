@@ -111,7 +111,7 @@ export class AdminService {
 
   // ─── Tours ─────────────────────────────────────────────────────────────────
 
-  async getTours(params?: { page?: number; limit?: number; search?: string; category?: string }): Promise<ApiResponse<AdminListResponse<Trek>>> {
+  async getTours(params?: { page?: number; limit?: number; search?: string; category?: string; subCategory?: string }): Promise<ApiResponse<AdminListResponse<Trek>>> {
     return apiClient.get<AdminListResponse<Trek>>(Admin.TOURS, { params });
   }
 

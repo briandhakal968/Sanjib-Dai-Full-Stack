@@ -96,6 +96,14 @@ const mainNavigation: NavLink[] = [
     href: Routes.HELI_TOURS,
   },
   {
+    label: 'Tibet',
+    href: '/tibet',
+    children: [
+      { label: 'Tibet Trip', href: '/tibet' },
+      { label: 'Tibet Mountain Biking', href: '/tibet/mountain-biking' },
+    ],
+  },
+  {
     label: 'Contact',
     href: Routes.CONTACT,
   },

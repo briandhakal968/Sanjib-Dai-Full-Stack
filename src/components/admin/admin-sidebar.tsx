@@ -36,6 +36,7 @@ import {
   PersonStanding,
   Zap,
   Helicopter,
+  MountainSnow,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/auth-store';
 import { useState } from 'react';
@@ -127,6 +128,15 @@ const navItems: NavItem[] = [
     subItems: [
       { href: '/admin/heli-tours', label: 'All Packages', icon: ListChecks },
       { href: '/admin/tours/new', label: 'Add New Package', icon: Plus },
+    ],
+  },
+  {
+    href: '/admin/tibet',
+    label: 'Tibet',
+    icon: MountainSnow,
+    subItems: [
+      { href: '/admin/tibet', label: 'All Packages', icon: ListChecks },
+      { href: '/admin/tibet/new', label: 'Add New Package', icon: Plus },
     ],
   },
   { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
