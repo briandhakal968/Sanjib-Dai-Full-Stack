@@ -5,10 +5,10 @@
  */
 'use client';
 
-import { useEffect, useState, type JSX } from 'react';
+import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Routes } from '@/constants/routes';
 
 const easeOut = [0.25, 0.46, 0.45, 0.94] as const;
@@ -58,14 +58,32 @@ export function AnimatedMountainHero({
         : DEFAULT_SLIDES;
 
   const [current, setCurrent] = useState(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  const goTo = useCallback((index: number) => {
+    setCurrent(((index % slides.length) + slides.length) % slides.length);
+  }, [slides.length]);
+
+  const goNext = useCallback(() => {
+    goTo(current + 1);
+  }, [current, goTo]);
+
+  const goPrev = useCallback(() => {
+    goTo(current - 1);
+  }, [current, goTo]);
+
+  // (Re)start the auto-rotate timer. Resets when current/slides change so a
+  // manual arrow click doesn't get immediately overwritten by the next tick.
   useEffect(() => {
     if (slides.length <= 1) return;
-    const id = setInterval(() => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
     }, SLIDE_INTERVAL);
-    return () => clearInterval(id);
-  }, [slides.length]);
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [slides.length, current]);
 
   return (
     <section className="relative flex h-screen min-h-[560px] w-full items-center justify-center overflow-hidden md:h-screen md:min-h-[640px]">
@@ -112,6 +130,43 @@ export function AnimatedMountainHero({
           )
         })}
       </div>
+
+      {/* Slider arrows — vertically centered, one at each edge */}
+      {slides.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous slide"
+            className="group absolute left-3 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-sm transition-all hover:border-yellow hover:bg-yellow/90 hover:text-white sm:left-6"
+          >
+            <ChevronLeft className="h-5 w-5 sm:h-7 sm:w-7" strokeWidth={1.5} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next slide"
+            className="group absolute right-3 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white backdrop-blur-sm transition-all hover:border-yellow hover:bg-yellow/90 hover:text-white sm:right-6"
+          >
+            <ChevronRight className="h-5 w-5 sm:h-7 sm:w-7" strokeWidth={1.5} aria-hidden="true" />
+          </button>
+
+          {/* Slide indicators (dots) */}
+          <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-5">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === current ? 'w-6 bg-yellow' : 'w-1.5 bg-white/50 hover:bg-white/80'
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       {/* Bottom-right heading with faded background */}
       <div className="absolute bottom-8 right-6 z-10 sm:bottom-20 sm:right-12">
