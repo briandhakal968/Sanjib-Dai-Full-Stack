@@ -81,6 +81,7 @@ export default async function TibetMountainBikingPage(): Promise<JSX.Element> {
       <TrekkingStyleHero
         title="Tibet Mountain Biking"
         backgroundImage={categoryBanner ?? '/tibet-mountain-biking-hero.webp'}
+        backgroundPosition="center 65%"
       />
 
       {/* Tibet Mountain Biking Packages */}
