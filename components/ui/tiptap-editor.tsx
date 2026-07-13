@@ -6,7 +6,7 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
@@ -111,10 +111,24 @@ export function TiptapEditor({
     },
   });
 
+  // Tracks the last content we pushed into the editor so we only call
+  // setContent when the external `content` prop actually differs from
+  // what's already in the editor. Without this guard, every keystroke
+  // round-trips through onChange -> parent state -> this effect ->
+  // setContent, which resets the editor mid-typing and breaks the
+  // spacebar (and other characters).
+  const lastSyncedRef = useRef<string>(content ?? '');
+
   useEffect(() => {
-    if (editor && content) {
-      editor.commands.setContent(content);
+    if (!editor) return;
+    const incoming = content ?? '';
+    if (incoming === lastSyncedRef.current) return;
+    if (incoming === editor.getHTML()) {
+      lastSyncedRef.current = incoming;
+      return;
     }
+    editor.commands.setContent(incoming, { emitUpdate: false });
+    lastSyncedRef.current = incoming;
   }, [editor, content]);
 
   if (!editor) {
