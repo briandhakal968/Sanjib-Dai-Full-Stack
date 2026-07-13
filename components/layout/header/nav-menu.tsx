@@ -113,7 +113,7 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
             <Link
               href={item.href}
               className={cn(
-                'relative flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors after:absolute after:bottom-1 after:left-2.5 after:h-0.5 after:w-[calc(100%-20px)] after:origin-left after:scale-x-0 after:bg-[#d9991a] after:transition-transform after:duration-300 hover:text-[#d9991a] hover:after:scale-x-100',
+                'relative flex items-center gap-1 rounded-lg px-[9px] py-2 text-xs font-bold uppercase tracking-wider transition-colors after:absolute after:bottom-1 after:left-[9px] after:h-0.5 after:w-[calc(100%-18px)] after:origin-left after:scale-x-0 after:bg-[#d9991a] after:transition-transform after:duration-300 hover:text-[#d9991a] hover:after:scale-x-100',
                 scrolled ? 'text-gray-900' : 'text-white',
               )}
               {...(hasDropdown ? { 'aria-expanded': isDropdownOpen, 'aria-haspopup': true } as Record<string, unknown> : {})}
