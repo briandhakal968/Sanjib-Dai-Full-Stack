@@ -80,7 +80,7 @@ export default async function TibetMountainBikingPage(): Promise<JSX.Element> {
       {/* Hero Banner — admin-controlled via the Tibet admin page */}
       <TrekkingStyleHero
         title="Tibet Mountain Biking"
-        backgroundImage={categoryBanner ?? placeholderImages.destination}
+        backgroundImage={categoryBanner ?? '/tibet-mountain-biking-hero.webp'}
       />
 
       {/* Tibet Mountain Biking Packages */}
