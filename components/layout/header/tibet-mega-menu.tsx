@@ -48,27 +48,20 @@ function SubCategoryColumn({
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 gap-3">
-          {[0, 1].map((i) => (
-            <div
-              key={i}
-              className="overflow-hidden rounded-xl border border-gray-200 bg-white"
-            >
-              <div className="aspect-[4/3] w-full animate-pulse bg-gray-100" />
-              <div className="space-y-2 p-3">
-                <div className="h-4 w-3/4 animate-pulse rounded bg-gray-100" />
-                <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
-              </div>
-            </div>
-          ))}
+        <div>
+          <div className="aspect-[4/3] w-full animate-pulse rounded-xl border border-gray-200 bg-gray-100" />
+          <div className="mt-3 space-y-2">
+            <div className="h-4 w-3/4 animate-pulse rounded bg-gray-100" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+          </div>
         </div>
       ) : tours.length === 0 ? (
         <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 py-6 text-center text-xs font-medium text-gray-600">
           No packages yet.
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
-          {tours.slice(0, 2).map((tour) => {
+        <div>
+          {tours.slice(0, 1).map((tour) => {
             const imageUrl = tour.gallery?.[0]?.url ?? placeholderImages.tour;
             return (
               <Link
@@ -115,20 +108,6 @@ export function TibetMegaMenu({ onNavigate }: TibetMegaMenuProps): ReactNode {
       className="absolute left-1/2 top-full z-50 mt-0 w-[760px] -translate-x-1/2 rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl"
       role="menu"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-navy">
-          Explore Tibet
-        </h3>
-        <Link
-          href={Routes.TIBET}
-          onClick={onNavigate}
-          className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#d9991a] transition-colors hover:text-[#b37a12]"
-        >
-          Tibet Trip
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
-      </div>
-
       <div className="grid grid-cols-2 gap-6">
         <SubCategoryColumn
           title="Tibet Trip"
