@@ -56,6 +56,24 @@ const reviews: Review[] = [
     date: '2025-12-20',
     image: '/about/ready-to-explore.webp',
   },
+  {
+    name: 'Roger & Edna Kauffman',
+    location: 'Canberra, ACT, Australia',
+    avatar: '',
+    text: 'Our cycling journey from Lhasa, Tibet, to Kathmandu, Nepal, was an unforgettable experience. From the moment we arrived, Sanjib Basnet and his team at Himalaya Mountainbikes ensured every aspect of the trip was professionally organized. The excellent bikes, reliable support vehicles, delicious meals, and outstanding guidance made the adventure enjoyable and worry-free. As an older group of cyclists, we especially appreciated Sanjib\'s attention to our pace, safety, and comfort throughout the journey. His mechanical expertise and ability to handle every situation with professionalism gave us complete confidence. Having completed many long-distance cycling adventures, including rides across Australia, we can honestly say this was one of the best-organized and most memorable trips we have ever experienced. Thank you, Sanjib, for your exceptional leadership, friendship, and unforgettable memories.',
+    rating: 5,
+    date: '2026-07-01',
+    image: '/testimonials/roger-edna.webp',
+  },
+  {
+    name: 'Alessandro & Federicia',
+    location: 'Italy',
+    avatar: '',
+    text: 'Our honeymoon trip to Nepal was a truly special and unforgettable experience, and choosing the Langtang Valley Trek made it even more memorable. Since this was such an important moment in our lives, we wanted everything to be well organized, without any hassle or misunderstandings. From the very beginning, Sanjib and his team took care of every detail with great professionalism, kindness, and attention. Everything was arranged perfectly, allowing us to relax and fully enjoy the beauty of the mountains and the warmth of the local people. We are sincerely grateful to Sanjib and his team for making our honeymoon so smooth and stress-free. We highly recommend them to anyone looking for a reliable, professional, and friendly trekking company in Nepal. Thank you for giving us memories that we will cherish forever!',
+    rating: 5,
+    date: '2026-07-01',
+    image: '/testimonials/alessandro-federicia.webp',
+  },
 ]
 
 const AUTO_ROTATE_INTERVAL = 5000
