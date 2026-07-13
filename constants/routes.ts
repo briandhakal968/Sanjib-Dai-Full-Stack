@@ -84,5 +84,5 @@ export const Routes = {
   FAQ: '/faq',
   USEFUL_INFO: '/useful-info',
   PRIVACY_POLICY: '/privacy-policy',
-  TERMS_OF_SERVICE: '/terms',
+  TERMS_OF_SERVICE: '/terms-and-conditions',
 } as const;
