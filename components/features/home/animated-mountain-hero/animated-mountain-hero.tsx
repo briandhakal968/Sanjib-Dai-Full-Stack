@@ -152,7 +152,7 @@ export function AnimatedMountainHero({
           </button>
 
           {/* Slide indicators (dots) */}
-          <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-5">
+          <div className="absolute bottom-3 left-6 z-20 flex gap-2 sm:bottom-5">
             {slides.map((_, i) => (
               <button
                 key={i}
