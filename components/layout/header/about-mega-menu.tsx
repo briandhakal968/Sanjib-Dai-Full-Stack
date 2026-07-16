@@ -48,7 +48,7 @@ const aboutCards: AboutCard[] = [
 export function AboutMegaMenu({ onNavigate }: AboutMegaMenuProps): ReactNode {
   return (
     <div
-      className="absolute left-1/2 top-full z-50 mt-0 w-[960px] -translate-x-1/2 rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl"
+      className="absolute left-0 top-full z-50 mt-0 w-[960px] rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl"
       role="menu"
     >
       <div className="mb-3 flex items-center justify-between">

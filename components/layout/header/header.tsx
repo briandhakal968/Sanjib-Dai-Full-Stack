@@ -78,7 +78,7 @@ export function Header(): ReactNode {
               </Link>
 
               {/* Desktop navigation */}
-              <nav className="hidden flex-1 items-center justify-end lg:flex">
+              <nav className="hidden flex-1 items-center justify-end overflow-visible lg:flex">
                 <NavMenu scrolled={scrolled} />
               </nav>
 

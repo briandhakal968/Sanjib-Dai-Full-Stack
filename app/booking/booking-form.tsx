@@ -15,6 +15,7 @@
 import { useState } from 'react';
 import type { JSX } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { format } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -29,6 +30,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { MultiMonthCalendar } from '@/components/features/booking/multi-month-calendar';
 import { formatPrice } from '@/lib/formatters';
 import { placeholderImages } from '@/config/demo-images';
+import { Routes } from '@/constants/routes';
 import type { Trek } from '@/types/trek';
 
 const bookingSchema = z.object({
@@ -40,6 +42,9 @@ const bookingSchema = z.object({
   date: z.string().min(1, 'Preferred date is required'),
   passengers: z.number().int().min(1, 'At least 1 passenger is required').max(20, 'Maximum 20 passengers'),
   specialRequests: z.string().optional(),
+  agreeToTerms: z.boolean().refine((val) => val === true, {
+    message: 'You must agree to the terms and conditions',
+  }),
 });
 
 type BookingFormData = z.infer<typeof bookingSchema>;
@@ -266,6 +271,29 @@ export function BookingForm({ tour }: BookingFormProps): JSX.Element {
               />
             </div>
 
+            {/* Terms and conditions checkbox */}
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                id="agreeToTerms"
+                {...register('agreeToTerms')}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-[#d9991a] focus:ring-[#d9991a]"
+              />
+              <label htmlFor="agreeToTerms" className="text-xs text-gray-500">
+                By completing this booking you agree to our{' '}
+                <Link href={Routes.TERMS_OF_SERVICE} className="font-medium text-gray-700 underline hover:text-[#d9991a]" target="_blank" rel="noopener noreferrer">
+                  Terms and Conditions
+                </Link>{' '}
+                and{' '}
+                <Link href={Routes.PRIVACY_POLICY} className="font-medium text-gray-700 underline hover:text-[#d9991a]" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </Link>.
+              </label>
+            </div>
+            {errors.agreeToTerms && (
+              <p className="text-xs text-red-500">{errors.agreeToTerms.message}</p>
+            )}
+
             {/* Complete Booking button inside the card */}
             <Button
               type="submit"
@@ -277,9 +305,6 @@ export function BookingForm({ tour }: BookingFormProps): JSX.Element {
             >
               {submitting ? 'Processing...' : 'Complete Booking'}
             </Button>
-            <p className="font-medium text-center text-xs text-gray-500">
-              By completing this booking you agree to our Terms of Service and Privacy Policy.
-            </p>
           </div>
         </motion.div>
       </motion.form>

@@ -95,7 +95,7 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
       </div>
       {/* Hidden preloader for dynamic mega menu card images (Trekking, Peak Climbing, etc.) */}
       <MegaMenuPreloader />
-    <ul className="flex items-center gap-0">
+    <ul className="flex items-center gap-0 overflow-visible">
       {items.map((item) => {
         const hasDropdown =
           (Array.isArray(item.children) && item.children.length > 0) ||
@@ -166,7 +166,7 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
               </div>
             )}
 
-            {hasDropdown && isDropdownOpen && item.label === 'Tibet Bottom' && (
+            {hasDropdown && isDropdownOpen && item.label === 'Tibet' && (
               <div
                 onMouseEnter={() => handleMouseEnter(item.label)}
                 onMouseLeave={handleMouseLeave}
@@ -184,7 +184,7 @@ export function NavMenu({ scrolled }: NavMenuProps): ReactNode {
               </div>
             )} */}
 
-            {hasDropdown && isDropdownOpen && item.label !== 'About' && item.label !== 'Trekking' && item.label !== 'Peak Climbing' && item.label !== 'Mountain Biking' && item.label !== 'Tibet Bottom' && item.label !== 'Other Trips' && (
+            {hasDropdown && isDropdownOpen && item.label !== 'About' && item.label !== 'Trekking' && item.label !== 'Peak Climbing' && item.label !== 'Mountain Biking' && item.label !== 'Tibet' && item.label !== 'Other Trips' && (
               <div
                 className="absolute left-0 top-full z-50 mt-0 max-h-[70vh] w-56 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg"
                 onMouseEnter={() => handleMouseEnter(item.label)}
