@@ -459,7 +459,7 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
             <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <Search className="h-4 w-4 text-text" aria-hidden="true" />
-                <h3 className="text-sm font-bold text-navy">SEO</h3>
+                <h3 className="text-sm font-bold text-navy">SEO Analysis</h3>
               </div>
             </div>
             <div className="space-y-4 p-5">
