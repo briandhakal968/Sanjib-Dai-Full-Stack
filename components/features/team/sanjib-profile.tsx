@@ -14,6 +14,7 @@ import {
   MapPin,
   Clock,
   Compass,
+  Mail,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Routes } from '@/constants/routes';
@@ -24,6 +25,7 @@ interface InfoField {
   icon: JSX.Element;
   label: string;
   value: string;
+  href?: string;
 }
 
 const infoFields: InfoField[] = [
@@ -47,6 +49,12 @@ const infoFields: InfoField[] = [
     label: 'Specialties',
     value: 'Trekking, Climbing, Biking',
   },
+  {
+    icon: <Mail className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />,
+    label: 'Email',
+    value: 'sanjib.machang@gmail.com',
+    href: 'mailto:sanjib.machang@gmail.com',
+  },
 ];
 
 export function SanjibProfile(): JSX.Element {
@@ -68,24 +76,24 @@ export function SanjibProfile(): JSX.Element {
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.7, ease: easeOut }}
           >
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-3 gap-3 sm:gap-4">
               <div className="space-y-3 sm:space-y-4">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
                   <Image
                     src="/team/sanjib-1.jpg"
                     alt="Sanjib - Founder"
                     fill
-                    sizes="(max-width: 1024px) 50vw, 25vw"
+                    sizes="(max-width: 1024px) 33vw, 20vw"
                     className="object-cover"
                     loading="lazy"
                   />
                 </div>
                 <div className="relative aspect-square overflow-hidden rounded-2xl">
                   <Image
-                    src="/team/sanjib-3.jpg"
+                    src="/team/sanjib-5.jpeg"
                     alt="Sanjib on expedition"
                     fill
-                    sizes="(max-width: 1024px) 50vw, 25vw"
+                    sizes="(max-width: 1024px) 33vw, 20vw"
                     className="object-cover"
                     loading="lazy"
                   />
@@ -97,7 +105,7 @@ export function SanjibProfile(): JSX.Element {
                     src="/team/sanjib-2.jpg"
                     alt="Sanjib guiding"
                     fill
-                    sizes="(max-width: 1024px) 50vw, 25vw"
+                    sizes="(max-width: 1024px) 33vw, 20vw"
                     className="object-cover"
                     loading="lazy"
                   />
@@ -107,7 +115,19 @@ export function SanjibProfile(): JSX.Element {
                     src="/team/sanjib-4.jpg"
                     alt="Sanjib in the Himalayas"
                     fill
-                    sizes="(max-width: 1024px) 50vw, 25vw"
+                    sizes="(max-width: 1024px) 33vw, 20vw"
+                    className="object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+              <div className="space-y-3 pt-12 sm:space-y-4 sm:pt-24">
+                <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
+                  <Image
+                    src="/team/sanjib-6.webp"
+                    alt="Sanjib in the mountains"
+                    fill
+                    sizes="(max-width: 1024px) 33vw, 20vw"
                     className="object-cover"
                     loading="lazy"
                   />
@@ -168,7 +188,13 @@ export function SanjibProfile(): JSX.Element {
                       {field.label}
                     </dt>
                     <dd className="mt-0.5 text-sm font-extrabold text-navy sm:text-base">
-                      {field.value}
+                      {field.href ? (
+                        <a href={field.href} className="hover:underline">
+                          {field.value}
+                        </a>
+                      ) : (
+                        field.value
+                      )}
                     </dd>
                   </div>
                 </div>

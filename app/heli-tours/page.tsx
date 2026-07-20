@@ -76,69 +76,45 @@ export default async function HeliToursPage(): Promise<JSX.Element> {
         backgroundImage={categoryBanner ?? placeholderImages.tour}
       />
 
-      {/* Information / Notice section */}
-      <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-10 text-center">
-            <span className="inline-block rounded-full bg-amber-100 px-4 py-1 text-xs font-bold uppercase tracking-[0.2em] text-amber-700">
-              Important Information
-            </span>
-            <h2 className="mt-4 text-3xl font-extrabold text-navy sm:text-4xl">
-              Add a Helicopter Experience to Your Nepal Trip
-            </h2>
-          </div>
+      {/* Heli Experience Introduction */}
+      <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-20 bg-gray-50">
+        <div className="mx-auto max-w-4xl space-y-6 text-base leading-relaxed text-gray-700">
+          <p>
+            A helicopter flight in the Himalayas is more than just transportation—it&apos;s an
+            unforgettable experience. As you soar above snow-capped peaks, glaciers, deep
+            valleys, and remote mountain villages, you&apos;ll gain a completely different
+            perspective of Nepal&apos;s breathtaking landscapes.
+          </p>
+          <p>
+            Whether you&apos;re short on time, prefer to avoid long descents, or simply want to
+            make your adventure even more memorable, a helicopter return is the perfect option.
+          </p>
 
-          <div className="grid gap-10 lg:grid-cols-5 lg:items-start">
-            <div className="space-y-5 text-base leading-relaxed text-gray-700 lg:col-span-3">
-              <p>
-                Add an unforgettable helicopter experience to your Nepal adventure! Whether
-                you&apos;re trekking to Everest Base Camp, climbing a peak, or exploring the
-                Himalayas, we can customize your itinerary with a scenic helicopter ride
-                before, during, or after your trip.
-              </p>
-              <p>
-                Skip the long return trek from Everest Base Camp by taking a helicopter from
-                near the base camp or along the trail back to Lukla, saving valuable time
-                while enjoying spectacular aerial views of the Himalayas. You can also choose
-                a helicopter flight to Lukla at the start of your trek or climb, avoiding
-                airport delays and beginning your adventure in comfort.
-              </p>
-              <p>
-                Contact us to customize your selected Nepal trip with a helicopter ride and
-                create a truly unforgettable Himalayan experience.
-              </p>
-            </div>
+          <h3 className="!mt-10 text-2xl font-bold text-navy">Why Choose a Helicopter Return?</h3>
+          <ul className="space-y-3 text-gray-700">
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+              Save valuable time if you have a short holiday but still want to experience a Himalayan trek.
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+              Skip the long downhill walk after reaching your destination and avoid retracing the same trail.
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+              Enjoy spectacular aerial views of mountains, glaciers, rivers, and valleys that few people ever experience.
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+              Travel in comfort after days of trekking at high altitude.
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+              Create a once-in-a-lifetime memory that will stay with you forever.
+            </li>
+          </ul>
 
-            <aside className="rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-sm lg:col-span-2">
-              <h3 className="text-lg font-bold text-navy">Why add a Heli Experience?</h3>
-              <ul className="mt-4 space-y-3 text-sm text-gray-700">
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
-                  Helicopter return from Everest Base Camp, skipping days of trekking
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
-                  Helicopter flight to Lukla, avoiding flight delays at the start of your trek
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
-                  Spectacular aerial views of the Himalayas on every helicopter ride
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
-                  Heli rides tailored to fit any existing trek, climb, or tour itinerary
-                </li>
-              </ul>
-
-              <Button asChild variant="default" size="lg" className="mt-6 w-full bg-amber-600 text-white hover:bg-amber-700">
-                <Link href={Routes.CONTACT}>
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                  Customize Your Heli Experience
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            </aside>
-          </div>
+          <h3 className="!mt-10 text-2xl font-bold text-navy">Available on Many of Our Adventures</h3>
         </div>
       </section>
 
