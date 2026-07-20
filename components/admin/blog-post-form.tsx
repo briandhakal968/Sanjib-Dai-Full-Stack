@@ -97,10 +97,6 @@ function analyzeSeo(
   const checks: Array<{ label: string; passed: boolean }> = [];
   const kw = focusKeyword.trim().toLowerCase();
 
-  if (!kw) {
-    return { checks: [], score: 'bad' };
-  }
-
   const plainContent = content.replace(/<[^>]+>/g, '').toLowerCase();
   const titleLower = title.toLowerCase();
   const slugLower = slug.toLowerCase();
@@ -624,8 +620,7 @@ export function BlogPostForm({ post }: BlogPostFormProps): JSX.Element {
               </div>
 
               {/* SEO Analysis Checks */}
-              {seoAnalysis.checks.length > 0 && (
-                <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
                   <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-900">
                     SEO Analysis
                   </p>
@@ -644,7 +639,6 @@ export function BlogPostForm({ post }: BlogPostFormProps): JSX.Element {
                     ))}
                   </ul>
                 </div>
-              )}
             </div>
           </div>
         </div>

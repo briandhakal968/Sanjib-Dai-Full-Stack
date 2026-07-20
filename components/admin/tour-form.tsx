@@ -80,9 +80,7 @@ function analyzeSeo(
   const checks: Array<{ label: string; passed: boolean }> = [];
   const kw = focusKeyword.trim().toLowerCase();
 
-  if (!kw) {
-    return { checks: [], score: 'bad' };
-  }
+  const noKeyword = !kw;
 
   const plainContent = content.replace(/<[^>]+>/g, '').toLowerCase();
   const titleLower = title.toLowerCase();
@@ -979,9 +977,8 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
                         </button>
                       </span>
                     ))}
-                  </div>
-                )}
-              </div>
+                </div>
+            </div>
             </CardContent>
           </Card>
 
@@ -1503,8 +1500,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
               </div>
 
               {/* SEO Analysis Checks */}
-              {seoAnalysis.checks.length > 0 && (
-                <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
                   <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-900">
                     SEO Analysis
                   </p>
