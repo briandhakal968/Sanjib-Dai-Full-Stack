@@ -61,7 +61,7 @@ const TEAM_IMAGE = '/team/sanjib-new.webp'
 const SANJIB_GALLERY = [
   '/team/sanjib-1.jpg',
   '/team/sanjib-2.jpg',
-  '/team/sanjib-6.webp',
+  '/team/sanjib-5.jpeg',
   '/team/sanjib-4.jpg',
   '/team/sanjib-5.jpg',
 ]
