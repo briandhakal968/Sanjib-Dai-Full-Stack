@@ -2,7 +2,7 @@
 
 import { Fragment, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { Briefcase, MapPin, Award, Mountain, Globe, CheckCircle2 } from 'lucide-react'
+import { Briefcase, MapPin, Award, Mountain, Globe, CheckCircle2, Mail } from 'lucide-react'
 import Image from 'next/image'
 import { cn } from '@/lib/cn'
 
@@ -81,6 +81,7 @@ export interface PersonData {
   basedIn: string
   experience: string
   specialties: string
+  email?: string
   image: string
   strengthsLeft: string[]
   strengthsRight: string[]
@@ -153,6 +154,10 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
     { icon: Award, title: 'Experience', value: data.experience },
     { icon: Mountain, title: 'Specialties', value: data.specialties },
   ]
+
+  if (data.email) {
+    strengths.push({ icon: Mail, title: 'Email', value: data.email })
+  }
 
   return (
     <motion.section
@@ -301,7 +306,13 @@ export function PersonHeroSection({ data, personIndex }: TeamMember) {
                             {item.title}
                           </dt>
                           <dd className="mt-0.5 text-xs font-extrabold text-navy sm:text-sm">
-                            {item.value}
+                            {item.title === 'Email' ? (
+                              <a href={`mailto:${item.value}`} className="hover:underline">
+                                {item.value}
+                              </a>
+                            ) : (
+                              item.value
+                            )}
                           </dd>
                         </div>
                       </div>

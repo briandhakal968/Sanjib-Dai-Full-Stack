@@ -94,6 +94,7 @@ export const peopleData: PersonData[] = [
     basedIn: 'Kathmandu, Nepal',
     experience: '19+ Years',
     specialties: 'Trekking, Climbing, Biking',
+    email: 'sanjib.machang@gmail.com',
     image: TEAM_IMAGE,
     rightImage: '/team/sanjib-main.jpeg',
     facebook: 'https://www.facebook.com/sanjib.basnet',
