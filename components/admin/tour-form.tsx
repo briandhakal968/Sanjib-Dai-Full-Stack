@@ -978,6 +978,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
                       </span>
                     ))}
                 </div>
+              )}
             </div>
             </CardContent>
           </Card>
@@ -1519,7 +1520,6 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
                     ))}
                   </ul>
                 </div>
-              )}
             </div>
           </div>
 
