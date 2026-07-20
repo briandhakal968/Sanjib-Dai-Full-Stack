@@ -1409,7 +1409,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
             <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-text" />
-                <h3 className="text-sm font-bold text-navy">SEO Analysis (Yoast)</h3>
+                <h3 className="text-sm font-bold text-navy">SEO Analysis</h3>
               </div>
               {focusKeyword && (
                 <div className="flex items-center gap-2">
@@ -1503,7 +1503,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
               </div>
 
               {/* SEO Analysis Checks */}
-              {focusKeyword && seoAnalysis.checks.length > 0 && (
+              {seoAnalysis.checks.length > 0 && (
                 <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
                   <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-900">
                     SEO Analysis
