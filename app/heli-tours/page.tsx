@@ -112,9 +112,20 @@ export default async function HeliToursPage(): Promise<JSX.Element> {
               <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
               Create a once-in-a-lifetime memory that will stay with you forever.
             </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+              Available on many of our adventures — check individual packages for helicopter return options.
+            </li>
           </ul>
 
-          <h3 className="!mt-10 text-2xl font-bold text-navy">Available on Many of Our Adventures</h3>
+          <div className="!mt-8">
+            <Link href={Routes.CONTACT}>
+              <Button variant="primary" className="inline-flex items-center gap-2">
+                Contact Us to Customize Your Trip
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
