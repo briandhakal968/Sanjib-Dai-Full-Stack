@@ -57,6 +57,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/media', label: 'Media Library', icon: ImageIcon },
+  { href: '/admin/inquiry-and-submission', label: 'Inquiry & Submission', icon: Mail },
   {
     href: '/admin/blog',
     label: 'Blog',
@@ -139,7 +140,6 @@ const navItems: NavItem[] = [
       { href: '/admin/tibet/new', label: 'Add New Package', icon: Plus },
     ],
   },
-  { href: '/admin/inquiry-and-submission', label: 'Inquiry & Submission', icon: Mail },
   { href: '/admin/faq', label: 'FAQ', icon: HelpCircle },
   { href: '/admin/admins', label: 'Admins', icon: ShieldCheck },
 ];
