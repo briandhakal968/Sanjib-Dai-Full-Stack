@@ -120,7 +120,7 @@ export default async function HeliToursPage(): Promise<JSX.Element> {
 
           <div className="!mt-8">
             <Link href={Routes.CONTACT}>
-              <Button variant="primary" className="inline-flex items-center gap-2">
+              <Button variant="primary" className="inline-flex items-center gap-2 bg-yellow text-white hover:bg-yellow/90">
                 Contact Us to Customize Your Helicopter Trip
                 <ArrowRight className="h-4 w-4" />
               </Button>
