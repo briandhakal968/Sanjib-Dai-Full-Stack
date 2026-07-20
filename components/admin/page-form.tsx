@@ -32,6 +32,8 @@ import {
   Library,
   FileText,
   Layout,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -88,6 +90,64 @@ const DEFAULT_SECTIONS: PageSection[] = [
     content: '<p>Start writing the page content here…</p>',
   },
 ];
+
+/**
+ * Yoast-style SEO analysis - checks keyword presence in various fields.
+ */
+function analyzeSeo(
+  focusKeyword: string,
+  title: string,
+  slug: string,
+  content: string,
+  seoDescription: string,
+): { checks: Array<{ label: string; passed: boolean }>; score: 'good' | 'ok' | 'bad' } {
+  const checks: Array<{ label: string; passed: boolean }> = [];
+  const kw = focusKeyword.trim().toLowerCase();
+
+  const plainContent = content.replace(/<[^>]+>/g, '').toLowerCase();
+  const titleLower = title.toLowerCase();
+  const slugLower = slug.toLowerCase();
+  const descLower = seoDescription.toLowerCase();
+
+  checks.push({
+    label: 'Focus keyword appears in the SEO title',
+    passed: titleLower.includes(kw),
+  });
+
+  checks.push({
+    label: 'Focus keyword appears in the URL/slug',
+    passed: slugLower.includes(kw.replace(/\s+/g, '-')),
+  });
+
+  checks.push({
+    label: 'Focus keyword appears in the meta description',
+    passed: descLower.includes(kw),
+  });
+
+  const firstParagraph = plainContent.split('</p>')[0] ?? plainContent;
+  checks.push({
+    label: 'Focus keyword appears in the first paragraph',
+    passed: firstParagraph.includes(kw),
+  });
+
+  const wordCount = plainContent.split(/\s+/).filter(Boolean).length;
+  checks.push({
+    label: `Content has at least 300 words (currently ${wordCount})`,
+    passed: wordCount >= 300,
+  });
+
+  const keywordCount = (plainContent.match(new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) ?? []).length;
+  const density = wordCount > 0 ? (keywordCount / wordCount) * 100 : 0;
+  checks.push({
+    label: `Keyword density is between 1-3% (currently ${density.toFixed(1)}%)`,
+    passed: density >= 1 && density <= 3,
+  });
+
+  const passedCount = checks.filter((c) => c.passed).length;
+  const score: 'good' | 'ok' | 'bad' = passedCount === checks.length ? 'good' : passedCount >= checks.length / 2 ? 'ok' : 'bad';
+
+  return { checks, score };
+}
 
 /**
  * Build a list of page sections from a stored page. If a page has no sections
@@ -184,6 +244,8 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
   const seoTitle = watch('seoTitle') ?? '';
   const seoDescription = watch('seoDescription') ?? '';
   const focusKeyword = watch('focusKeyword') ?? '';
+
+  const seoAnalysis = analyzeSeo(focusKeyword, titleValue, slugValue, contentHtml, seoDescription);
 
   useEffect(() => {
     if (!titleValue) return;
@@ -530,6 +592,27 @@ export function PageForm({ page }: PageFormProps): JSX.Element {
                 <p className="font-medium mt-0.5 text-sm text-gray-900 line-clamp-2">
                   {seoDescription || 'No meta description set.'}
                 </p>
+              </div>
+
+              {/* SEO Analysis Checks */}
+              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-900">
+                  SEO Analysis
+                </p>
+                <ul className="space-y-1.5">
+                  {seoAnalysis.checks.map((check, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-xs">
+                      {check.passed ? (
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-600" />
+                      ) : (
+                        <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />
+                      )}
+                      <span className={check.passed ? 'text-green-700' : 'text-red-600'}>
+                        {check.label}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
