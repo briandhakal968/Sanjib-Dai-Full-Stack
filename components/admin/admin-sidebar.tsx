@@ -139,9 +139,7 @@ const navItems: NavItem[] = [
       { href: '/admin/tibet/new', label: 'Add New Package', icon: Plus },
     ],
   },
-  { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
-  { href: '/admin/plan-your-trip', label: 'Plan Your Trip', icon: Map },
-  { href: '/admin/contact', label: 'Contact Form', icon: Mail },
+  { href: '/admin/inquiry-and-submission', label: 'Inquiry & Submission', icon: Mail },
   { href: '/admin/faq', label: 'FAQ', icon: HelpCircle },
   { href: '/admin/admins', label: 'Admins', icon: ShieldCheck },
 ];
