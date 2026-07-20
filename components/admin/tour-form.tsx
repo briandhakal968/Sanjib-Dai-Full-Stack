@@ -1409,7 +1409,7 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
             <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-text" />
-                <h3 className="text-sm font-bold text-navy">SEO Analysis</h3>
+                <h3 className="text-sm font-bold text-navy">SEO Optimization</h3>
               </div>
               {focusKeyword && (
                 <div className="flex items-center gap-2">
