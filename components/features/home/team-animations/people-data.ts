@@ -64,6 +64,7 @@ const SANJIB_GALLERY = [
   '/team/sanjib-5.jpeg',
   '/team/sanjib-4.jpg',
   '/team/sanjib-5.jpg',
+  '/team/sanjib-6.webp',
 ]
 
 /**
@@ -160,6 +161,7 @@ export const peopleData: PersonData[] = [
       '/team/anisha-3.webp',
       '/team/anisha-4.webp',
       '/team/anisha-5.webp',
+      '/team/anisha-6.webp',
     ],
   },
 ]

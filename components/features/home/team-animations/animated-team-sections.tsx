@@ -382,9 +382,9 @@ export function GallerySection({ images }: { images: string[] }) {
   // Layout designed for 5 images:
   //   Row 1: [1 wide, 1 square, 1 square]
   //   Row 2: [1 square, 1 square, 1 wide]  (mirrored)
-  const capped = images.slice(0, 5)
-  const top = capped.slice(0, 3) // images 0,1,2
-  const bottom = capped.slice(2, 5) // images 2,3,4 (overlap the middle image for the "Z" pattern)
+  const capped = images.slice(0, 6)
+  const top = capped.slice(0, 3)
+  const bottom = capped.slice(3, 6)
 
   return (
     <motion.section
