@@ -86,14 +86,14 @@ function DayCard({
           <div className="mt-2 space-y-2">
             {day.image && resolveMediaUrl(day.image) ? (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl border border-gray-200 sm:w-1/4">
+                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl border border-gray-200 sm:w-2/5">
                   <img
                     src={resolveMediaUrl(day.image)}
                     alt={day.title || `Day ${day.day}`}
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="sm:w-3/4">
+                <div className="sm:w-3/5">
                   {day.description && (
                     <div
                       className="[&_p]:font-medium [&_p]:text-sm [&_p]:sm:text-base [&_p]:leading-relaxed [&_p]:text-gray-800 [&_p]:mb-2 last:[&_p]:mb-0"
