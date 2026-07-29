@@ -12,14 +12,12 @@
 import type { JSX } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { trekService } from '@/services/endpoints/trekking';
 import { TrekkingStyleHero } from '@/components/layout/hero/trekking-style-hero';
 import { placeholderImages } from '@/config/demo-images';
 import { BookingForm } from './booking-form';
+import { serverApiGet } from '@/lib/utils';
+import type { ApiResponse } from '@/types/common';
 import type { Trek } from '@/types/trek';
-
-/** Render dynamically so the booking always fetches fresh tour data. */
-export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Book Your Tour | Yakspirit Adventures',
@@ -29,15 +27,21 @@ export const metadata: Metadata = {
 /**
  * Fetches the tour selected for booking.
  *
- * @param id - The tour external id.
- * @returns The resolved Trekking or null.
+ * @param id - The tour slug.
+ * @returns The resolved Trek or null.
  */
 async function fetchTour(id: string): Promise<Trek | null> {
   try {
-    const response = await trekService.getBySlug(id);
-    if (response.success && response.data) {
+    const response = await serverApiGet<ApiResponse<Trek>>(`/api/tours/${id}`);
+    if (response?.success && response.data) {
       return response.data;
     }
+  } catch {
+    // Return null when the API is unavailable.
+  }
+
+  return null;
+}
   } catch {
     // Return null when the API is unavailable.
   }
