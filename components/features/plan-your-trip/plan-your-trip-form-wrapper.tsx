@@ -51,7 +51,7 @@ export function PlanYourTripFormWrapper(): JSX.Element {
         <button
           type="button"
           onClick={handleSubmitAnother}
-          className="mt-6 inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text"
+          className="mt-6 inline-flex items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
         >
           Submit Another Inquiry
         </button>

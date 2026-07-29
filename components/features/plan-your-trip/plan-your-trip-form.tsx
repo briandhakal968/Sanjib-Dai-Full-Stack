@@ -45,14 +45,7 @@ const STEPS = [
   { id: 5, label: 'Contact', icon: Send, question: 'Please add your details.' },
 ];
 
-const DESTINATIONS = [
-  { value: 'everest', label: 'Everest Region' },
-  { value: 'annapurna', label: 'Annapurna Region' },
-  { value: 'langtang', label: 'Langtang Region' },
-  { value: 'manaslu', label: 'Manaslu Region' },
-  { value: 'mustang', label: 'Upper Mustang' },
-  { value: 'kanchenjunga', label: 'Kanchenjunga Region' },
-];
+
 
 const ACCOMMODATION_OPTIONS = [
   { value: 'basic', label: 'Basic Tea Houses' },
@@ -155,7 +148,6 @@ function validateStep(step: number, values: PlanYourTripValues): Record<string, 
     }
     case 2: {
       if (!values.activity) errors.activity = 'Please select an activity';
-      if (values.activity === 'trekking' && !values.destination) errors.destination = 'Please select a destination';
       break;
     }
     case 3: {
@@ -284,31 +276,7 @@ function BudgetRangeSlider({
   );
 }
 
-const DEST_ACTIVITY_MAP: Record<string, string[]> = {
-  everest: ['trekking', 'peak-climbing', 'mountain-biking'],
-  annapurna: ['trekking', 'peak-climbing', 'mountain-biking'],
-  langtang: ['trekking', 'peak-climbing', 'mountain-biking'],
-  manaslu: ['trekking', 'peak-climbing', 'mountain-biking'],
-  mustang: ['trekking', 'mountain-biking'],
-  kanchenjunga: ['trekking', 'peak-climbing', 'mountain-biking'],
-};
 
-function buildPackageMap(tours: Trek[]): Record<string, string[]> {
-  const map: Record<string, string[]> = {};
-  for (const dest of DESTINATIONS) {
-    const trekKey = `${dest.value}-trekking`;
-    const trekTours = tours.filter((t) => {
-      if (t.category !== 'trekking') return false;
-      const region = (t.region ?? '').toLowerCase();
-      const title = t.title.toLowerCase();
-      return region.includes(dest.value) || title.includes(dest.value);
-    });
-    if (trekTours.length > 0) {
-      map[trekKey] = trekTours.map((t) => t.title);
-    }
-  }
-  return map;
-}
 
 export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTripFormProps) {
   const [step, setStep] = useState(0);
@@ -334,8 +302,6 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
     loadTours();
   }, []);
 
-  const dynamicPackages = buildPackageMap(allTours);
-
   const updateValue = useCallback(<K extends keyof PlanYourTripValues>(
     field: K,
     value: PlanYourTripValues[K]
@@ -346,10 +312,6 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
         next.numberOfPeople = value === 'single' ? '1' : value === 'not-sure' ? 'decide-later' : '2';
       }
       if (field === 'activity') {
-        next.packages = [];
-        if (value !== 'trekking') next.destination = '';
-      }
-      if (field === 'destination') {
         next.packages = [];
       }
       return next;
@@ -400,16 +362,11 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
     });
   }, []);
 
-  function getPackagesForActivity(activity: string, destination: string): string[] {
-    if (activity === 'trekking' && destination) {
-      return dynamicPackages[`${destination}-trekking`] ?? [];
-    }
-    if (activity === 'peak-climbing' || activity === 'mountain-biking') {
-      return allTours
-        .filter((t) => t.category === activity)
-        .map((t) => t.title);
-    }
-    return [];
+  function getPackagesForActivity(activity: string): string[] {
+    if (!activity) return [];
+    return allTours
+      .filter((t) => t.category === activity)
+      .map((t) => t.title);
   }
 
   const renderStep0 = () => (
@@ -532,7 +489,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
   );
 
   const renderStep2 = () => {
-    const packages = getPackagesForActivity(values.activity, values.destination);
+    const packages = getPackagesForActivity(values.activity);
 
     return (
       <div className="space-y-6">
@@ -565,38 +522,9 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
           {errors.activity && <p className="font-medium mt-2 text-xs text-red-500">{errors.activity}</p>}
         </div>
 
-        {values.activity === 'trekking' && (
-          <div>
-            <p className="mb-3 text-sm font-semibold text-gray-700">Destination Region</p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {DESTINATIONS.map((dest) => {
-                const selected = values.destination === dest.value;
-                return (
-                  <button
-                    key={dest.value}
-                    type="button"
-                    onClick={() => updateValue('destination', dest.value)}
-                    className={cn(
-                      'rounded-xl border-2 px-4 py-3 text-left text-sm font-semibold transition-all',
-                      selected
-                        ? 'border-yellow bg-yellow/20 text-text'
-                        : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
-                    )}
-                  >
-                    {dest.label}
-                  </button>
-                );
-              })}
-            </div>
-            {errors.destination && <p className="font-medium mt-2 text-xs text-red-500">{errors.destination}</p>}
-          </div>
-        )}
-
         {values.activity && (
           <div>
-            <p className="mb-3 text-sm font-semibold text-gray-700">
-              {values.activity === 'trekking' ? 'Available Treks' : 'Available Tours'}
-            </p>
+            <p className="mb-3 text-sm font-semibold text-gray-700">Available Tours</p>
             {toursLoading ? (
               <div className="flex items-center gap-2 text-sm text-gray-500">
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -629,8 +557,6 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                   );
                 })}
               </div>
-            ) : values.activity === 'trekking' && !values.destination ? (
-              <p className="font-medium text-sm text-gray-400 italic">Select a destination region to see available treks.</p>
             ) : (
               <p className="font-medium text-sm text-gray-400 italic">No packages available for this selection yet.</p>
             )}
@@ -847,7 +773,7 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                     active
                       ? 'bg-yellow text-white shadow-md ring-2 ring-yellow/30'
                       : completed
-                        ? 'bg-white text-white'
+                        ? 'bg-white text-navy border border-navy/20'
                         : 'bg-white/80 text-gray-500 border border-gray-300 shadow-sm'
                   )}
                 >
