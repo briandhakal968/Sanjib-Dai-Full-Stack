@@ -928,19 +928,50 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  const validateField = (field: string, value: string): string | undefined => {
+    const trimmed = value.trim();
+    switch (field) {
+      case 'name':
+        if (!trimmed) return 'Name is required';
+        if (trimmed.length < 2) return 'Name must be at least 2 characters';
+        if (!/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u.test(trimmed)) return 'Name cannot contain numbers or special characters';
+        return undefined;
+      case 'email':
+        if (!trimmed) return 'Email is required';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return 'Please enter a valid email';
+        return undefined;
+      case 'phone':
+        if (!trimmed) return 'Phone number is required';
+        if (trimmed.length < 7) return 'Phone must be at least 7 characters';
+        if (!/^\+?[\d\s\-()]+$/.test(trimmed)) return 'Phone can only contain digits, +, -, spaces, and parentheses';
+        return undefined;
+      case 'country':
+        if (!trimmed) return 'Country is required';
+        if (trimmed.length < 2) return 'Country must be at least 2 characters';
+        if (!/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u.test(trimmed)) return 'Country cannot contain numbers';
+        return undefined;
+      default:
+        return undefined;
+    }
+  };
+
+  const handleFieldChange = (field: string, value: string): void => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    const error = validateField(field, value);
+    setFormErrors((prev) => {
+      const next = { ...prev };
+      if (error) next[field] = error;
+      else delete next[field];
+      return next;
+    });
+  };
+
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
-    if (!formData.name.trim()) errs.name = 'Name is required';
-    else if (formData.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
-    else if (!/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u.test(formData.name.trim())) errs.name = 'Name cannot contain numbers or special characters';
-    if (!formData.email.trim()) errs.email = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errs.email = 'Please enter a valid email';
-    if (!formData.phone.trim()) errs.phone = 'Phone number is required';
-    else if (formData.phone.trim().length < 7) errs.phone = 'Phone must be at least 7 characters';
-    else if (!/^\+?[\d\s\-()]+$/.test(formData.phone)) errs.phone = 'Phone can only contain digits, +, -, spaces, and parentheses';
-    if (!formData.country.trim()) errs.country = 'Country is required';
-    else if (formData.country.trim().length < 2) errs.country = 'Country must be at least 2 characters';
-    else if (!/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u.test(formData.country.trim())) errs.country = 'Country cannot contain numbers';
+    ['name', 'email', 'phone', 'country'].forEach((field) => {
+      const error = validateField(field, (formData as Record<string, string>)[field]);
+      if (error) errs[field] = error;
+    });
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -1103,7 +1134,7 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
               type="text"
               required
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) => handleFieldChange('name', e.target.value)}
               className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-text ${
                 formErrors.name ? 'border-red-500' : 'border-[#9ca3af]'
               }`}
@@ -1123,7 +1154,7 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
                 type="email"
                 required
                 value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                onChange={(e) => handleFieldChange('email', e.target.value)}
                 className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-text ${
                   formErrors.email ? 'border-red-500' : 'border-[#9ca3af]'
                 }`}
@@ -1140,7 +1171,7 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
                 type="tel"
                 required
                 value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                onChange={(e) => handleFieldChange('phone', e.target.value)}
                 className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-text ${
                   formErrors.phone ? 'border-red-500' : 'border-[#9ca3af]'
                 }`}
@@ -1161,7 +1192,7 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
                 type="text"
                 required
                 value={formData.country}
-                onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                onChange={(e) => handleFieldChange('country', e.target.value)}
                 className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-text ${
                   formErrors.country ? 'border-red-500' : 'border-[#9ca3af]'
                 }`}

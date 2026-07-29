@@ -91,11 +91,25 @@ export function ContactForm() {
   const handleChange = useCallback(
     (field: keyof ContactFormValues) =>
       (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setValues((prev) => ({ ...prev, [field]: e.target.value }));
-        setErrors((prev) => ({ ...prev, [field]: undefined }));
+        const newValue = e.target.value;
+        const updatedValues = { ...values, [field]: newValue };
+        setValues(updatedValues);
+
+        const result = contactSchema.safeParse(updatedValues);
+        if (!result.success) {
+          const fieldIssue = result.error.issues.find((i) => i.path[0] === field);
+          setErrors((prev) => ({ ...prev, [field]: fieldIssue?.message }));
+        } else {
+          setErrors((prev) => {
+            const next = { ...prev };
+            delete next[field];
+            return next;
+          });
+        }
+
         if (successMessage) setSuccessMessage(null);
       },
-    [successMessage]
+    [values, successMessage]
   );
 
   const handleSubmit = useCallback(
