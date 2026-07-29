@@ -19,6 +19,7 @@ import { useToast } from '@/providers/toast-provider';
 import { apiClient } from '@/services/api/api-client';
 import { Endpoints } from '@/constants/api-endpoints';
 import { CheckCircle2, Send } from 'lucide-react';
+import { errorHandler } from '@/services/error-handler';
 
 /** Contact form field values */
 interface ContactFormValues {
@@ -46,20 +47,20 @@ const contactSchema = z.object({
   name: z
     .string()
     .min(2, 'Name must be at least 2 characters')
-    .regex(/^[\p{L}\s\-'.]+$/u, 'Name cannot contain numbers or special characters'),
+    .regex(/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u, 'Name cannot contain numbers or special characters'),
   email: z.string().email('Please enter a valid email address'),
   phone: z
     .string()
-    .min(7, 'Please enter a valid phone number')
-    .regex(/^\d+$/, 'Phone number must contain only digits'),
+    .min(7, 'Phone must be at least 7 digits')
+    .regex(/^\+?[\d\s\-()]+$/, 'Phone can only contain digits, +, -, spaces, and parentheses'),
   country: z
     .string()
     .min(2, 'Country must be at least 2 characters')
-    .regex(/^[\p{L}\s\-'.]+$/u, 'Country cannot contain numbers'),
+    .regex(/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u, 'Country cannot contain numbers'),
   city: z
     .string()
     .min(2, 'City must be at least 2 characters')
-    .regex(/^[\p{L}\s\-'.]+$/u, 'City cannot contain numbers'),
+    .regex(/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u, 'City cannot contain numbers'),
   subject: z.string().min(2, 'Subject must be at least 2 characters'),
   message: z.string().min(10, 'Message must be at least 10 characters'),
 });
@@ -132,13 +133,9 @@ export function ContactForm() {
         });
         setErrors({});
       } catch (err: unknown) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : 'Something went wrong. Please try again later.';
         toast({
           title: 'Failed to send message',
-          description: message,
+          description: errorHandler.getErrorMessage(err),
           variant: 'error',
         });
       } finally {
