@@ -21,6 +21,8 @@ export function Header(): ReactNode {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const isBookingSuccess = pathname === '/booking/success';
+
   useEffect(() => {
     const handleScroll = (): void => {
       setScrolled(window.scrollY > 50);
@@ -48,7 +50,7 @@ export function Header(): ReactNode {
       <header
         className={cn(
           'fixed inset-x-0 top-0 z-30 transition-colors duration-300',
-          scrolled ? 'bg-white shadow-md' : 'bg-white/10 backdrop-blur-sm',
+          (scrolled || isBookingSuccess) ? 'bg-white shadow-md' : 'bg-white/10 backdrop-blur-sm',
         )}
         style={{ willChange: 'transform' }}
       >
@@ -69,7 +71,7 @@ export function Header(): ReactNode {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={scrolled ? resolveMediaUrl('/storage/media/images/yak-spirit-adventure-logo.png') : resolveMediaUrl('/storage/media/images/white-logo.png')}
+                  src={(scrolled || isBookingSuccess) ? resolveMediaUrl('/storage/media/images/yak-spirit-adventure-logo.png') : resolveMediaUrl('/storage/media/images/white-logo.png')}
                   alt={siteConfig.name}
                   className={cn(
                     'h-10 w-auto rounded-xl object-contain lg:h-12',
@@ -79,7 +81,7 @@ export function Header(): ReactNode {
 
               {/* Desktop navigation */}
               <nav className="hidden flex-1 items-center justify-end overflow-visible lg:flex">
-                <NavMenu scrolled={scrolled} />
+                <NavMenu scrolled={scrolled || isBookingSuccess} />
               </nav>
 
               {/* Mobile actions — Plan Your Trip + Hamburger */}
@@ -88,7 +90,7 @@ export function Header(): ReactNode {
                   href={Routes.CUSTOM_BOOKING}
                   className={cn(
                     'flex h-10 items-center justify-center rounded-md border-2 bg-transparent px-3 text-xs font-bold uppercase tracking-wider transition-colors',
-                    scrolled
+                    (scrolled || isBookingSuccess)
                       ? 'border-black text-black'
                       : 'border-white text-white',
                   )}
