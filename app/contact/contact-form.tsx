@@ -62,7 +62,7 @@ const contactSchema = z.object({
     .min(2, 'City must be at least 2 characters')
     .regex(/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u, 'City cannot contain numbers'),
   subject: z.string().min(2, 'Subject must be at least 2 characters'),
-  message: z.string().min(10, 'Message must be at least 10 characters'),
+  message: z.string().optional(),
 });
 
 /**
@@ -255,7 +255,6 @@ export function ContactForm() {
             value={values.message}
             onChange={handleChange('message')}
             error={errors.message}
-            required
             rows={5}
             showCharCount
             maxLength={1000}
