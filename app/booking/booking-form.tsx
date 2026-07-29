@@ -95,6 +95,7 @@ export function BookingForm({ tour }: BookingFormProps): JSX.Element {
     setValue,
   } = useForm<BookingFormData>({
     resolver: zodResolver(bookingSchema),
+    mode: 'onChange',
     defaultValues: {
       passengers: 1,
     },
