@@ -5,6 +5,7 @@ import { TourCard } from '@/components/features/trekking/tour-card/tour-card'
 import { HomeTourCardPrice } from '@/components/features/home/popular-tours/home-tour-card-price'
 import { Routes } from '@/constants/routes'
 import { usePreloadedTours } from '@/components/layout/header/mega-menu-preloader'
+import type { JSX } from 'react'
 import type { Trek } from '@/types/trek'
 
 const containerVariants = {

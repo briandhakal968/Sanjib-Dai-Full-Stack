@@ -145,7 +145,7 @@ function getOrCreateSettings(): SettingsCacheEntry {
   if (!settingsEntry) {
     const promise = categoryPageSettingService
       .getSettings()
-      .then((res) => res.data?.data ?? res.data ?? [])
+      .then((res) => res.data ?? [])
       .catch(() => [] as CategoryPageSetting[]);
     settingsEntry = { promise };
     promise.then((data) => {
