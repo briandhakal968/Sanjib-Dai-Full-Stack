@@ -21,20 +21,22 @@ import { TourDetail } from '@/components/features/trekking/tour-detail/tour-deta
 import type { Trek } from '@/types/trek';
 import { serverApiGet } from '@/lib/utils';
 
-/** Cache the page server-side for 60s; admin updates trigger instant revalidation. */
-export const revalidate = 60;
+/** Cache the page server-side for 1h; CMS updates trigger instant revalidation. */
+export const revalidate = 3600;
 
-/**
- * Generates SEO metadata for a specific Trekking detail page.
- *
- * @param props - React props including the dynamic route params.
- * @returns Next.js Metadata object for the tour detail route.
- */
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+const fetchTour = cache(async (slug: string): Promise<Trek | null> => {
+  const json = await serverApiGet<{ success: boolean; data?: Trek }>(
+    `/api/tours/${slug}`,
+    3600,
+    ['tours', `tour:${slug}`],
+  );
+  if (json?.success && json.data) {
+    return json.data;
+  }
+  return null;
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const tour = await fetchTour(slug);
 
@@ -67,35 +69,7 @@ export async function generateMetadata({
   };
 }
 
-/**
- * Fetches a single Trekking by slug from the backend API.
- *
- * @param slug - The tour URL slug.
- * @returns The resolved Trekking or null.
- */
-async function fetchTour(slug: string): Promise<Trek | null> {
-  const json = await serverApiGet<{ success: boolean; data?: Trek }>(
-    `/api/tours/${slug}`,
-    60,
-    ['tours', `tour:${slug}`],
-  );
-  if (json?.success && json.data) {
-    return json.data;
-  }
-  return null;
-}
-
-/**
- * Individual Trekking detail page.
- *
- * @param props - React props including the dynamic route params.
- * @returns The rendered tour detail page.
- */
-export default async function HeliTourDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<JSX.Element> {
+export default async function TrekkingDetailPage({ params }: { params: Promise<{ slug: string }> }): Promise<JSX.Element> {
   const { slug } = await params;
   const tour = await fetchTour(slug);
 

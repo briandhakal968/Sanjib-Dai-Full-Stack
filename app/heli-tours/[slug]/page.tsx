@@ -9,13 +9,13 @@ import { TourDetail } from '@/components/features/trekking/tour-detail/tour-deta
 import type { Trek } from '@/types/trek';
 import { serverApiGet } from '@/lib/utils';
 
-/** Cache the page server-side for 60s; admin updates trigger instant revalidation. */
-export const revalidate = 60;
+/** Cache the page server-side for 1h; CMS updates trigger instant revalidation. */
+export const revalidate = 3600;
 
 const fetchTour = cache(async (slug: string): Promise<Trek | null> => {
   const json = await serverApiGet<{ success: boolean; data?: Trek }>(
     `/api/tours/${slug}`,
-    60,
+    3600,
     ['tours', `tour:${slug}`],
   );
   if (json?.success && json.data) {

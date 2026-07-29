@@ -211,6 +211,7 @@ export async function serverApiGet<T = unknown>(
   path: string,
   revalidateSeconds: number = 60,
   tags: string[] = [],
+  timeoutMs: number = 10_000,
 ): Promise<T | null> {
   if (typeof window !== 'undefined') {
     throw new Error('serverApiGet must be called on the server');
@@ -229,6 +230,7 @@ export async function serverApiGet<T = unknown>(
 
   try {
     const res = await fetch(url, {
+      signal: AbortSignal.timeout(timeoutMs),
       headers: { Accept: 'application/json' },
       ...nextOptions,
     });
