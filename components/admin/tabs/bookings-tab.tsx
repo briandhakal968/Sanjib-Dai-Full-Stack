@@ -142,13 +142,41 @@ export default function BookingsTab(): JSX.Element {
     setPage(1);
   }, [search, statusFilter]);
 
-  const updateStatus = useCallback(async (id: string, status: Booking['status']) => {
+  const updateStatus = useCallback(async (id: string, status: Booking['status'], cancellationReason?: string) => {
     try {
-      const response = await adminService.updateBookingStatus(id, status);
+      const response = await adminService.updateBookingStatus(id, status, undefined, cancellationReason);
       setBookings((prev) => prev.map((b) => (b.id === id ? response.data : b)));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to update booking.');
     }
+  }, []);
+
+  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
+  const requestCancel = useCallback((booking: Booking) => {
+    setCancelTarget(booking);
+    setCancelReason('');
+    setCancelError(null);
+  }, []);
+
+  const confirmCancel = useCallback(async () => {
+    if (!cancelTarget) return;
+    if (!cancelReason.trim()) {
+      setCancelError('Please provide a cancellation reason.');
+      return;
+    }
+    await updateStatus(cancelTarget.id, 'cancelled' as Booking['status'], cancelReason.trim());
+    setCancelTarget(null);
+    setCancelReason('');
+    setCancelError(null);
+  }, [cancelTarget, cancelReason, updateStatus]);
+
+  const cancelCancel = useCallback(() => {
+    setCancelTarget(null);
+    setCancelReason('');
+    setCancelError(null);
   }, []);
 
   const [deleteTarget, setDeleteTarget] = useState<Booking | null>(null);
@@ -235,8 +263,9 @@ export default function BookingsTab(): JSX.Element {
               booking={booking}
               isOpen={expandedId === booking.id}
               onToggle={() => toggleExpanded(booking.id)}
-              onUpdateStatus={(s) => updateStatus(booking.id, s)}
+              onUpdateStatus={(s, reason) => updateStatus(booking.id, s, reason)}
               onRequestDelete={() => requestDelete(booking)}
+              onRequestCancel={() => requestCancel(booking)}
             />
           ))}
 
@@ -298,6 +327,48 @@ export default function BookingsTab(): JSX.Element {
           </Button>
         </div>
       </Modal>
+
+      {/* Cancellation reason modal */}
+      <Modal
+        open={cancelTarget !== null}
+        onOpenChange={(open) => !open && cancelCancel()}
+        title="Cancel Booking"
+        size="sm"
+        showClose={false}
+      >
+        <p className="text-sm text-gray-600">
+          Please provide a reason for cancelling the booking for{' '}
+          <span className="font-semibold text-gray-900">
+            {cancelTarget?.customer?.firstName
+              ? `${cancelTarget.customer.firstName} ${cancelTarget.customer.lastName ?? ''}`.trim()
+              : 'this customer'}
+          </span>.
+        </p>
+        <div className="mt-4">
+          <label htmlFor="cancel-reason" className="mb-1 block text-sm font-semibold text-gray-800">
+            Cancellation Reason <span className="text-red-500">*</span>
+          </label>
+          <textarea
+            id="cancel-reason"
+            rows={3}
+            value={cancelReason}
+            onChange={(e) => { setCancelReason(e.target.value); setCancelError(null); }}
+            className="w-full rounded-md border border-[#9ca3af] bg-white px-3 py-2.5 text-sm text-gray-800 focus:border-gray-300 focus:outline-none focus:ring-2 focus:ring-text"
+            placeholder="Enter the reason for cancellation..."
+          />
+        </div>
+        {cancelError && (
+          <p className="mt-2 text-xs text-red-600">{cancelError}</p>
+        )}
+        <div className="mt-6 flex justify-end gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={cancelCancel}>
+            Go Back
+          </Button>
+          <Button type="button" variant="danger" size="sm" onClick={confirmCancel}>
+            Cancel Booking
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -306,11 +377,12 @@ interface BookingCardProps {
   booking: Booking;
   isOpen: boolean;
   onToggle: () => void;
-  onUpdateStatus: (status: Booking['status']) => void;
+  onUpdateStatus: (status: Booking['status'], cancellationReason?: string) => void;
   onRequestDelete: () => void;
+  onRequestCancel: () => void;
 }
 
-function BookingCard({ booking, isOpen, onToggle, onUpdateStatus, onRequestDelete }: BookingCardProps): JSX.Element {
+function BookingCard({ booking, isOpen, onToggle, onUpdateStatus, onRequestDelete, onRequestCancel }: BookingCardProps): JSX.Element {
   const customer = booking.customer;
   const details = booking.details;
   const price = booking.price;
@@ -598,7 +670,7 @@ function BookingCard({ booking, isOpen, onToggle, onUpdateStatus, onRequestDelet
                   size="sm"
                   variant={booking.status === status ? 'primary' : 'outline'}
                   disabled={booking.status === status}
-                  onClick={() => onUpdateStatus(status)}
+                  onClick={() => status === 'cancelled' ? onRequestCancel() : onUpdateStatus(status)}
                 >
                   {status}
                 </Button>

@@ -239,9 +239,9 @@ export function MegaMenuPreloader(): React.ReactNode {
       className="pointer-events-none absolute h-0 w-0 overflow-hidden"
       style={{ position: 'absolute', clip: 'rect(0 0 0 0)' }}
     >
-      {imageUrls.map((src) => (
+      {imageUrls.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} src={src} alt="" width={1} height={1} loading="lazy" decoding="async" fetchPriority="low" />
+        <img key={`${src}-${i}`} src={src} alt="" width={1} height={1} loading="lazy" decoding="async" fetchPriority="low" />
       ))}
     </div>
   );

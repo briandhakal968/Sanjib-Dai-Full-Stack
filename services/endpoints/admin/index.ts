@@ -207,8 +207,8 @@ export class AdminService {
     return apiClient.post<Booking>(Admin.BOOKINGS, data);
   }
 
-  async updateBookingStatus(id: string, status: Booking['status'], payment?: Booking['payment']): Promise<ApiResponse<Booking>> {
-    return apiClient.patch<Booking>(Admin.BOOKING_DETAIL(id), { status, payment });
+  async updateBookingStatus(id: string, status: Booking['status'], payment?: Booking['payment'], cancellationReason?: string): Promise<ApiResponse<Booking>> {
+    return apiClient.patch<Booking>(Admin.BOOKING_DETAIL(id), { status, payment, cancellationReason });
   }
 
   async deleteBooking(id: string): Promise<ApiResponse<null>> {

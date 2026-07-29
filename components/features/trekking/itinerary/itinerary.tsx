@@ -8,8 +8,10 @@
 'use client'
 
 import { useState, type JSX } from 'react'
+import Image from 'next/image'
 import { Mountain, Sunrise, UtensilsCrossed, Bed } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { resolveMediaUrl } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { ErrorState } from '@/components/ui/error-state'
 import type { ItineraryDay } from '@/types/trek'
@@ -82,6 +84,17 @@ function DayCard({
 
         {expanded && (
           <div className="mt-2 space-y-2">
+            {day.image && resolveMediaUrl(day.image) && (
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-gray-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolveMediaUrl(day.image)}
+                  alt={day.title || `Day ${day.day}`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
+
             {day.description && (
               <div
                 className="[&_p]:font-medium [&_p]:text-sm [&_p]:sm:text-base [&_p]:leading-relaxed [&_p]:text-gray-800 [&_p]:mb-2 last:[&_p]:mb-0"

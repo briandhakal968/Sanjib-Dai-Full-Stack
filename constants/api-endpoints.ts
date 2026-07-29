@@ -124,4 +124,6 @@ export const Endpoints = {
   PLAN_YOUR_TRIP_PUBLIC: '/api/plan-your-trip',
   /** Public endpoint to submit the contact form */
   CONTACT: '/api/contact',
+  /** Public endpoint to submit a fix departure booking */
+  FIX_DEPARTURE: '/api/fix-departure',
 } as const;

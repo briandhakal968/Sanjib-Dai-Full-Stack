@@ -30,6 +30,7 @@ import {
   TrendingUp,
   Map as MapIcon,
   ArrowRight,
+  CheckCircle2,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Badge } from '@/components/ui/badge';
@@ -467,15 +468,6 @@ function OverviewQuickInfoSection({ tour }: { tour: Trek }): JSX.Element {
                 </div>
               </div>
             )}
-            {tour.region && (
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-yellow" strokeWidth={1.5} aria-hidden="true" />
-                <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">Region</dt>
-                  <dd className="font-medium text-base text-navy">{tour.region}</dd>
-                </div>
-              </div>
-            )}
           </dl>
         </aside>
       </div>
@@ -885,6 +877,7 @@ function CostDetailsContent({ tour }: { tour: Trek }): JSX.Element {
 }
 
 function RouteMapContent({ tour }: { tour: Trek }): JSX.Element {
+  const routeMapSrc = resolveMediaUrl(tour.routeMapImage) || resolveMediaUrl(tour.gallery[0]?.url) || '/placeholder-route.svg';
   return (
     <div>
       <h2 className="mb-3 text-xl font-bold text-navy md:text-2xl">
@@ -897,12 +890,11 @@ function RouteMapContent({ tour }: { tour: Trek }): JSX.Element {
         <h3 className="text-base font-semibold text-gray-700">Route Overview</h3>
       </div>
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <Image
-          src={resolveMediaUrl(tour.gallery[0]?.url) || '/placeholder-route.svg'}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={routeMapSrc}
           alt={tour.gallery[0]?.alt || `${tour.title} route map`}
-          fill
-          sizes="(max-width: 768px) 100vw, 720px"
-          className="object-cover"
+          className="h-full w-full object-cover"
         />
       </div>
     </div>
@@ -915,6 +907,9 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
 
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -926,20 +921,47 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
 
   const openBookingModal = (date: string): void => {
     setSelectedDate(date);
+    setSubmitted(false);
+    setSubmitError(null);
     setModalOpen(true);
   };
 
   const closeModal = (): void => {
     setModalOpen(false);
+    setSubmitted(false);
+    setSubmitError(null);
     setFormData({ name: '', email: '', phone: '', country: '', groupSize: '1', message: '' });
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
-    // Placeholder: in real app this would submit to the backend
-    // eslint-disable-next-line no-console
-    console.log('Fix Departure Booking:', { tour: tourTitle, date: selectedDate, ...formData });
-    closeModal();
+    if (!selectedDate) return;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+      const res = await fetch(`${base.replace(/\/$/, '')}/api/fix-departure`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          tourTitle,
+          date: selectedDate,
+          ...formData,
+        }),
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message ?? 'Failed to submit booking. Please try again.');
+      }
+
+      setSubmitted(true);
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const formatDate = (date: string): string => {
@@ -1011,6 +1033,22 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
         size="xl"
         className="border border-yellow"
       >
+        {submitted ? (
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <CheckCircle2 className="h-12 w-12 text-green-600" />
+            <p className="text-lg font-bold text-navy">Booking Request Received!</p>
+            <p className="text-sm text-gray-600">
+              Thank you, <strong>{formData.name}</strong>. We&apos;ll review your request for <strong>{tourTitle}</strong> on <strong>{selectedDate ? formatDate(selectedDate) : ''}</strong> and get back to you at <strong>{formData.email}</strong> within 24 hours.
+            </p>
+            <Button
+              type="button"
+              onClick={closeModal}
+              className="mt-2 rounded-lg bg-yellow px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-yellow"
+            >
+              Close
+            </Button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Trip & Date Header */}
           <div className="rounded-lg border border-gray-300 bg-white p-3">
@@ -1131,29 +1169,37 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
             />
           </div>
 
+          {submitError && (
+            <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{submitError}</p>
+          )}
+
           {/* Action Buttons */}
           <div className="flex flex-col-reverse gap-2 border-t border-gray-300 pt-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
               onClick={closeModal}
+              disabled={submitting}
               className="rounded-lg border border-[#9ca3af] bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="rounded-lg bg-yellow px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-yellow"
+              disabled={submitting}
+              className="rounded-lg bg-yellow px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-yellow disabled:opacity-50"
             >
-              Book Fix Departure
+              {submitting ? 'Submitting…' : 'Book Fix Departure'}
             </Button>
           </div>
         </form>
+        )}
       </Modal>
     </section>
   );
 }
 
 function AltitudeChartContent({ tour }: { tour: Trek }): JSX.Element {
+  const altitudeChartSrc = resolveMediaUrl(tour.altitudeChartImage) || resolveMediaUrl(tour.gallery[1]?.url) || '/placeholder-altitude.svg';
   return (
     <div>
       <h2 className="mb-3 text-xl font-bold text-navy md:text-2xl">
@@ -1168,12 +1214,11 @@ function AltitudeChartContent({ tour }: { tour: Trek }): JSX.Element {
         </h3>
       </div>
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <Image
-          src={resolveMediaUrl(tour.gallery[0]?.url) || '/placeholder-altitude.svg'}
-          alt={tour.gallery[0]?.alt || `${tour.title} altitude profile`}
-          fill
-          sizes="(max-width: 768px) 100vw, 720px"
-          className="object-cover"
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={altitudeChartSrc}
+          alt={`${tour.title} altitude profile`}
+          className="h-full w-full object-cover"
         />
       </div>
     </div>

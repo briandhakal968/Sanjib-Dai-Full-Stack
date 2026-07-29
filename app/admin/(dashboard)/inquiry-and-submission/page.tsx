@@ -2,18 +2,19 @@
 
 import { useState, type JSX } from 'react';
 import { cn } from '@/lib/cn';
-import { Mail, Calendar, Map } from 'lucide-react';
+import { Mail, Calendar, Map, Plane } from 'lucide-react';
 
-type Tab = 'contact' | 'bookings' | 'plan-your-trip';
+type Tab = 'contact' | 'bookings' | 'plan-your-trip' | 'fixed-departure';
 
 const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
-  { id: 'contact', label: 'Contact Form', icon: Mail },
   { id: 'bookings', label: 'Bookings', icon: Calendar },
+  { id: 'fixed-departure', label: 'Fix Departure', icon: Plane },
   { id: 'plan-your-trip', label: 'Plan Your Trip', icon: Map },
+  { id: 'contact', label: 'Contact Form', icon: Mail },
 ];
 
 export default function InquiryAndSubmissionPage(): JSX.Element {
-  const [activeTab, setActiveTab] = useState<Tab>('contact');
+  const [activeTab, setActiveTab] = useState<Tab>('bookings');
 
   return (
     <div className="space-y-6">
@@ -51,6 +52,7 @@ export default function InquiryAndSubmissionPage(): JSX.Element {
       {activeTab === 'contact' && <ContactTab />}
       {activeTab === 'bookings' && <BookingsTab />}
       {activeTab === 'plan-your-trip' && <PlanYourTripTab />}
+      {activeTab === 'fixed-departure' && <FixedDepartureTab />}
     </div>
   );
 }
@@ -74,6 +76,11 @@ const BookingsTab = dynamic(
 const PlanYourTripTab = dynamic(
   () => import('@/components/admin/tabs/plan-your-trip-tab').then((m) => m.default),
   { loading: () => <TabLoader label="Loading plan your trip inquiries..." /> },
+);
+
+const FixedDepartureTab = dynamic(
+  () => import('@/components/admin/tabs/fixed-departure-tab').then((m) => m.default),
+  { loading: () => <TabLoader label="Loading fixed departure bookings..." /> },
 );
 
 function TabLoader({ label }: { label: string }): JSX.Element {

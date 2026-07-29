@@ -217,11 +217,11 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
   });
 
   const [routeMapImageUrl, setRouteMapImageUrl] = useState(
-    tour?.gallery && tour.gallery.length > 0 ? tour.gallery[0].url : '',
+    tour?.routeMapImage ?? '',
   );
 
   const [altitudeChartImageUrl, setAltitudeChartImageUrl] = useState(
-    tour?.gallery && tour.gallery.length > 1 ? tour.gallery[1].url : '',
+    tour?.altitudeChartImage ?? '',
   );
 
   // SEO fields
@@ -303,12 +303,8 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
           }
         : null,
     );
-    setRouteMapImageUrl(
-      tour.gallery && tour.gallery.length > 0 ? tour.gallery[0].url : '',
-    );
-    setAltitudeChartImageUrl(
-      tour.gallery && tour.gallery.length > 1 ? tour.gallery[1].url : '',
-    );
+    setRouteMapImageUrl(tour.routeMapImage ?? '');
+    setAltitudeChartImageUrl(tour.altitudeChartImage ?? '');
   }, [tour]);
 
   const [routeMapPickerOpen, setRouteMapPickerOpen] = useState(false);
@@ -325,6 +321,9 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
       return next;
     });
   };
+
+  /** Tracks which itinerary day's image picker is open (by index). */
+  const [itineraryImagePickerIndex, setItineraryImagePickerIndex] = useState<number | null>(null);
 
   function clearRouteMap(): void {
     setRouteMapImageUrl('');
@@ -448,6 +447,8 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
       inclusions,
       exclusions,
       gallery: builtGallery,
+      routeMapImage: routeMapImageUrl || undefined,
+      altitudeChartImage: altitudeChartImageUrl || undefined,
       faqs,
       routeInfo,
       duration: { value: durationValue, unit: durationUnit },
@@ -791,6 +792,54 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
                           onChange={(e) => updateItineraryDay(i, 'title', e.target.value)}
                           placeholder="e.g. Arrival in Kathmandu"
                         />
+                        <div>
+                          <label className="mb-1 block text-sm font-medium text-gray-900">Day Image</label>
+                          {day.image ? (
+                            <div className="relative">
+                              <div className="overflow-hidden rounded-lg border border-gray-300 bg-gray-50">
+                                <img
+                                  src={day.image}
+                                  alt={`Day ${day.day} preview`}
+                                  className="h-48 w-full object-cover"
+                                />
+                              </div>
+                              <div className="mt-2 flex items-center justify-between gap-2">
+                                <p className="truncate text-xs text-gray-900">{day.image}</p>
+                                <div className="flex shrink-0 gap-2">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => setItineraryImagePickerIndex(i)}
+                                  >
+                                    <ImageIcon className="h-3.5 w-3.5" />
+                                    Replace
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => updateItineraryDay(i, 'image', undefined)}
+                                    className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    Remove
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setItineraryImagePickerIndex(i)}
+                              className="flex w-full flex-col items-center justify-center rounded-lg border border-dashed border-gray-500 bg-white p-4 transition-colors hover:border-gray-300 hover:bg-white/30 focus:outline-none focus-visible:border-gray-300"
+                            >
+                              <ImageIcon className="mb-2 h-6 w-6 text-text" aria-hidden="true" />
+                              <span className="text-xs font-semibold text-navy">Add Day Image</span>
+                              <span className="mt-0.5 text-[10px] text-gray-900">Optional — shown at top of day content</span>
+                            </button>
+                          )}
+                        </div>
                         <div>
                           <label className="mb-1 block text-sm font-medium text-gray-900">Description</label>
                           <TiptapEditor
@@ -1561,6 +1610,20 @@ export function TourForm({ tour, defaultCategory = 'trekking' }: TourFormProps):
         onClose={() => setAltitudeChartPickerOpen(false)}
         onSelect={(item) => setAltitudeChartImageUrl(item.path)}
         selectedUrl={altitudeChartImageUrl}
+        folder="images"
+      />
+
+      {/* Media Library Picker for itinerary day images */}
+      <MediaLibraryPicker
+        open={itineraryImagePickerIndex !== null}
+        onClose={() => setItineraryImagePickerIndex(null)}
+        onSelect={(item) => {
+          if (itineraryImagePickerIndex !== null) {
+            updateItineraryDay(itineraryImagePickerIndex, 'image', item.path);
+            setItineraryImagePickerIndex(null);
+          }
+        }}
+        selectedUrl={itineraryImagePickerIndex !== null ? (itinerary[itineraryImagePickerIndex]?.image ?? undefined) : undefined}
         folder="images"
       />
     </form>

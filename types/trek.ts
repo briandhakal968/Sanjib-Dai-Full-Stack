@@ -22,6 +22,8 @@ export interface ItineraryDay {
   title: string;
   /** Detailed description of the day's activities */
   description: string;
+  /** Optional image for this day (URL) */
+  image?: string;
   /** List of planned activities */
   activities: string[];
   /** Trail time / walking duration for the day */
@@ -88,6 +90,10 @@ export interface Trek extends BaseEntity {
   exclusions: string[];
   /** Tour gallery media assets */
   gallery: MediaItem[];
+  /** Route map image URL */
+  routeMapImage?: string;
+  /** Altitude chart image URL */
+  altitudeChartImage?: string;
   /** Promotional video URL */
   video?: string;
   /** Frequently asked questions */

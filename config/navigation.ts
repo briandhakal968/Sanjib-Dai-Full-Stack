@@ -100,8 +100,8 @@ const mainNavigation: NavLink[] = [
     href: Routes.TIBET,
     hasMegaMenu: true,
     children: [
-      { label: 'Tibet Trip', href: Routes.TIBET },
-      { label: 'Tibet Mountain Biking', href: Routes.TIBET_MOUNTAIN_BIKING },
+      { label: 'Kailash Mansarovar Overland Trip', href: Routes.TIBET_DETAIL('kailash-mansarovar-overland-trip') },
+      { label: 'Lhasa – Everest Base Camp – Nepal Border Mountain Biking Trip', href: Routes.TIBET_DETAIL('lhasa-everest-base-camp-nepal-border-mountain-biking-trip') },
     ],
   },
   {
