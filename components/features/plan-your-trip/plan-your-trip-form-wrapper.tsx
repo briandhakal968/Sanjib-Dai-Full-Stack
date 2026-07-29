@@ -4,6 +4,7 @@ import { useState, type JSX } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { apiClient } from '@/services/api/api-client';
 import { Endpoints } from '@/constants/api-endpoints';
+import { errorHandler } from '@/services/error-handler';
 import {
   PlanYourTripForm,
   type PlanYourTripValues,
@@ -22,13 +23,7 @@ export function PlanYourTripFormWrapper(): JSX.Element {
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : typeof err === 'object' && err !== null
-            ? (err as Record<string, unknown>)?.message as string ?? 'Server error. Please try again or contact us directly.'
-            : 'Something went wrong. Please try again or contact us directly.';
-      setError(message);
+      setError(errorHandler.getErrorMessage(err));
       // eslint-disable-next-line no-console
       console.error('Plan Your Trip submission error:', err);
     } finally {

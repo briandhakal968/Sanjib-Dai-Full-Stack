@@ -173,12 +173,16 @@ function validateStep(step: number, values: PlanYourTripValues): Record<string, 
     case 5: {
       if (!values.fullName.trim()) {
         errors.fullName = 'Full name is required';
-      } else if (/[0-9]/.test(values.fullName)) {
-        errors.fullName = 'Name cannot contain numbers';
+      } else if (values.fullName.trim().length < 2) {
+        errors.fullName = 'Name must be at least 2 characters';
+      } else if (/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u.test(values.fullName.trim()) === false) {
+        errors.fullName = 'Name cannot contain numbers or special characters';
       }
       if (!values.country.trim()) {
         errors.country = 'Country is required';
-      } else if (/[0-9]/.test(values.country)) {
+      } else if (values.country.trim().length < 2) {
+        errors.country = 'Country must be at least 2 characters';
+      } else if (/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u.test(values.country.trim()) === false) {
         errors.country = 'Country cannot contain numbers';
       }
       if (!values.email.trim()) {
@@ -188,8 +192,10 @@ function validateStep(step: number, values: PlanYourTripValues): Record<string, 
       }
       if (!values.phone.trim()) {
         errors.phone = 'Phone number is required';
-      } else if (!/^\d+$/.test(values.phone)) {
-        errors.phone = 'Phone number must contain only digits';
+      } else if (values.phone.trim().length < 7) {
+        errors.phone = 'Phone must be at least 7 characters';
+      } else if (!/^\+?[\d\s\-()]+$/.test(values.phone)) {
+        errors.phone = 'Phone can only contain digits, +, -, spaces, and parentheses';
       }
       break;
     }
