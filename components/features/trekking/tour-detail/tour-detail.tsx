@@ -174,6 +174,9 @@ function HeroBanner({ images, title, duration }: { images: Trek['gallery']; titl
         aria-roledescription="carousel"
         aria-label={`${title} image gallery`}
       >
+        {/* Shimmer placeholder while images load */}
+        <div className="absolute inset-0 animate-pulse bg-gray-800" aria-hidden="true" />
+
         {/* Slides — only render active + adjacent to prevent all images loading at once */}
         <div className="relative h-full w-full">
           {images.map((image, index) => {
