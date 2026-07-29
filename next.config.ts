@@ -8,7 +8,6 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -35,11 +34,20 @@ const nextConfig: NextConfig = {
         hostname: 'api.sbfurniturehub.com',
       },
       {
+        protocol: 'https',
+        hostname: 'apibackend.yakspiritadventures.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'demo.dilscashmere.com',
+      },
+      {
         protocol: 'http',
         hostname: 'localhost',
         port: '8000',
       },
     ],
+    formats: ['image/avif', 'image/webp'],
   },
   async rewrites() {
     return [

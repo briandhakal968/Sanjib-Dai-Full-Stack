@@ -174,27 +174,32 @@ function HeroBanner({ images, title, duration }: { images: Trek['gallery']; titl
         aria-roledescription="carousel"
         aria-label={`${title} image gallery`}
       >
-        {/* Slides */}
+        {/* Slides — only render active + adjacent to prevent all images loading at once */}
         <div className="relative h-full w-full">
-          {images.map((image, index) => (
-            <div
-              key={index}
-              className={cn(
-                'absolute inset-0 h-full w-full transition-opacity duration-1000 ease-in-out',
-                index === activeIndex ? 'opacity-100' : 'opacity-0',
-              )}
-              aria-hidden={index !== activeIndex}
-            >
-              <Image
-                src={resolveMediaUrl(image.url)}
-                alt={image.alt || `${title} image ${index + 1}`}
-                fill
-                sizes="100vw"
-                className="object-cover"
-                priority={index === 0}
-              />
-            </div>
-          ))}
+          {images.map((image, index) => {
+            const isActive = index === activeIndex
+            const isAdjacent = Math.abs(index - activeIndex) === 1
+            if (!isActive && !isAdjacent) return null
+            return (
+              <div
+                key={index}
+                className={cn(
+                  'absolute inset-0 h-full w-full transition-opacity duration-1000 ease-in-out',
+                  isActive ? 'opacity-100' : 'opacity-0 pointer-events-none',
+                )}
+                aria-hidden={!isActive}
+              >
+                <Image
+                  src={resolveMediaUrl(image.url)}
+                  alt={image.alt || `${title} image ${index + 1}`}
+                  fill
+                  sizes="100vw"
+                  className="object-cover"
+                  priority={index === 0}
+                />
+              </div>
+            )
+          })}
         </div>
 
         {/* Gradient Overlay */}
