@@ -42,12 +42,6 @@ async function fetchTour(id: string): Promise<Trek | null> {
 
   return null;
 }
-  } catch {
-    // Return null when the API is unavailable.
-  }
-
-  return null;
-}
 
 /**
  * Booking page route handler.
