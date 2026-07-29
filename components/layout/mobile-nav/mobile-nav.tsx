@@ -16,12 +16,15 @@ import { Separator } from '@/components/ui/separator';
 import { siteConfig } from '@/config/site';
 import { Routes } from '@/constants/routes';
 import { navigationConfig } from '@/config/navigation';
+import { trekService } from '@/services/endpoints/trekking';
+import type { NavLink } from '@/config/navigation';
 
 import { cn } from '@/lib/cn';
 import {
   X,
   ExternalLink,
   ChevronDown,
+  Loader2,
 } from 'lucide-react';
 
 interface MobileNavProps {
@@ -66,6 +69,14 @@ function YoutubeIcon({ className }: { className?: string }): ReactNode {
   );
 }
 
+type TrekCategory = 'trekking' | 'peak-climbing' | 'mountain-biking' | 'wellness-journey' | 'fast-packing-trips' | 'heli-tours' | 'tibet';
+
+/** Categories that should fetch tours dynamically instead of using hardcoded children */
+const DYNAMIC_CATEGORIES: Record<string, { category: TrekCategory; routeFn: (slug: string) => string }> = {
+  Trekking: { category: 'trekking', routeFn: Routes.TREKKING_DETAIL },
+  'Mountain Biking': { category: 'mountain-biking', routeFn: Routes.MOUNTAIN_BIKING_DETAIL },
+};
+
 /** Social link configuration with icons */
 const socialLinks = [
   { label: 'Facebook', href: siteConfig.socialLinks.facebook, icon: FacebookIcon },
@@ -105,6 +116,38 @@ const backdropVariants = {
 export function MobileNav({ open, onClose }: MobileNavProps): ReactNode {
   const pathname = usePathname();
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  const [dynamicChildren, setDynamicChildren] = useState<Record<string, NavLink[]>>({});
+  const [loadingChildren, setLoadingChildren] = useState<Record<string, boolean>>({});
+
+  // Fetch tours dynamically for categories like Trekking and Mountain Biking
+  useEffect(() => {
+    let cancelled = false;
+    Object.entries(DYNAMIC_CATEGORIES).forEach(([label, config]) => {
+      setLoadingChildren((prev) => ({ ...prev, [label]: true }));
+      trekService
+        .getAll({ category: config.category, limit: 99, page: 1 })
+        .then((res) => {
+          if (cancelled) return;
+          const tours = res.data?.tours ?? [];
+          const links: NavLink[] = tours.map((t) => ({
+            label: t.title,
+            href: config.routeFn(t.slug),
+          }));
+          setDynamicChildren((prev) => ({ ...prev, [label]: links }));
+        })
+        .catch(() => {
+          // Silently fail; sub-menu simply won't appear
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setLoadingChildren((prev) => ({ ...prev, [label]: false }));
+          }
+        });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Close on route change
   useEffect(() => {
@@ -178,8 +221,18 @@ export function MobileNav({ open, onClose }: MobileNavProps): ReactNode {
               <ul className="space-y-1">
                 {navigationConfig.main.map((item) => {
                   const isActive = pathname === item.href;
+                  const staticChildren = item.children ?? [];
+                  const dynamicLabel = DYNAMIC_CATEGORIES[item.label]
+                    ? item.label
+                    : null;
+                  const dynamicLinks = dynamicLabel
+                    ? dynamicChildren[dynamicLabel] ?? []
+                    : [];
+                  const isLoadingDynamic =
+                    dynamicLabel && loadingChildren[dynamicLabel];
                   const hasChildren =
-                    Array.isArray(item.children) && item.children.length > 0;
+                    staticChildren.length > 0 || dynamicLinks.length > 0;
+                  const children = dynamicLinks.length > 0 ? dynamicLinks : staticChildren;
                   const isExpanded = expandedItems.has(item.label);
 
                   return (
@@ -206,7 +259,7 @@ export function MobileNav({ open, onClose }: MobileNavProps): ReactNode {
                             />
                           )}
                         </Link>
-                        {hasChildren && (
+                        {(hasChildren || isLoadingDynamic) && (
                           <button
                             type="button"
                             onClick={() => toggleExpanded(item.label)}
@@ -214,13 +267,17 @@ export function MobileNav({ open, onClose }: MobileNavProps): ReactNode {
                             aria-label={isExpanded ? `Collapse ${item.label}` : `Expand ${item.label}`}
                             aria-expanded={isExpanded}
                           >
-                            <ChevronDown
-                              className={cn(
-                                'h-4 w-4 transition-transform duration-200',
-                                isExpanded && 'rotate-180',
-                              )}
-                              aria-hidden="true"
-                            />
+                            {isLoadingDynamic ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <ChevronDown
+                                className={cn(
+                                  'h-4 w-4 transition-transform duration-200',
+                                  isExpanded && 'rotate-180',
+                                )}
+                                aria-hidden="true"
+                              />
+                            )}
                           </button>
                         )}
                       </div>
@@ -238,7 +295,7 @@ export function MobileNav({ open, onClose }: MobileNavProps): ReactNode {
                               className="overflow-hidden"
                             >
                               <ul className="ml-3 mt-1 space-y-1 border-l border-gray-200 pl-3">
-                                {item.children!.map((child) => {
+                                {children.map((child) => {
                                   const isChildActive = pathname === child.href;
                                   return (
                                     <li key={child.label}>
