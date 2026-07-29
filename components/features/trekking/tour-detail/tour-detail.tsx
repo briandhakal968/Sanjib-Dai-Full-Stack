@@ -931,13 +931,16 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
     if (!formData.name.trim()) errs.name = 'Name is required';
-    else if (/[0-9]/.test(formData.name)) errs.name = 'Name cannot contain numbers';
+    else if (formData.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
+    else if (!/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u.test(formData.name.trim())) errs.name = 'Name cannot contain numbers or special characters';
     if (!formData.email.trim()) errs.email = 'Email is required';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errs.email = 'Please enter a valid email';
     if (!formData.phone.trim()) errs.phone = 'Phone number is required';
-    else if (!/^\d+$/.test(formData.phone)) errs.phone = 'Phone number must contain only digits';
+    else if (formData.phone.trim().length < 7) errs.phone = 'Phone must be at least 7 characters';
+    else if (!/^\+?[\d\s\-()]+$/.test(formData.phone)) errs.phone = 'Phone can only contain digits, +, -, spaces, and parentheses';
     if (!formData.country.trim()) errs.country = 'Country is required';
-    else if (/[0-9]/.test(formData.country)) errs.country = 'Country cannot contain numbers';
+    else if (formData.country.trim().length < 2) errs.country = 'Country must be at least 2 characters';
+    else if (!/^(?![\d\s]+$)[\p{L}\s\-'.]+$/u.test(formData.country.trim())) errs.country = 'Country cannot contain numbers';
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -984,7 +987,7 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
 
       setSubmitted(true);
     } catch (err: unknown) {
-      setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again or contact us directly.');
     } finally {
       setSubmitting(false);
     }
