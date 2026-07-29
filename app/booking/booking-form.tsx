@@ -34,11 +34,23 @@ import { Routes } from '@/constants/routes';
 import type { Trek } from '@/types/trek';
 
 const bookingSchema = z.object({
-  fullName: z.string().min(2, 'Full name is required'),
+  fullName: z
+    .string()
+    .min(2, 'Full name is required')
+    .regex(/^[\p{L}\s\-'.]+$/u, 'Name cannot contain numbers'),
   email: z.string().email('Valid email is required'),
-  phone: z.string().min(6, 'Phone number is required'),
-  country: z.string().min(2, 'Country is required'),
-  city: z.string().min(2, 'City is required'),
+  phone: z
+    .string()
+    .min(6, 'Phone number is required')
+    .regex(/^\d+$/, 'Phone number must contain only digits'),
+  country: z
+    .string()
+    .min(2, 'Country is required')
+    .regex(/^[\p{L}\s\-'.]+$/u, 'Country cannot contain numbers'),
+  city: z
+    .string()
+    .min(2, 'City is required')
+    .regex(/^[\p{L}\s\-'.]+$/u, 'City cannot contain numbers'),
   date: z.string().min(1, 'Preferred date is required'),
   passengers: z.number().int().min(1, 'At least 1 passenger is required').max(20, 'Maximum 20 passengers'),
   specialRequests: z.string().optional(),

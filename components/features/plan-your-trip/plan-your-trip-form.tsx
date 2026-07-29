@@ -171,14 +171,26 @@ function validateStep(step: number, values: PlanYourTripValues): Record<string, 
       break;
     }
     case 5: {
-      if (!values.fullName.trim()) errors.fullName = 'Full name is required';
-      if (!values.country.trim()) errors.country = 'Country is required';
+      if (!values.fullName.trim()) {
+        errors.fullName = 'Full name is required';
+      } else if (/[0-9]/.test(values.fullName)) {
+        errors.fullName = 'Name cannot contain numbers';
+      }
+      if (!values.country.trim()) {
+        errors.country = 'Country is required';
+      } else if (/[0-9]/.test(values.country)) {
+        errors.country = 'Country cannot contain numbers';
+      }
       if (!values.email.trim()) {
         errors.email = 'Email is required';
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
         errors.email = 'Please enter a valid email';
       }
-      if (!values.phone.trim()) errors.phone = 'Phone number is required';
+      if (!values.phone.trim()) {
+        errors.phone = 'Phone number is required';
+      } else if (!/^\d+$/.test(values.phone)) {
+        errors.phone = 'Phone number must contain only digits';
+      }
       break;
     }
   }

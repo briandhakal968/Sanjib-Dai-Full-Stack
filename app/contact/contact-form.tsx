@@ -43,14 +43,23 @@ interface ContactFormErrors {
 }
 
 const contactSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
+  name: z
+    .string()
+    .min(2, 'Name must be at least 2 characters')
+    .regex(/^[\p{L}\s\-'.]+$/u, 'Name cannot contain numbers or special characters'),
   email: z.string().email('Please enter a valid email address'),
   phone: z
     .string()
     .min(7, 'Please enter a valid phone number')
-    .regex(/^\+?[\d\s\-()]+$/, 'Please enter a valid phone number'),
-  country: z.string().min(2, 'Country must be at least 2 characters'),
-  city: z.string().min(2, 'City must be at least 2 characters'),
+    .regex(/^\d+$/, 'Phone number must contain only digits'),
+  country: z
+    .string()
+    .min(2, 'Country must be at least 2 characters')
+    .regex(/^[\p{L}\s\-'.]+$/u, 'Country cannot contain numbers'),
+  city: z
+    .string()
+    .min(2, 'City must be at least 2 characters')
+    .regex(/^[\p{L}\s\-'.]+$/u, 'City cannot contain numbers'),
   subject: z.string().min(2, 'Subject must be at least 2 characters'),
   message: z.string().min(10, 'Message must be at least 10 characters'),
 });

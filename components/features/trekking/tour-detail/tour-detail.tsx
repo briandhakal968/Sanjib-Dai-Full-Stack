@@ -918,11 +918,27 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
     groupSize: '1',
     message: '',
   });
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const validate = (): boolean => {
+    const errs: Record<string, string> = {};
+    if (!formData.name.trim()) errs.name = 'Name is required';
+    else if (/[0-9]/.test(formData.name)) errs.name = 'Name cannot contain numbers';
+    if (!formData.email.trim()) errs.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errs.email = 'Please enter a valid email';
+    if (!formData.phone.trim()) errs.phone = 'Phone number is required';
+    else if (!/^\d+$/.test(formData.phone)) errs.phone = 'Phone number must contain only digits';
+    if (!formData.country.trim()) errs.country = 'Country is required';
+    else if (/[0-9]/.test(formData.country)) errs.country = 'Country cannot contain numbers';
+    setFormErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
   const openBookingModal = (date: string): void => {
     setSelectedDate(date);
     setSubmitted(false);
     setSubmitError(null);
+    setFormErrors({});
     setModalOpen(true);
   };
 
@@ -930,12 +946,14 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
     setModalOpen(false);
     setSubmitted(false);
     setSubmitError(null);
+    setFormErrors({});
     setFormData({ name: '', email: '', phone: '', country: '', groupSize: '1', message: '' });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     if (!selectedDate) return;
+    if (!validate()) return;
     setSubmitting(true);
     setSubmitError(null);
 
@@ -1075,9 +1093,12 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full rounded-md border border-[#9ca3af] bg-white px-3 py-2.5 text-sm text-gray-800 focus:border-gray-300 focus:outline-none focus:ring-2 focus:ring-text"
+              className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-text ${
+                formErrors.name ? 'border-red-500' : 'border-[#9ca3af]'
+              }`}
               placeholder="Enter your full name"
             />
+            {formErrors.name && <p className="mt-1 text-xs text-red-500">{formErrors.name}</p>}
           </div>
 
           {/* Email & Phone */}
@@ -1092,9 +1113,12 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full rounded-md border border-[#9ca3af] bg-white px-3 py-2.5 text-sm text-gray-800 focus:border-gray-300 focus:outline-none focus:ring-2 focus:ring-text"
+                className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-text ${
+                  formErrors.email ? 'border-red-500' : 'border-[#9ca3af]'
+                }`}
                 placeholder="you@example.com"
               />
+              {formErrors.email && <p className="mt-1 text-xs text-red-500">{formErrors.email}</p>}
             </div>
             <div>
               <label htmlFor="booking-phone" className="mb-1 block text-sm font-semibold text-gray-800">
@@ -1106,9 +1130,12 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
                 required
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full rounded-md border border-[#9ca3af] bg-white px-3 py-2.5 text-sm text-gray-800 focus:border-gray-300 focus:outline-none focus:ring-2 focus:ring-text"
-                placeholder="+977 9800000000"
+                className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-text ${
+                  formErrors.phone ? 'border-red-500' : 'border-[#9ca3af]'
+                }`}
+                placeholder="9800000000"
               />
+              {formErrors.phone && <p className="mt-1 text-xs text-red-500">{formErrors.phone}</p>}
             </div>
           </div>
 
@@ -1116,16 +1143,20 @@ function FixDepartureContent({ tourTitle, fixDepartures }: { tourTitle: string; 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="booking-country" className="mb-1 block text-sm font-semibold text-gray-800">
-                Country
+                Country <span className="text-red-500">*</span>
               </label>
               <input
                 id="booking-country"
                 type="text"
+                required
                 value={formData.country}
                 onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                className="w-full rounded-md border border-[#9ca3af] bg-white px-3 py-2.5 text-sm text-gray-800 focus:border-gray-300 focus:outline-none focus:ring-2 focus:ring-text"
+                className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-text ${
+                  formErrors.country ? 'border-red-500' : 'border-[#9ca3af]'
+                }`}
                 placeholder="Your country"
               />
+              {formErrors.country && <p className="mt-1 text-xs text-red-500">{formErrors.country}</p>}
             </div>
             <div>
               <label htmlFor="booking-group" className="mb-1 block text-sm font-semibold text-gray-800">
