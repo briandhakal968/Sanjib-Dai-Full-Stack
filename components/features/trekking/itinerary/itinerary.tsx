@@ -84,22 +84,31 @@ function DayCard({
 
         {expanded && (
           <div className="mt-2 space-y-2">
-            {day.image && resolveMediaUrl(day.image) && (
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-gray-200">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={resolveMediaUrl(day.image)}
-                  alt={day.title || `Day ${day.day}`}
-                  className="h-full w-full object-cover"
-                />
+            {day.image && resolveMediaUrl(day.image) ? (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl border border-gray-200 sm:w-1/4">
+                  <img
+                    src={resolveMediaUrl(day.image)}
+                    alt={day.title || `Day ${day.day}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="sm:w-3/4">
+                  {day.description && (
+                    <div
+                      className="[&_p]:font-medium [&_p]:text-sm [&_p]:sm:text-base [&_p]:leading-relaxed [&_p]:text-gray-800 [&_p]:mb-2 last:[&_p]:mb-0"
+                      dangerouslySetInnerHTML={{ __html: day.description }}
+                    />
+                  )}
+                </div>
               </div>
-            )}
-
-            {day.description && (
-              <div
-                className="[&_p]:font-medium [&_p]:text-sm [&_p]:sm:text-base [&_p]:leading-relaxed [&_p]:text-gray-800 [&_p]:mb-2 last:[&_p]:mb-0"
-                dangerouslySetInnerHTML={{ __html: day.description }}
-              />
+            ) : (
+              day.description && (
+                <div
+                  className="[&_p]:font-medium [&_p]:text-sm [&_p]:sm:text-base [&_p]:leading-relaxed [&_p]:text-gray-800 [&_p]:mb-2 last:[&_p]:mb-0"
+                  dangerouslySetInnerHTML={{ __html: day.description }}
+                />
+              )
             )}
 
             {/* Activities */}
