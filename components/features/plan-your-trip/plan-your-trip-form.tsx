@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Check, ChevronRight, ChevronLeft, Send, User, Calendar, MapPin, BedSingle, Wallet, Loader2 } from 'lucide-react';
+import { Check, ChevronRight, ChevronLeft, Send, User, Calendar, MapPin, BedSingle, Heart, Loader2 } from 'lucide-react';
 import { trekService } from '@/services/endpoints/trekking';
 import type { Trek } from '@/types/trek';
 
@@ -20,10 +20,8 @@ export interface PlanYourTripValues {
   destination: string;
   activity: string;
   packages: string[];
-  accommodation: 'basic' | 'luxury' | 'tents' | 'self';
-  budgetType: 'budget' | 'later';
-  minBudget: number;
-  maxBudget: number;
+  accommodation: 'standard' | 'luxury';
+  exercise: 'yes' | 'occasionally' | 'no';
   fullName: string;
   country: string;
   email: string;
@@ -41,17 +39,23 @@ const STEPS = [
   { id: 1, label: 'Dates', icon: Calendar, question: 'When are you travelling?' },
   { id: 2, label: 'Destination', icon: MapPin, question: 'Where do you want to go?' },
   { id: 3, label: 'Stay', icon: BedSingle, question: 'What accommodation do you prefer?' },
-  { id: 4, label: 'Budget', icon: Wallet, question: 'What about your budget?' },
+  { id: 4, label: 'Fitness', icon: Heart, question: 'Do you exercise regularly (Hiking, Running, Cycling, and Gym)?' },
   { id: 5, label: 'Contact', icon: Send, question: 'Please add your details.' },
 ];
 
 
 
 const ACCOMMODATION_OPTIONS = [
-  { value: 'basic', label: 'Basic Tea Houses' },
-  { value: 'luxury', label: 'Luxury Lodges' },
-  { value: 'tents', label: 'Tented Camps' },
-  { value: 'self', label: 'Self Book' },
+  {
+    value: 'standard',
+    label: 'Standard Package',
+    description: 'Simple Tea House Accommodation',
+  },
+  {
+    value: 'luxury',
+    label: 'Luxury Package',
+    description: 'Luxury Hotels In city and best available tea house in mountains',
+  },
 ];
 
 const DEFAULT_VALUES: PlanYourTripValues = {
@@ -64,10 +68,8 @@ const DEFAULT_VALUES: PlanYourTripValues = {
   destination: '',
   activity: '',
   packages: [],
-  accommodation: 'basic',
-  budgetType: 'budget',
-  minBudget: 1000,
-  maxBudget: 10000,
+  accommodation: 'standard',
+  exercise: 'yes',
   fullName: '',
   country: '',
   email: '',
@@ -155,11 +157,7 @@ function validateStep(step: number, values: PlanYourTripValues): Record<string, 
       break;
     }
     case 4: {
-      if (values.budgetType === 'budget') {
-        if (values.minBudget <= 0) errors.minBudget = 'Minimum budget is required';
-        if (values.maxBudget <= 0) errors.maxBudget = 'Maximum budget is required';
-        if (values.minBudget > values.maxBudget) errors.maxBudget = 'Maximum must exceed minimum';
-      }
+      if (!values.exercise) errors.exercise = 'Please select an option';
       break;
     }
     case 5: {
@@ -204,79 +202,6 @@ function peopleOptions(group: PlanYourTripValues['travelGroup']) {
     label: `${i + 2} People`,
   }));
 }
-
-/** Tailwind classes for the dual-handle range slider thumbs. */
-const SLIDER_THUMB_CLASSES =
-  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:relative [&::-webkit-slider-thumb]:z-20 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-yellow [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:focus-visible:scale-110 [&::-webkit-slider-thumb]:focus-visible:outline-none [&::-webkit-slider-thumb]:focus-visible:ring-2 [&::-webkit-slider-thumb]:focus-visible:ring-yellow/40 [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-yellow [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow [&::-moz-range-thumb]:transition-transform [&::-moz-range-thumb]:hover:scale-110';
-
-interface BudgetRangeSliderProps {
-  min: number;
-  max: number;
-  step: number;
-  minValue: number;
-  maxValue: number;
-  onMinChange: (value: number) => void;
-  onMaxChange: (value: number) => void;
-}
-
-function BudgetRangeSlider({
-  min,
-  max,
-  step,
-  minValue,
-  maxValue,
-  onMinChange,
-  onMaxChange,
-}: BudgetRangeSliderProps): JSX.Element {
-  const range = max - min;
-  const minPct = range > 0 ? ((minValue - min) / range) * 100 : 0;
-  const maxPct = range > 0 ? ((maxValue - min) / range) * 100 : 0;
-  const gap = step;
-
-  return (
-    <div className="relative h-5 w-full">
-      {/* Track background */}
-      <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-gray-200" />
-      {/* Selected range */}
-      <div
-        className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-yellow"
-        style={{ left: `${minPct}%`, right: `${100 - maxPct}%` }}
-      />
-      {/* Min handle */}
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={minValue}
-        onChange={(e) => {
-          const v = Number(e.target.value);
-          onMinChange(Math.max(min, Math.min(v, maxValue - gap)));
-        }}
-        aria-label="Minimum budget per person"
-        className={`pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent ${SLIDER_THUMB_CLASSES}`}
-        style={{ zIndex: minValue > max - (max - min) * 0.05 ? 10 : 30 }}
-      />
-      {/* Max handle */}
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={maxValue}
-        onChange={(e) => {
-          const v = Number(e.target.value);
-          onMaxChange(Math.min(max, Math.max(v, minValue + gap)));
-        }}
-        aria-label="Maximum budget per person"
-        className={`pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent ${SLIDER_THUMB_CLASSES}`}
-        style={{ zIndex: 20 }}
-      />
-    </div>
-  );
-}
-
-
 
 export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTripFormProps) {
   const [step, setStep] = useState(0);
@@ -591,7 +516,10 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
                 )}>
                   {selected && <Check className="h-3.5 w-3.5" />}
                 </span>
-                <span className="font-semibold text-gray-900">{option.label}</span>
+                <span className="flex flex-col">
+                  <span className="font-semibold text-gray-900">{option.label}</span>
+                  <span className="mt-0.5 text-xs font-normal text-gray-500">{option.description}</span>
+                </span>
               </button>
             );
           })}
@@ -604,87 +532,45 @@ export function PlanYourTripForm({ onSubmit, isSubmitting = false }: PlanYourTri
   const renderStep4 = () => (
     <div className="space-y-6">
       <div>
-        <p className="mb-3 text-sm font-semibold text-gray-700">Budget preference</p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <p className="mb-3 text-sm font-semibold text-gray-700">
+          Do you exercise regularly (Hiking, Running, Cycling, and Gym)?
+        </p>
+        <div role="radiogroup" aria-label="Exercise frequency" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {[
-            { value: 'budget', label: 'I have a budget', description: 'Set a per-person budget range' },
-            { value: 'later', label: 'Decide Later', description: 'Discuss budget with our team' },
+            { value: 'yes', label: 'Yes' },
+            { value: 'occasionally', label: 'Occasionally' },
+            { value: 'no', label: 'No' },
           ].map((option) => {
-            const selected = values.budgetType === option.value;
+            const selected = values.exercise === option.value;
             return (
               <button
                 key={option.value}
                 type="button"
-                onClick={() => updateValue('budgetType', option.value as PlanYourTripValues['budgetType'])}
+                role="radio"
+                aria-checked={selected}
+                onClick={() => updateValue('exercise', option.value as PlanYourTripValues['exercise'])}
                 className={cn(
-                  'flex flex-col items-start rounded-xl border-2 p-4 text-left transition-all',
-                    selected
-                      ? 'border-yellow bg-yellow/20'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
+                  'flex items-center justify-center gap-3 rounded-xl border-2 p-4 text-center transition-all',
+                  selected
+                    ? 'border-yellow bg-yellow/20'
+                    : 'border-gray-200 bg-white hover:border-gray-300',
                 )}
               >
-                <span className="font-bold text-gray-900">{option.label}</span>
-                <span className="text-xs text-gray-500">{option.description}</span>
+                <span className={cn(
+                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border',
+                  selected ? 'border-yellow bg-yellow text-white' : 'border-gray-300',
+                )}>
+                  {selected && <Check className="h-3.5 w-3.5" />}
+                </span>
+                <span className="font-semibold text-gray-900">{option.label}</span>
               </button>
             );
           })}
         </div>
+        {errors.exercise && (
+          <p className="mt-2 text-xs font-medium text-red-500" role="alert">{errors.exercise}</p>
+        )}
       </div>
-
-      {values.budgetType === 'budget' && (
-        <div className="space-y-5 rounded-xl border border-gray-200 bg-gray-50 p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-gray-700">Budget range</span>
-            <span className="text-sm font-extrabold text-yellow">
-              ${values.minBudget.toLocaleString()} - ${values.maxBudget.toLocaleString()}
-            </span>
-          </div>
-
-          {/* Dual-handle range slider */}
-          <BudgetRangeSlider
-            min={500}
-            max={100000}
-            step={500}
-            minValue={values.minBudget}
-            maxValue={values.maxBudget}
-            onMinChange={(v) => updateValue('minBudget', v)}
-            onMaxChange={(v) => updateValue('maxBudget', v)}
-          />
-
-          <div className="flex items-center gap-3">
-            <div className="flex-1">
-              <label htmlFor="minBudget" className="mb-1 block text-xs font-medium text-gray-600">Min ($)</label>
-              <input
-                id="minBudget"
-                type="number"
-                min={500}
-                max={values.maxBudget - 500}
-                step={500}
-                value={values.minBudget}
-                onChange={(e) => updateValue('minBudget', Number(e.target.value))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-yellow focus:outline-none focus:ring-1 focus:ring-yellow"
-              />
-            </div>
-            <span className="mt-5 text-gray-400">—</span>
-            <div className="flex-1">
-              <label htmlFor="maxBudget" className="mb-1 block text-xs font-medium text-gray-600">Max ($)</label>
-              <input
-                id="maxBudget"
-                type="number"
-                min={values.minBudget + 500}
-                max={100000}
-                step={500}
-                value={values.maxBudget}
-                onChange={(e) => updateValue('maxBudget', Number(e.target.value))}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-yellow focus:outline-none focus:ring-1 focus:ring-yellow"
-              />
-            </div>
-          </div>
-          {(errors.minBudget || errors.maxBudget) && (
-            <p className="font-medium text-xs text-red-500">{errors.minBudget || errors.maxBudget}</p>
-          )}
-        </div>
-      )}
     </div>
   );
 

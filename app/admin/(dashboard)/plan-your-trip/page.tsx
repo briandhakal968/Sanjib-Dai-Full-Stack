@@ -31,7 +31,7 @@ import {
   Globe2,
   Users,
   Compass,
-  Wallet,
+  Heart,
   MessageSquare,
   Tag,
   Send,
@@ -64,9 +64,11 @@ function formatDateOnly(iso: string): string {
   });
 }
 
-function formatBudget(min: number, max: number): string {
-  if (!min && !max) return '—';
-  return `$${min.toLocaleString()} – $${max.toLocaleString()}`;
+function formatExercise(value: PlanYourTripInquiry['exercise']): string {
+  if (value === 'yes') return 'Yes';
+  if (value === 'occasionally') return 'Occasionally';
+  if (value === 'no') return 'No';
+  return '—';
 }
 
 function travelGroupLabel(value: PlanYourTripInquiry['travelGroup']): string {
@@ -82,10 +84,9 @@ function dateTypeLabel(value: PlanYourTripInquiry['dateType']): string {
 }
 
 function accommodationLabel(value: PlanYourTripInquiry['accommodation']): string {
-  if (value === 'basic') return 'Basic Tea Houses';
-  if (value === 'luxury') return 'Luxury Lodges';
-  if (value === 'tents') return 'Tented Camps';
-  return 'Self Book';
+  if (value === 'standard') return 'Standard Package';
+  if (value === 'luxury') return 'Luxury Package';
+  return value || '—';
 }
 
 function activityLabel(value: string): string {
@@ -231,7 +232,7 @@ export default function AdminPlanYourTripPage(): JSX.Element {
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Name</th>
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Trip Name</th>
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Travel Date</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Budget</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Exercise</th>
                   <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900">Submitted</th>
                   <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-900">Actions</th>
                 </tr>
@@ -263,7 +264,7 @@ export default function AdminPlanYourTripPage(): JSX.Element {
                           : 'Flexible'}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">
-                      {inquiry.budgetType === 'later' ? 'TBD' : formatBudget(inquiry.minBudget, inquiry.maxBudget)}
+                      {formatExercise(inquiry.exercise)}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-900">{formatDate(inquiry.createdAt)}</td>
                     <td className="whitespace-nowrap px-6 py-4 text-right text-sm" onClick={(e) => e.stopPropagation()}>
@@ -464,30 +465,16 @@ export default function AdminPlanYourTripPage(): JSX.Element {
               {/* Section 5 — Budget */}
               <section className="rounded-xl border border-gray-300 bg-white p-5">
                 <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text">
-                  <Wallet className="h-3.5 w-3.5" />
-                  Budget
+                  <Heart className="h-3.5 w-3.5" />
+                  Fitness
                 </h3>
                 <dl className="space-y-3 text-sm">
                   <div>
-                    <dt className="text-xs font-normal text-gray-900">Budget Preference</dt>
+                    <dt className="text-xs font-normal text-gray-900">Exercises Regularly</dt>
                     <dd className="font-semibold text-text">
-                      {selected.budgetType === 'budget' ? 'Has a specific budget' : 'Decide later'}
+                      {formatExercise(selected.exercise)}
                     </dd>
                   </div>
-                  {selected.budgetType === 'budget' && (
-                    <>
-                      <div>
-                        <dt className="text-xs font-normal text-gray-900">Minimum (per person)</dt>
-                        <dd className="font-semibold text-text">${selected.minBudget.toLocaleString()}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs font-normal text-gray-900">Maximum (per person)</dt>
-                        <dd className="text-lg font-extrabold text-text">
-                          ${selected.maxBudget.toLocaleString()}
-                        </dd>
-                      </div>
-                    </>
-                  )}
                 </dl>
               </section>
 

@@ -336,14 +336,18 @@ export function BookingForm({ tour }: BookingFormProps): JSX.Element {
               className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+            <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+              <Clock className="h-3.5 w-3.5 text-yellow" aria-hidden="true" />
+              <span>{tour.duration.value} {tour.duration.unit}</span>
+            </div>
             <div className="absolute bottom-0 left-0 right-0 p-4">
               <h3 className="text-base font-extrabold text-white drop-shadow-md">{tour.title}</h3>
             </div>
           </div>
 
           {/* Quick facts */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-gray-100 px-4 py-4 text-xs sm:gap-x-6 sm:gap-y-3 sm:px-6 sm:py-5 sm:text-sm text-gray-700">
-            {tour.region && (
+          {tour.region && (
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-gray-100 px-4 py-4 text-xs sm:gap-x-6 sm:gap-y-3 sm:px-6 sm:py-5 sm:text-sm text-gray-700">
               <div className="inline-flex items-center gap-2">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-yellow/10 text-yellow">
                   <MapPin className="h-4 w-4" />
@@ -353,19 +357,8 @@ export function BookingForm({ tour }: BookingFormProps): JSX.Element {
                   <div className="font-semibold">{tour.region}</div>
                 </div>
               </div>
-            )}
-            <div className="inline-flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-yellow/10 text-yellow">
-                <Clock className="h-4 w-4" />
-              </div>
-              <div>
-                <div className="text-xs text-gray-500">Duration</div>
-                <div className="font-semibold">
-                  {tour.duration.value} {tour.duration.unit}
-                </div>
-              </div>
             </div>
-          </div>
+          )}
 
           {/* Price breakdown */}
           <div className="space-y-3 border-t border-gray-100 bg-gray-50 px-4 py-4 sm:px-6 sm:py-5">
@@ -396,6 +389,27 @@ export function BookingForm({ tour }: BookingFormProps): JSX.Element {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Pricing notes */}
+          <div className="border-t border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
+            <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-500">
+              Pricing Notes
+            </h4>
+            <ul className="space-y-2 text-sm leading-relaxed text-gray-600">
+              <li className="flex gap-2">
+                <span aria-hidden="true" className="text-yellow">•</span>
+                <span>The advertised price is based on two travellers sharing a twin or double room.</span>
+              </li>
+              <li className="flex gap-2">
+                <span aria-hidden="true" className="text-yellow">•</span>
+                <span>A single supplement applies to solo travellers and to travellers requiring a single room in an odd-numbered group.</span>
+              </li>
+              <li className="flex gap-2">
+                <span aria-hidden="true" className="text-yellow">•</span>
+                <span>The single supplement amount varies depending on the accommodation and trip itinerary.</span>
+              </li>
+            </ul>
           </div>
         </div>
       </aside>

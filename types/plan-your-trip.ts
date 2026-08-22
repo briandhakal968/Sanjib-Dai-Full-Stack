@@ -8,8 +8,8 @@ import type { BaseEntity } from './common';
 
 export type TravelGroup = 'single' | 'group' | 'not-sure';
 export type DateType = 'exact' | 'certain' | 'later';
-export type AccommodationType = 'basic' | 'luxury' | 'tents' | 'self';
-export type BudgetType = 'budget' | 'later';
+export type AccommodationType = 'standard' | 'luxury';
+export type ExerciseFrequency = 'yes' | 'occasionally' | 'no';
 export type InquiryStatus = 'new' | 'contacted' | 'converted' | 'archived';
 
 /** Plan Your Trip inquiry submitted from the public form */
@@ -34,12 +34,8 @@ export interface PlanYourTripInquiry extends BaseEntity {
   packages: string[];
   /** Preferred accommodation type */
   accommodation: AccommodationType;
-  /** Budget preference (specific or decide later) */
-  budgetType: BudgetType;
-  /** Minimum budget per person */
-  minBudget: number;
-  /** Maximum budget per person */
-  maxBudget: number;
+  /** Whether the user exercises regularly */
+  exercise: ExerciseFrequency | '';
   /** Full name of the inquirer */
   fullName: string;
   /** Country of residence */

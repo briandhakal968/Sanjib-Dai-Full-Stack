@@ -1,11 +1,30 @@
-export default function TourDetailLoading() {
+export default function TrekkingDetailLoading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50" aria-busy="true" aria-live="polite">
-      <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-text" />
-        <span className="text-sm font-medium text-gray-500">Loading...</span>
+    <main className="min-h-screen bg-gray-50" aria-busy="true" aria-live="polite">
+      <div className="h-[70vh] min-h-[400px] w-full animate-pulse bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 sm:h-[100vh] sm:min-h-[600px]" />
+
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_35%]">
+          <div className="space-y-4">
+            <div className="h-8 w-2/3 animate-pulse rounded bg-gray-200" />
+            <div className="h-4 w-full animate-pulse rounded bg-gray-100" />
+            <div className="h-4 w-11/12 animate-pulse rounded bg-gray-100" />
+            <div className="h-4 w-10/12 animate-pulse rounded bg-gray-100" />
+            <div className="h-4 w-9/12 animate-pulse rounded bg-gray-100" />
+          </div>
+          <div className="h-80 animate-pulse rounded-xl bg-gray-100" />
+        </div>
+      </div>
+
+      <div className="bg-[#F5F5F5] py-10 sm:py-14">
+        <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
+          <div className="h-7 w-48 animate-pulse rounded bg-gray-200" />
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-24 animate-pulse rounded-xl bg-white" />
+          ))}
+        </div>
       </div>
       <span className="sr-only">Loading tour details...</span>
-    </div>
+    </main>
   );
 }

@@ -32,7 +32,11 @@ export const metadata: Metadata = {
  */
 async function fetchTour(id: string): Promise<Trek | null> {
   try {
-    const response = await serverApiGet<ApiResponse<Trek>>(`/api/tours/${id}`);
+    const response = await serverApiGet<ApiResponse<Trek>>(
+      `/api/tours/${id}`,
+      300,
+      [`tour:${id}`],
+    );
     if (response?.success && response.data) {
       return response.data;
     }
